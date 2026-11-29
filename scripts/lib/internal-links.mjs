@@ -43,6 +43,9 @@ export function checkInternalLink(url, distDir) {
   } catch {
     return false;
   }
+  // The URL parser already resolved real dot segments. One left after decoding came from an
+  // encoded slash (`/en%2F..%2Fabout/`), which Vercel answers with 404.
+  if (path.split('/').some((segment) => segment === '.' || segment === '..')) return false;
 
   path = path.replace(/\/$/, '') || '/';
   const distRoot = resolve(distDir);

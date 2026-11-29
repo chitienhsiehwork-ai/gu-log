@@ -45,19 +45,15 @@ const POSTS_DIR = path.join(__dirname, '..', 'src', 'content', 'posts');
 
 const REJECT_THRESHOLD = 0.3;
 const FLAG_THRESHOLD = 0.18;
-const MIN_EN_OVERLAP = 2; // reduced from 3 per spec
+const MIN_EN_OVERLAP = 2;
 
 // ─── Compound token map ───────────────────────────────────────────────────────
 // Order matters: longer/more-specific first
 const COMPOUND_TOKENS = [
   ['claude code', 'claude-code'],
-  ['claude-code', 'claude-code'], // already hyphenated
   ['agent teams', 'agent-teams'],
-  ['agent-teams', 'agent-teams'],
   ['auto mode', 'auto-mode'],
-  ['auto-mode', 'auto-mode'],
   ['vibe coding', 'vibe-coding'],
-  ['vibe-coding', 'vibe-coding'],
 ];
 
 // Domain stop words: only demote standalone occurrences, NOT inside compounds.
@@ -133,19 +129,20 @@ function normalizeUrl(raw) {
   // Strip www / m subdomain
   let host = parsed.hostname.toLowerCase().replace(/^(www|m)\./, '');
 
-  const kept = [];
-  for (const [k, v] of parsed.searchParams.entries()) {
-    if (!TRACKING_PARAMS.has(k) && !k.startsWith('utm_')) {
-      kept.push(`${k}=${v}`);
-    }
-  }
+  // Sorted and re-encoded: param order doesn't matter, and a decoded `&`/`=`
+  // stays inside its value, so normalizeUrl is idempotent.
+  const kept = new URLSearchParams(
+    [...parsed.searchParams].filter(([k]) => !TRACKING_PARAMS.has(k) && !k.startsWith('utm_'))
+  );
+  kept.sort();
 
   let pathStr = parsed.pathname.replace(/\/+$/, '');
 
   // Apply alias map
   for (const [[aliasHost, aliasPath], [targetHost, targetPath]] of URL_ALIASES) {
     const normAlias = aliasHost.replace(/^(www|m)\./, '');
-    if (host === normAlias && (aliasPath === '' || pathStr.startsWith(aliasPath))) {
+    // Whole path segments only: /blog/auto-mode-v2 is another page.
+    if (host === normAlias && `${pathStr}/`.startsWith(`${aliasPath}/`)) {
       if (aliasPath !== '') {
         host = targetHost;
         pathStr = targetPath;
@@ -156,7 +153,7 @@ function normalizeUrl(raw) {
     }
   }
 
-  const query = kept.join('&');
+  const query = kept.toString();
   return `https://${host}${pathStr}${query ? '?' + query : ''}`;
 }
 
@@ -179,7 +176,7 @@ function extractYouTubeVideoId(raw) {
   if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) {
     return null;
   }
-  const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+  const host = parsed.hostname.toLowerCase().replace(/^(www|m)\./, '');
   let videoId = null;
   if (host === 'youtu.be') {
     const parts = parsed.pathname.split('/').filter(Boolean);

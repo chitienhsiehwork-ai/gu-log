@@ -54,11 +54,12 @@ export const MODEL_MAP = {
   // Claude 5 generation drops the decimal minor version (whole-number release
   // names), unlike the 4.x Opus/Sonnet line above — see validate-posts.mjs
   // Rule 15, which treats every MODEL_MAP value as a complete display name.
-  // Point releases (claude-opus-5-5) must come before their whole-number
-  // family: formatModelName's partial match takes the first key the id
-  // contains, so 'claude-opus-5' listed first would display 5-5 as "Opus 5".
+  // A point release (claude-opus-5-5) needs its own entry: formatModelName's
+  // partial match never lets 'claude-opus-5' claim it, so a missing entry shows
+  // the raw id instead of a wrong name.
   'claude-opus-5-5': 'Opus 5.5',
   'claude-opus-5': 'Opus 5',
+  'claude-sonnet-5-5': 'Sonnet 5.5',
   'claude-sonnet-5': 'Sonnet 5',
   'claude-fable-5-2': 'Fable 5.2',
   'claude-fable-5-1': 'Fable 5.1',
@@ -66,6 +67,7 @@ export const MODEL_MAP = {
   'claude-sonnet-4-6': 'Sonnet 4.6',
   'claude-sonnet-4-5': 'Sonnet 4.5',
   'claude-sonnet-4': 'Sonnet 4',
+  'claude-haiku-5-5': 'Haiku 5.5',
   'claude-haiku-4-5': 'Haiku 4.5',
   'claude-haiku-3-5': 'Haiku 3.5',
   // Google
@@ -98,9 +100,16 @@ export function formatModelName(fullModelId) {
   // Direct match
   if (MODEL_MAP[modelId]) return MODEL_MAP[modelId];
 
-  // Partial match
+  // Partial match: the key must end where the id's version ends. A date stamp
+  // (-20261101) or a tag ([1m], -latest) may follow, another version number may not:
+  // claude-fable-5-2 must not match inside claude-fable-5-20261101, and
+  // claude-sonnet-5 must not claim claude-sonnet-5-5.
   for (const [key, value] of Object.entries(MODEL_MAP)) {
-    if (modelId.includes(key)) return value;
+    const at = modelId.indexOf(key);
+    if (at < 0) continue;
+    const rest = modelId.slice(at + key.length);
+    if (/^\d|^-\d{1,2}(?!\d)/.test(rest)) continue;
+    return value;
   }
 
   // Fallback: return the model id cleaned up
