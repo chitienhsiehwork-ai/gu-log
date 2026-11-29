@@ -21,6 +21,10 @@ function counter(next: (prefix: string) => number): Counter {
   ) as Counter;
 }
 
+// merge-article-counter.mjs 是純 JS，回傳型別推不出來；這裡補上形狀。
+const merge = (base: Counter, ours: Counter, theirs: Counter) =>
+  mergeArticleCounter(base, ours, theirs) as Counter;
+
 describe('article-counter merge driver：next 合併是 max，形成 join-semilattice', () => {
   // 證明：mergeArticleCounter 對每個 prefix 回傳 max(ours.next, theirs.next)（兩邊都不得小於 base）。
   // max 有交換律、結合律、冪等律，而且結果 ≥ 兩邊，所以不管 branch 用什麼順序合併，計數器都不會倒退。
@@ -32,7 +36,7 @@ describe('article-counter merge driver：next 合併是 max，形成 join-semila
 
   it('merged.next = max(ours, theirs)，而且 ≥ 兩邊', () => {
     forAll(sides, ({ base, ours, theirs }) => {
-      const merged = mergeArticleCounter(base, ours, theirs);
+      const merged = merge(base, ours, theirs);
       for (const prefix of PREFIXES) {
         expect(merged[prefix].next).toBe(Math.max(ours[prefix].next, theirs[prefix].next));
       }
@@ -41,10 +45,8 @@ describe('article-counter merge driver：next 合併是 max，形成 join-semila
 
   it('交換律與冪等律', () => {
     forAll(sides, ({ base, ours, theirs }) => {
-      expect(mergeArticleCounter(base, ours, theirs)).toEqual(
-        mergeArticleCounter(base, theirs, ours)
-      );
-      expect(mergeArticleCounter(base, ours, ours)).toEqual(ours);
+      expect(merge(base, ours, theirs)).toEqual(merge(base, theirs, ours));
+      expect(merge(base, ours, ours)).toEqual(ours);
     });
   });
 
@@ -55,7 +57,7 @@ describe('article-counter merge driver：next 合併是 max，形成 join-semila
     const base = counter(() => 326);
     const ours = counter((prefix) => (prefix === 'MP' ? 327 : 326));
     const theirs = counter((prefix) => (prefix === 'MP' ? 327 : 326));
-    expect(mergeArticleCounter(base, ours, theirs).MP.next).toBe(327);
+    expect(merge(base, ours, theirs).MP.next).toBe(327);
   });
 });
 
