@@ -65,7 +65,13 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  // ubuntu-latest 的公開 repo runner 有 4 vCPU，CI 就開 4 個 worker（原本的 1 是 Playwright
+  // 範本的預設）；E2E_WORKERS 可以另外指定。本機沒設就交給 Playwright 照核心數決定。
+  workers: process.env.E2E_WORKERS
+    ? Number(process.env.E2E_WORKERS)
+    : process.env.CI
+      ? 4
+      : undefined,
   reporter,
   use: {
     baseURL,
