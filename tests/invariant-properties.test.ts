@@ -5,6 +5,7 @@
  * 每條 describe 開頭寫的是規則本身和為什麼成立（或在哪裡不成立），測試只是把它釘住。
  */
 import { describe, expect, it } from 'vitest';
+import { normalizeUrl } from '../scripts/dedup-gate.mjs';
 import { mergeArticleCounter } from '../scripts/merge-article-counter.mjs';
 import { slugifyGlossaryTerm } from '../src/lib/glossary-anchor.mjs';
 import { getSeriesPosition } from '../src/utils/series-nav';
@@ -55,6 +56,57 @@ describe('article-counter merge driver：next 合併是 max，形成 join-semila
     const ours = counter((prefix) => (prefix === 'MP' ? 327 : 326));
     const theirs = counter((prefix) => (prefix === 'MP' ? 327 : 326));
     expect(mergeArticleCounter(base, ours, theirs).MP.next).toBe(327);
+  });
+});
+
+describe('normalizeUrl：同一個來源只有一種寫法', () => {
+  // dedup gate 用字串相等比對 normalizeUrl 的結果，所以它必須（1）冪等：存起來的結果再正規化一次
+  // 不會變；（2）跟參數順序無關。這兩條原本都有反例：`?q=a%26b` 會變成 `?q=a&b`，再跑一次變成
+  // `?q=a&b=`；`?a=1&b=2` 和 `?b=2&a=1` 被當成兩個來源。
+  const KEYS = ['a', 'b', 'id', 'q', 'v', 'utm_source', 'ref', 't'];
+  const VALUES = ['1', 'x', 'a&b', 'a=b', 'hello world', '中文', '%', '+', ''];
+  const url = (random: Random) => {
+    const host = `${random.pick(['', 'www.', 'm.'])}${random.pick(['example.com', 'A.com'])}`;
+    const path = random.pick(['', '/', '/x', '/x/', '/Blog/Post', '/中文/']);
+    const params = random.array(0, 4, () => [random.pick(KEYS), random.pick(VALUES)]);
+    const search = new URLSearchParams(params).toString();
+    return `${random.pick(['http', 'https'])}://${host}${path}${search ? `?${search}` : ''}`;
+  };
+
+  it('冪等：normalizeUrl(normalizeUrl(x)) = normalizeUrl(x)', () => {
+    forAll(url, (input) => {
+      const once = normalizeUrl(input);
+      expect(normalizeUrl(once)).toBe(once);
+    });
+  });
+
+  it('不同 key 的參數順序不影響結果', () => {
+    // 同一個 key 出現多次時，值的先後本身有意義（?v=1&v=2 ≠ ?v=2&v=1），所以只打亂不同 key 的順序。
+    forAll(url, (input) => {
+      const parsed = new URL(input);
+      const byKeyDescending = [...parsed.searchParams].sort(([a], [b]) => b.localeCompare(a));
+      parsed.search = new URLSearchParams(byKeyDescending).toString();
+      expect(normalizeUrl(parsed.href)).toBe(normalizeUrl(input));
+    });
+  });
+
+  it('同一支 YouTube 影片不管從哪個網域來都一樣', () => {
+    const forms = (id: string) => [
+      `https://youtu.be/${id}`,
+      `https://www.youtube.com/watch?v=${id}&t=42`,
+      `https://m.youtube.com/watch?v=${id}&t=42`,
+      `https://youtube.com/shorts/${id}`,
+    ];
+    for (const id of ['dQw4w9WgXcQ', 'abc_DEF-123']) {
+      expect(new Set(forms(id).map(normalizeUrl)).size).toBe(1);
+    }
+  });
+
+  it('alias 只比整段路徑：/blog/auto-mode-v2 不會被併到 /blog/auto-mode', () => {
+    const alias = 'https://anthropic.com/engineering/claude-code-auto-mode';
+    expect(normalizeUrl('https://claude.com/blog/auto-mode')).toBe(alias);
+    expect(normalizeUrl('https://www.claude.com/blog/auto-mode/')).toBe(alias);
+    expect(normalizeUrl('https://claude.com/blog/auto-mode-v2')).not.toBe(alias);
   });
 });
 
