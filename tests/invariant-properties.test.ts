@@ -1,65 +1,16 @@
 /**
  * 程式碼層級的不變量：用大量亂數輸入驗證「不管輸入長怎樣都該成立」的規則。
- * 語料層級（真實文章）的不變量在 tests/content-invariants.test.ts。
+ * 語料層級（真實文章）的不變量在 tests/content-invariants.test.ts；
+ * 對應修過的 bug 的屬性測試（含 article-counter merge driver）在 tests/properties/。
  *
  * 每條 describe 開頭寫的是規則本身和為什麼成立（或在哪裡不成立），測試只是把它釘住。
  */
 import { describe, expect, it } from 'vitest';
 import { normalizeUrl } from '../scripts/dedup-gate.mjs';
-import { mergeArticleCounter } from '../scripts/merge-article-counter.mjs';
 import { slugifyGlossaryTerm } from '../src/lib/glossary-anchor.mjs';
 import { getSeriesPosition } from '../src/utils/series-nav';
 import { groupPostsByTag } from '../src/utils/tag-groups';
 import { forAll, type Random } from './helpers/property';
-
-const PREFIXES = ['GP', 'MP', 'SD', 'Lv'] as const;
-type Counter = Record<(typeof PREFIXES)[number], { next: number; label: string }>;
-
-function counter(next: (prefix: string) => number): Counter {
-  return Object.fromEntries(
-    PREFIXES.map((prefix) => [prefix, { next: next(prefix), label: `${prefix} label` }])
-  ) as Counter;
-}
-
-// merge-article-counter.mjs 是純 JS，回傳型別推不出來；這裡補上形狀。
-const merge = (base: Counter, ours: Counter, theirs: Counter) =>
-  mergeArticleCounter(base, ours, theirs) as Counter;
-
-describe('article-counter merge driver：next 合併是 max，形成 join-semilattice', () => {
-  // 證明：mergeArticleCounter 對每個 prefix 回傳 max(ours.next, theirs.next)（兩邊都不得小於 base）。
-  // max 有交換律、結合律、冪等律，而且結果 ≥ 兩邊，所以不管 branch 用什麼順序合併，計數器都不會倒退。
-  const sides = (random: Random) => {
-    const base = counter(() => random.int(0, 400));
-    const bump = () => counter((prefix) => base[prefix as keyof Counter].next + random.int(0, 3));
-    return { base, ours: bump(), theirs: bump() };
-  };
-
-  it('merged.next = max(ours, theirs)，而且 ≥ 兩邊', () => {
-    forAll(sides, ({ base, ours, theirs }) => {
-      const merged = merge(base, ours, theirs);
-      for (const prefix of PREFIXES) {
-        expect(merged[prefix].next).toBe(Math.max(ours[prefix].next, theirs[prefix].next));
-      }
-    });
-  });
-
-  it('交換律與冪等律', () => {
-    forAll(sides, ({ base, ours, theirs }) => {
-      expect(merge(base, ours, theirs)).toEqual(merge(base, theirs, ours));
-      expect(merge(base, ours, ours)).toEqual(ours);
-    });
-  });
-
-  it('反例：計數器合得乾淨，不代表編號不重複', () => {
-    // 兩條 branch 從同一個 base（MP.next = N）各自配號，兩邊都拿到 MP-N、都把 next 改成 N+1。
-    // merge driver 照規則給 N+1，沒有衝突，但 repo 裡現在有兩篇 MP-N。
-    // 真正擋重複的是 validate-posts 的 Rule 13（CI 在 main push 也會跑），不是計數器本身。
-    const base = counter(() => 326);
-    const ours = counter((prefix) => (prefix === 'MP' ? 327 : 326));
-    const theirs = counter((prefix) => (prefix === 'MP' ? 327 : 326));
-    expect(merge(base, ours, theirs).MP.next).toBe(327);
-  });
-});
 
 describe('normalizeUrl：同一個來源只有一種寫法', () => {
   // dedup gate 用字串相等比對 normalizeUrl 的結果，所以它必須（1）冪等：存起來的結果再正規化一次

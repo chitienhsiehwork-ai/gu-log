@@ -290,8 +290,12 @@ export function getReadSlugs(): string[] {
 export function getReadRecords(currentRevisions?: Record<string, string | null>): ReadRecord[] {
   return getStore().records.map((record) => ({
     ...record,
+    // Own keys only: a slug like `constructor` must not read Object.prototype.constructor.
     revisionState: currentRevisions
-      ? revisionState(record.readRevision, currentRevisions[record.slug])
+      ? revisionState(
+          record.readRevision,
+          Object.hasOwn(currentRevisions, record.slug) ? currentRevisions[record.slug] : null
+        )
       : record.revisionState,
   }));
 }
