@@ -344,7 +344,6 @@ import Mermaid from '../../components/Mermaid.astro';
 import PostImage from '../../components/PostImage.astro';
 import PostVideo from '../../components/PostVideo.astro';
 import DiffBlock from '../../components/DiffBlock.astro';
-import CodexLearningMap from '../../components/CodexLearningMap.astro';
 import fixtureImage from '../../assets/posts/fixture.png';
 
 <MoguNote>Mogu body</MoguNote>
@@ -357,7 +356,6 @@ import fixtureImage from '../../assets/posts/fixture.png';
 <PostImage src={fixtureImage} alt="Fixture image" caption="Caption" />
 <PostVideo src="https://example.com/video.mp4" poster="https://example.com/poster.jpg" label="Fixture video" width={720} height={548} />
 <DiffBlock before="old" after="new" />
-<CodexLearningMap lang="en" />
 
 <a class="artifact-callout" href="/artifacts/demo/">
   <span class="artifact-callout__icon-wrap">
@@ -455,16 +453,6 @@ import fixtureImage from '../../assets/posts/fixture.png';
       <div class="diff-panel diff-before"><div class="diff-header diff-header--before"><span class="diff-icon">x</span><span class="diff-label">Before</span></div><div class="diff-body">old</div></div>
       <div class="diff-panel diff-after"><div class="diff-header diff-header--after"><span class="diff-icon">yes</span><span class="diff-label">After</span></div><div class="diff-body">new</div></div>
     </div>
-    <section class="codex-learning-map" data-markdown-adapter="codex-learning-map" aria-label="Learning map">
-      <div class="model-shift"><div class="model-card bad"><span>Wrong</span><strong>Lecture</strong></div><div class="arrow" aria-hidden="true">to</div><div class="model-card good"><span>Useful</span><strong>Action</strong></div></div>
-      <ol class="steps">
-        <li><div class="step-label">Step 1</div><p>Try it</p><span>Output</span></li>
-        <li><div class="step-label">Step 2</div><p>Try it</p><span>Output</span></li>
-        <li><div class="step-label">Step 3</div><p>Try it</p><span>Output</span></li>
-        <li><div class="step-label">Step 4</div><p>Try it</p><span>Output</span></li>
-        <li><div class="step-label">Step 5</div><p>Try it</p><span>Output</span></li>
-      </ol>
-    </section>
     <a class="artifact-callout" href="/artifacts/demo/">
       <span class="artifact-callout__label">demo</span>
       <strong>Artifact title</strong>
@@ -491,7 +479,6 @@ import fixtureImage from '../../assets/posts/fixture.png';
     '![Fixture image](https://gu-log.vercel.app/_astro/fixture.hash.png)',
     '[![Fixture video](https://example.com/poster.jpg)](https://example.com/video.mp4)',
     '**Before:** old',
-    '**Learning map**',
     '[Artifact title](https://gu-log.vercel.app/artifacts/demo/)',
   ]) {
     assert.ok(markdown.includes(expected), `missing projection: ${expected}`);

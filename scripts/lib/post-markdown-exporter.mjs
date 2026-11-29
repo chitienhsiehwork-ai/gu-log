@@ -28,7 +28,6 @@ export const COMPONENT_ADAPTERS = Object.freeze({
   PostImage: 'post-image',
   PostVideo: 'post-video',
   DiffBlock: 'diff-block',
-  CodexLearningMap: 'codex-learning-map',
 });
 
 const COMPONENT_PROP_CONTRACTS = Object.freeze({
@@ -101,11 +100,6 @@ const COMPONENT_PROP_CONTRACTS = Object.freeze({
       afterLabel: 'string',
     },
     required: ['before', 'after'],
-    children: 'forbidden',
-  },
-  CodexLearningMap: {
-    props: { lang: 'string' },
-    required: [],
     children: 'forbidden',
   },
 });
@@ -926,59 +920,6 @@ function projectDiff(node, context) {
   return `${markdownBlockquote(`${panel(before)}\n\n${panel(after)}`)}\n\n`;
 }
 
-function projectLearningMap(node, context) {
-  const title = node.properties?.ariaLabel;
-  if (typeof title !== 'string' || title.length === 0) {
-    fail(context.sourceName, 'CodexLearningMap aria-label is missing');
-  }
-  const bad = requiredElement(
-    node,
-    (candidate) => hasClass(candidate, 'model-card') && hasClass(candidate, 'bad'),
-    'Learning map wrong model',
-    context
-  );
-  const good = requiredElement(
-    node,
-    (candidate) => hasClass(candidate, 'model-card') && hasClass(candidate, 'good'),
-    'Learning map useful model',
-    context
-  );
-  const steps = requiredElement(
-    node,
-    (candidate) => candidate.tagName === 'ol' && hasClass(candidate, 'steps'),
-    'Learning map steps',
-    context
-  );
-  const stepLines = (steps.children ?? [])
-    .filter((child) => child.type === 'element' && child.tagName === 'li')
-    .map((step, index) => {
-      const label = requiredElement(
-        step,
-        (candidate) => hasClass(candidate, 'step-label'),
-        'Learning map step label',
-        context
-      );
-      const goal = requiredElement(
-        step,
-        (candidate) => candidate.tagName === 'p',
-        'Learning map step goal',
-        context
-      );
-      const output = requiredElement(
-        step,
-        (candidate) => candidate.tagName === 'span',
-        'Learning map step output',
-        context
-      );
-      return `${index + 1}. **${escapeInline(visibleText(label))}** — ${escapeInline(
-        visibleText(goal)
-      )} _(${escapeInline(visibleText(output))})_`;
-    });
-  return `**${escapeInline(title)}**\n\n- ${escapeInline(visibleText(bad))}\n- ${escapeInline(
-    visibleText(good)
-  )}\n\n${stepLines.join('\n')}\n\n`;
-}
-
 function projectArtifactCallout(node, context) {
   const label = requiredElement(
     node,
@@ -1020,7 +961,6 @@ const RENDERED_ADAPTERS = Object.freeze({
   'post-image': projectPostImage,
   'post-video': projectPostVideo,
   'diff-block': projectDiff,
-  'codex-learning-map': projectLearningMap,
 });
 
 function projectList(node, context, ordered) {

@@ -723,48 +723,6 @@ const diffRoot = node('div', ['diff-block'], {
   children: [child(diffPanel('before')), child(diffPanel('after'))],
 });
 
-function modelCard(kind) {
-  return node('div', ['model-card', kind], {
-    children: [child(plainSpan), child(plainStrong)],
-  });
-}
-
-const learningStep = node('li', [], {
-  children: [
-    child(node('div', ['step-label'], { text: 'any' })),
-    child(plainParagraph),
-    child(plainSpan),
-  ],
-});
-
-const learningMapRoot = node('section', ['codex-learning-map'], {
-  attributes: attrs({
-    ariaLabel: NON_EMPTY,
-    dataMarkdownAdapter: 'codex-learning-map',
-  }),
-  children: [
-    child(
-      node('div', ['model-shift'], {
-        children: [
-          child(modelCard('bad')),
-          child(
-            node('div', ['arrow'], {
-              attributes: attrs({ ariaHidden: 'true' }),
-              text: 'any',
-            })
-          ),
-          child(modelCard('good')),
-        ],
-      })
-    ),
-    child(
-      node('ol', ['steps'], {
-        children: [repeated(learningStep, 5, 5)],
-      })
-    ),
-  ],
-});
-
 const ADAPTER_CONTRACTS = Object.freeze({
   'mogu-note': moguRoot,
   'shroomdog-note': shroomdogRoot,
@@ -776,7 +734,6 @@ const ADAPTER_CONTRACTS = Object.freeze({
   'post-image': postImageRoot,
   'post-video': postVideoRoot,
   'diff-block': diffRoot,
-  'codex-learning-map': learningMapRoot,
 });
 
 /**

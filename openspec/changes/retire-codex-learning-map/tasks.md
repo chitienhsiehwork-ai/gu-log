@@ -1,8 +1,8 @@
 ## 1. 刪元件
 
-- [ ] 1.1 刪 `src/components/CodexLearningMap.astro`
-- [ ] 1.2 `scripts/lib/post-markdown-exporter.mjs` 刪掉元件對照、prop 契約與 `projectLearningMap`
-- [ ] 1.3 `tests/post-markdown-exporter.test.mjs` 刪掉對應 fixture 與斷言
+- [x] 1.1 刪 `src/components/CodexLearningMap.astro`
+- [x] 1.2 `scripts/lib/post-markdown-exporter.mjs` 刪掉元件對照、prop 契約與 `projectLearningMap`
+- [x] 1.3 `tests/post-markdown-exporter.test.mjs` 刪掉對應 fixture 與斷言
 
 ## 2. 驗證
 
