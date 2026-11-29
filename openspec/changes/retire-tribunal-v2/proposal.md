@@ -10,6 +10,7 @@ Tribunal v2（TypeScript pipeline，入口是 `pnpm tribunal:run`）是 2026-04 
 - 網站還在用的 pass bar 函式（Vibe 與 Fresh Eyes 的判定、維度歸屬、legacy 版本預設值）搬到 `src/lib/tribunal-pass-bar.ts`，只保留網站與測試用得到的部分；只有 v2 在用的 Stage 3／Stage 4 判定一起刪。
 - 只有 v2 會寫的 frontmatter 欄位（`warnedByStage0`、`warnReason`、`warnOverrideComment`、`stage4Scores`）與對應的兩個橫幅元件（`Stage0WarnBanner`、`Stage4DegradedBanner`）一起刪：全站 1,259 篇文章沒有任何一篇帶這些欄位，橫幅從沒顯示過。
 - 只掃 v2 型別檔裡唯一一個 `LUXURY_TOKEN` 標記的 `scripts/luxury-token-audit.sh` 與它的測試一起刪。
+- `scripts/eval-dedup-harness.mjs` 的 `--run` evaluator 一起刪：它要 fact-checker 輸出 v2 的 `dupCheck` 維度，現行 fact-checker 早就沒有這個維度。題庫 `tribunal/fixtures/` 與 schema 檢查保留。
 - 2026-04 的 v2 規劃文件（`.score-loop/specs/`）刪除，git 歷史保留原文。`.score-loop/progress/completed/` 的 mp-290 smoke 紀錄照 #1164 的決定等 VM 確認後再處理，本 change 不動。
 
 ## Capabilities
@@ -19,6 +20,7 @@ Tribunal v2（TypeScript pipeline，入口是 `pnpm tribunal:run`）是 2026-04 
 - `gp-source-preservation`：Tribunal 入口只剩 `scripts/tribunal.sh` 與委派給它的 wrapper；刪掉「Tribunal v2 評 GP」情境。
 - `tribunal-score-persistence`：分數寫入與 judge key mapping 只規範 `scripts/tribunal.sh`；移除「兩套 pipeline 都要實作」。
 - `extended-post-frontmatter`：選填欄位拿掉只有 v2 會寫的 `stage4Scores`。
+- `dedup-eval-harness`：移除〈評估輸出指標〉；題庫位置、schema、覆蓋與凍結原則不變。
 
 ## Impact
 
