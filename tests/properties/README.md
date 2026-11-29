@@ -4,6 +4,8 @@
 
 由來：Lauren Tan（@poteto）的「帶點妄想的 prompt」之一——「把我們修過的每一個 bug 都寫成屬性測試」。這批是那個實驗的成品，ShroomDog 審過才決定要不要合。
 
+不是從修過的 bug 來的程式碼不變量（normalizeUrl、系列導覽、tag 分組、錨點）在 `tests/invariant-properties.test.ts`，用固定 seed 的小工具 `tests/helpers/property.ts`，同一批實驗的另一條。
+
 ## 怎麼跑
 
 ```bash
