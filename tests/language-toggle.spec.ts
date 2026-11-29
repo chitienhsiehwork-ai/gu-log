@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 // 語言切換鈕連到頁面算好的對應頁；沒有對應頁的回對方語言首頁（#1164）。
 // 「連結不能 404」由 check-links 掃 dist 全站把關，這裡鎖的是每類頁面連到「對的」頁。

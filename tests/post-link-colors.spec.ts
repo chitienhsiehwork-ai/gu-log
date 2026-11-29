@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 const POST = '/posts/mp-310-20260620-alisa-industry-job-search/';
 const INTERNAL_HREF = '/glossary#token';

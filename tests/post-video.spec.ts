@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 // Dedicated fixture: no public post embeds PostVideo after the GP takedown
 // (openspec: post-takedown), so the component contract is pinned here.

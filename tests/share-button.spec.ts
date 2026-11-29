@@ -23,10 +23,14 @@ test.describe('ShareButton fallback', () => {
       });
     });
 
-    await page.goto('/posts/mp-25-20260204-cursor-vibe-coding-lies?token=private#access-token');
+    // 用正式站的網址形狀（結尾斜線）進來：dev server 會照抄請求的路徑，build 出來的頁面
+    // 一律帶結尾斜線，兩邊都要拿到跟正式站一樣的 canonical
+    await page.goto('/posts/mp-25-20260204-cursor-vibe-coding-lies/?token=private#access-token');
 
     const expected = await page.locator('link[rel~="canonical"]').getAttribute('href');
-    expect(expected).toBe('https://gu-log.vercel.app/posts/mp-25-20260204-cursor-vibe-coding-lies');
+    expect(expected).toBe(
+      'https://gu-log.vercel.app/posts/mp-25-20260204-cursor-vibe-coding-lies/'
+    );
 
     await page.locator('.share-native').click();
     await page.locator('.share-copy').evaluate((button: HTMLButtonElement) => button.click());

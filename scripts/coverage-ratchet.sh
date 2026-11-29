@@ -21,7 +21,7 @@ fi
 
 if [ ! -f "$COVERAGE_MAP_FILE" ]; then
   echo "❌ No coverage map found at $COVERAGE_MAP_FILE"
-  echo "   Run: npx playwright test <stable-tests> first."
+  echo "   Run: E2E_COVERAGE=1 npx playwright test <stable-tests> first."
   exit 1
 fi
 
