@@ -4,6 +4,7 @@
 - [x] 1.2 刪 `src/lib/tribunal-v2/`、`scripts/tribunal-v2-run.ts`、`tests/tribunal-v2/`（pass bar 測試搬到 `tests/tribunal-pass-bar.test.ts`）與三個 npm script
 - [x] 1.3 刪 `scripts/luxury-token-audit.sh` 與 `tests/luxury-token-audit.test.ts`
 - [x] 1.4 `tests/tribunal-takedown-scope.test.ts` 拿掉 v2 入口的案例，`vitest.config.ts` 拿掉只給 v2 pseudo 檔用的排除項
+- [x] 1.5 `scripts/eval-dedup-harness.mjs` 刪掉 `--run` evaluator，只留 schema 檢查；`tribunal/fixtures/README.md` 跟著改
 
 ## 2. 刪 v2 專用的 frontmatter 與橫幅
 

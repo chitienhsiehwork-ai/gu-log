@@ -4,8 +4,8 @@ gu-log 重複文章判定系統的 eval harness —— 已知答案的題庫。
 
 ## 用途
 
-1. **評估用**：跑 `node scripts/eval-dedup-harness.mjs` → 系統對照 `expectedClass` 算 per-category precision + recall
-2. **Few-shot 範例**：Level E Librarian `dupCheck` 提示會從本目錄挑幾筆當範例
+- **已知答案的題庫**：之後要量測任何 dedup 判定（例如 `scripts/dedup-gate.mjs` 的改版）時，拿這裡的 `expectedClass` 當標準答案
+- **Schema 檢查**：`node scripts/eval-dedup-harness.mjs` 只驗 YAML schema 與四類覆蓋，不呼叫 judge
 
 詳細規格見 `openspec/specs/dedup-eval-harness/spec.md`。
 
@@ -49,15 +49,6 @@ GP 系列已依 `post-takedown` 下架：GP 條目的 `summary` 與 `contentSnap
 | `intentional-series` | 1 | `ecc-series.yaml` |
 | `clean-diff` | 2 | `simon-vs-systematicls-agentic-engineering.yaml` + `zh-en-translation-pair.yaml`（跨語言翻譯對豁免案例）|
 
-## Level E 已完成
+## 歷史：Level E evaluator 已退場
 
-Level E（`add-librarian-dupcheck`）已把本 harness 接上 tribunal v2：
-
-- `v2-factlib-judge` 新增 `dupCheck` 評分維度（0-10），rubric：10 clean-diff / 8 正確識別 /
-  5 邊界 / 2 誤判。Pass bar `dupCheck >= 8`，跟 fact / library 兩個 composite 獨立，無補償。
-- Judge 在工作時會讀本目錄下四類各 1 筆 YAML 當 few-shot 範例。
-- `scripts/eval-dedup-harness.mjs --run` 對每筆 fixture 呼叫 judge，算 per-category
-  precision + recall，輸出 markdown report 到 `scores/dedup-eval-YYYYMMDD-HHMMSS.md`。
-- 當時的 change 已歸檔在 `openspec/changes/archive/2026-04-22-add-librarian-dupcheck/`；現行規格是 `openspec/specs/dedup-eval-harness/spec.md`。
-
-Level F（`add-semantic-dedup-gate-layers`，pre-publish gate）會再加一層檢查。
+Level E（`add-librarian-dupcheck`，歸檔在 `openspec/changes/archive/2026-04-22-add-librarian-dupcheck/`）曾把本題庫接上 Tribunal v2 的 `dupCheck` 維度，並用 `eval-dedup-harness.mjs --run` 算 per-category precision + recall。現行 fact-checker 沒有 `dupCheck`，Tribunal v2 也已退場（見 `retire-tribunal-v2`），所以 `--run` 一起刪掉；題庫本身留著。
