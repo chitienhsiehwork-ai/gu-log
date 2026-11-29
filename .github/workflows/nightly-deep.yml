@@ -211,6 +211,11 @@ jobs:
       - name: Install Playwright Chromium (with system deps)
         run: pnpm exec playwright install chromium --with-deps
       - name: Run stable Playwright tests with coverage
+        env:
+          # coverage 預設不收（PR gate 用不到），這個 job 要餵 coverage-ratchet 才打開
+          E2E_COVERAGE: '1'
+          # CI 預設 4 個 worker（playwright.config.ts）；這個 job 還沒在平行下驗過，維持 1 個
+          E2E_WORKERS: '1'
         # Checked assignment, not an inline $(...) — see the same-shaped
         # comment on ci.yml's e2e-core step for why this matters: bash -e
         # ignores the exit code of a command substitution used as bare

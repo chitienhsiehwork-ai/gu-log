@@ -107,6 +107,10 @@ test.describe('Code copy button theme contract', () => {
     });
     await page.clock.install();
     await page.goto(TEST_URL);
+    // 暫停假時鐘，只讓下面的 fastForward 推進時間。這個測試只留 100ms 的餘裕
+    // （1,900ms 還要是「已複製」、2,000ms 就清掉），不暫停的話，機器一忙，真實經過的
+    // 時間就會偷偷算進去，提早清掉而失敗。
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1_000));
 
     const copyButton = page.locator('.copy-button').first();
     await copyButton.click();
