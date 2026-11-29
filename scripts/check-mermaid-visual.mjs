@@ -273,10 +273,12 @@ function judgeWithClaudeCli(base64Image) {
  */
 export function parseVerdict(text) {
   const reply = text ?? '';
-  const lead = /^[\s*_`#>:-]*(PASS|FAIL)(?:ED)?\b/i.exec(reply);
+  // Word edges are letters and digits only: `\b` treats `_` as a letter, so `__FAIL__` or
+  // `_FAIL_` (Markdown emphasis) would hide the verdict.
+  const lead = /^[\s*_`#>:-]*(PASS|FAIL)(?:ED)?(?![A-Za-z0-9])/i.exec(reply);
   if (lead) return lead[1].toUpperCase() === 'PASS';
-  if (/\bFAIL(?:ED)?\b/i.test(reply)) return false;
-  if (/\bPASS(?:ED)?\b/i.test(reply)) return true;
+  if (/(?<![A-Za-z0-9])FAIL(?:ED)?(?![A-Za-z0-9])/i.test(reply)) return false;
+  if (/(?<![A-Za-z0-9])PASS(?:ED)?(?![A-Za-z0-9])/i.test(reply)) return true;
   throw new Error(`no PASS/FAIL verdict in judge reply: ${JSON.stringify(reply)}`);
 }
 
