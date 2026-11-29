@@ -90,7 +90,8 @@ const test = testBase.extend<{ autoTestFixture: string }>({
         projectUse.browserName === 'chromium' || projectUse.defaultBrowserType === 'chromium';
 
       let coverageStarted = false;
-      if (isChromium) {
+      // 跟 playwright.config.ts 一樣：只有 E2E_COVERAGE=1（nightly 的 coverage ratchet）才收
+      if (isChromium && process.env.E2E_COVERAGE === '1') {
         try {
           await Promise.all([
             page.coverage.startJSCoverage({

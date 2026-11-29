@@ -16,7 +16,12 @@ const chromiumExecutablePath = existsSync(preinstalledChromium) ? preinstalledCh
 
 const reporter = [['list']] as NonNullable<ReturnType<typeof defineConfig>['reporter']>;
 
+// V8 coverage 只有 nightly 的 coverage-ratchet 會讀，所以要明講 E2E_COVERAGE=1 才收
+// （tests/fixtures.ts 同一個開關）。PR gate 不收：每個測試都要轉一次 coverage，白花時間。
+const collectCoverage = process.env.E2E_COVERAGE === '1';
+
 try {
+  if (!collectCoverage) throw new Error('coverage collection is opt-in');
   await import('monocart-reporter');
   reporter.push([
     'monocart-reporter',
