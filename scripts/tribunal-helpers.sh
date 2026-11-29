@@ -331,11 +331,6 @@ tribunal_writer_work_dir() {
   echo "$d"
 }
 
-# Backward-compatible alias for older scripts still calling the old helper.
-tribunal_claude_work_dir() {
-  tribunal_llm_work_dir
-}
-
 tribunal_codex_cmd() {
   if command -v codex >/dev/null 2>&1 && codex exec --help >/dev/null 2>&1; then
     printf '%s\n' codex
@@ -2536,7 +2531,9 @@ tribunal_codex_exec_watchdog() (
   last_change="$(date +%s)"
 
   while kill -0 "$pid" 2>/dev/null; do
-    sleep "$poll_interval"
+    # Wake on judge exit.
+    timeout "$poll_interval" tail --pid="$pid" -s 0.1 -f /dev/null 2>/dev/null ||
+      [ $? = 124 ] || sleep "$poll_interval"
     now="$(date +%s)"
     latest_mtime=0
     if [ -e "$output_file" ]; then
