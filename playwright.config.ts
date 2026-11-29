@@ -98,11 +98,16 @@ export default defineConfig({
   webServer: useRemoteBaseURL
     ? undefined
     : {
-        command: 'npm run dev -- --host 127.0.0.1',
+        // E2E_SERVER=dist：直接拿 `pnpm build` 產出的 dist/ 來測，跟正式站是同一份 HTML
+        // （dev server 會照抄請求路徑、少了 build 才有的處理）。沒設就用 dev server，不必先 build。
+        command:
+          process.env.E2E_SERVER === 'dist'
+            ? 'pnpm exec astro preview --host 127.0.0.1 --port 4321'
+            : 'npm run dev -- --host 127.0.0.1',
         url: 'http://127.0.0.1:4321',
         reuseExistingServer: !process.env.CI,
-        // Astro 7 偵測到 AI agent 時會自動把 dev server 丟背景、前景行程立刻結束，
+        // Astro 7 偵測到 AI agent 時會自動把 dev / preview server 丟背景、前景行程立刻結束，
         // Playwright 會判定 webServer exited early；強制留在前景讓 Playwright 管生命週期。
-        env: { ASTRO_DEV_BACKGROUND: '0' },
+        env: { ASTRO_DEV_BACKGROUND: '0', ASTRO_PREVIEW_BACKGROUND: '0' },
       },
 });
