@@ -20,4 +20,4 @@
 
 - [x] 4.1 `pnpm run build` 前後的 HTML 除了資產 hash 完全一致
 - [x] 4.2 vitest、astro check、lint 全綠
-- [ ] 4.3 依 `.agents/openspec-sdlc.md` 跑實作審查、archive（等 owner 決定這個 PR 要不要合）
+- [x] 4.3 依 `.agents/openspec-sdlc.md` 跑實作審查（review thread 與 GitHub Codex auto-review）並 archive、sync main specs

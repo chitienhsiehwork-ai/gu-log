@@ -12,7 +12,7 @@ Tribunal pipeline 在每個 judge stage 判定 PASS 後，SHALL 立即呼叫 fro
 
 寫入 SHALL 包含該 judge 的 version-owned 維度分數（0-10 整數）、floored composite `score`、ISO 8601 `date` 與使用的 `model` label。
 
-GP 在 Tribunal 只評分（`gp-source-preservation`），所以對 GP，每個 judge stage 判定後不論 PASS 或 FAIL 都 SHALL 寫入分數，前一個 judge FAIL 時其餘 judge SHALL 照樣評分；升格後的 GP 上不上首頁依 `publish-bar-visibility`，不要求每一關都 PASS。Tribunal 的每個入口（`scripts/tribunal.sh` 與 `pnpm tribunal:run`）對 GP 都 SHALL 跑完每一關並寫入每一關的分數。
+GP 在 Tribunal 只評分（`gp-source-preservation`），所以對 GP，每個 judge stage 判定後不論 PASS 或 FAIL 都 SHALL 寫入分數，前一個 judge FAIL 時其餘 judge SHALL 照樣評分；升格後的 GP 上不上首頁依 `publish-bar-visibility`，不要求每一關都 PASS。Tribunal 的每個入口（`scripts/tribunal.sh`，以及委派給它的 wrapper）對 GP 都 SHALL 跑完每一關並寫入每一關的分數。
 
 #### Scenario: Vibe scorer PASS 後分數出現在 version 9+ frontmatter
 
@@ -59,11 +59,11 @@ Pipeline SHALL 維護 stage name → frontmatter key 的對應表：
 | `fresh-eyes`        | `freshEyes`     |
 | `librarian`         | `librarian`     |
 
-Shell pipeline（`tribunal-all-claude.sh`）和 TypeScript pipeline（`pipeline.ts`）SHALL 使用相同的 mapping。
+Canonical runner `scripts/tribunal.sh` SHALL 使用此 mapping；委派給它的 wrapper（例如 `tribunal-all-claude.sh`）因此沿用同一份 mapping。
 
-#### Scenario: Shell pipeline 使用正確的 frontmatter key
+#### Scenario: Canonical runner 使用正確的 frontmatter key
 
-- **WHEN** `tribunal-all-claude.sh` 的 `run_stage()` 處理 `fact-checker` stage
+- **WHEN** `scripts/tribunal.sh` 的 `run_stage()` 處理 `fact-checker` stage
 - **THEN** 寫入 frontmatter 時 SHALL 使用 key `factCheck`（不是 `fact-checker`）
 
 #### Scenario: 不認識的 stage name 不寫入
@@ -89,22 +89,6 @@ Shell pipeline（`tribunal-all-claude.sh`）和 TypeScript pipeline（`pipeline.
 - **WHEN** scores 寫入一篇沒有 `en-*` 對應檔的文章
 - **THEN** 只更新 zh-tw 版本
 - **AND** SHALL NOT 產生錯誤或警告
-
----
-
-### Requirement: 兩套 pipeline 都要實作
-
-Legacy shell pipeline（`tribunal-all-claude.sh`）和 v2 TypeScript pipeline（`pipeline.ts`）SHALL 都實作 score 寫入功能。
-
-#### Scenario: Shell pipeline 寫入分數
-
-- **WHEN** 透過 `tribunal-all-claude.sh` 跑 tribunal
-- **THEN** 每個 PASS 的 judge 分數 SHALL 出現在文章 frontmatter
-
-#### Scenario: V2 pipeline 寫入分數
-
-- **WHEN** 透過 tribunal v2（`pipeline.ts`）跑 tribunal
-- **THEN** 每個 PASS 的 judge 分數 SHALL 出現在文章 frontmatter
 
 ---
 
