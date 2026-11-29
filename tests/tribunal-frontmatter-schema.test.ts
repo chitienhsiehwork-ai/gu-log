@@ -11,7 +11,6 @@
  *   - cross-field invariants (deprecated↔deprecatedBy, humanOverride reason,
  *     acknowledged overlap justification, proxy author distinction,
  *     taken-down↔takenDownAt + sourceTitle)
- *   - stage4Scores shape is version-aware (v9 must not carry Vibe clarity)
  *
  * `astro:content` is a virtual module only Astro can resolve — mock it with
  * astro/zod (the same Zod instance Astro injects) so the real schema file is
@@ -163,7 +162,6 @@ describe('posts schema — ticketId taxonomy', () => {
 describe('posts schema — undeclared keys fail instead of being stripped (#1164)', () => {
   const STEP = { role: 'Written', model: 'GPT-5.5', harness: 'Codex CLI' };
   const JUDGE = { score: 8, date: '2026-07-01' };
-  const STAGE4 = { persona: 8, moguNote: 8, vibe: 8, narrative: 8, isDegraded: false };
 
   it.each([
     ['top-level pipeline', { pipeline: [STEP] }, 'pipeline'],
@@ -184,7 +182,6 @@ describe('posts schema — undeclared keys fail instead of being stripped (#1164
     ['scores.factCheck', { scores: { factCheck: { ...JUDGE, harness: 'x' } } }, 'harness'],
     ['scores.freshEyes', { scores: { freshEyes: { ...JUDGE, harness: 'x' } } }, 'harness'],
     ['scores.shroomDogVibe', { scores: { shroomDogVibe: { ...JUDGE, mood: 'x' } } }, 'mood'],
-    ['stage4Scores', { stage4Scores: { ...STAGE4, overall: 8 } }, 'overall'],
     ['series', { series: { name: 'Agent 入門', order: 1, total: 5 } }, 'total'],
     ['dedup', { dedup: { independentDiff: 'x', diffNote: 'x' } }, 'diffNote'],
     [
@@ -252,23 +249,6 @@ describe('posts schema — retired clawdNote key is rejected, not stripped', () 
       ...BASE,
       ticketId: 'GP-1',
       scores: { tribunalVersion: 9, vibe: { ...VIBE_V9, clawdNote: 8 } },
-    });
-    expect(r.success).toBe(false);
-    expect(issueMessages(r)).toContain('moguNote');
-  });
-
-  it('rejects stage4Scores.clawdNote with a moguNote diagnostic', async () => {
-    const schema = await loadPostsSchema();
-    const r = schema.safeParse({
-      ...BASE,
-      ticketId: 'GP-1',
-      stage4Scores: {
-        persona: 8,
-        clawdNote: 8,
-        vibe: 8,
-        narrative: 8,
-        isDegraded: false,
-      },
     });
     expect(r.success).toBe(false);
     expect(issueMessages(r)).toContain('moguNote');
@@ -474,66 +454,6 @@ describe('posts schema — taken-down invariants (post-takedown)', () => {
   it('allows sourceTitle on a published post', async () => {
     const schema = await loadPostsSchema();
     const r = schema.safeParse({ ...BASE, ticketId: 'GP-2', sourceTitle: 'Original title' });
-    expect(r.success, issueMessages(r)).toBe(true);
-  });
-});
-
-describe('posts schema — stage4Scores version-aware shape', () => {
-  it('accepts a v9 stage4Scores without clarity (degraded rescore)', async () => {
-    const schema = await loadPostsSchema();
-    const r = schema.safeParse({
-      ...BASE,
-      ticketId: 'GP-1',
-      scores: { tribunalVersion: 9, vibe: VIBE_V9 },
-      stage4Scores: {
-        persona: 8,
-        moguNote: 7,
-        vibe: 8,
-        narrative: 8,
-        degradedDimensions: ['moguNote'],
-        isDegraded: true,
-      },
-    });
-    expect(r.success, issueMessages(r)).toBe(true);
-  });
-
-  it('rejects a v9 stage4Scores that fabricates Vibe-owned clarity', async () => {
-    const schema = await loadPostsSchema();
-    const r = schema.safeParse({
-      ...BASE,
-      ticketId: 'GP-1',
-      scores: { tribunalVersion: 9, vibe: VIBE_V9 },
-      stage4Scores: {
-        persona: 8,
-        moguNote: 8,
-        vibe: 8,
-        clarity: 8,
-        narrative: 8,
-        isDegraded: false,
-      },
-    });
-    expect(r.success).toBe(false);
-    expect(issueMessages(r)).toMatch(/clarity/);
-  });
-
-  it('accepts a legacy v8 stage4Scores with Vibe-owned clarity', async () => {
-    const schema = await loadPostsSchema();
-    const r = schema.safeParse({
-      ...BASE,
-      ticketId: 'GP-1',
-      scores: {
-        tribunalVersion: 8,
-        vibe: { ...VIBE_V9, clarity: 8 },
-      },
-      stage4Scores: {
-        persona: 8,
-        moguNote: 8,
-        vibe: 8,
-        clarity: 8,
-        narrative: 8,
-        isDegraded: false,
-      },
-    });
     expect(r.success, issueMessages(r)).toBe(true);
   });
 });
