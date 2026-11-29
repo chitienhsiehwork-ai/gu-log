@@ -45,14 +45,13 @@ function parseFrontmatter(content) {
   }
 }
 
-function parseTicketId(content) {
-  const ticketId = parseFrontmatter(content).ticketId;
-  return typeof ticketId === 'string' ? ticketId : null;
-}
-
-function parseStatus(content) {
-  const status = parseFrontmatter(content).status;
-  return typeof status === 'string' ? status : 'published';
+// 每篇只 parse 一次 YAML：全站一千多篇，validate-posts 每次都要跑一輪
+function parseTicketIdAndStatus(content) {
+  const { ticketId, status } = parseFrontmatter(content);
+  return {
+    ticketId: typeof ticketId === 'string' ? ticketId : null,
+    status: typeof status === 'string' ? status : 'published',
+  };
 }
 
 /**
@@ -66,8 +65,7 @@ export function loadPostMap(postsDir = POSTS_DIR) {
     const isEn = f.startsWith('en-');
     const base = isEn ? f.slice(3) : f;
     const content = fs.readFileSync(path.join(postsDir, f), 'utf-8');
-    const ticketId = parseTicketId(content);
-    const status = parseStatus(content);
+    const { ticketId, status } = parseTicketIdAndStatus(content);
     const entry = byBase.get(base) || {
       zh: null,
       en: null,
