@@ -1,7 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 import AiJudgeScore from '../src/components/AiJudgeScore.astro';
-import { LEGACY_TRIBUNAL_VERSION } from '../src/lib/tribunal-v2/pass-bar';
+import { LEGACY_TRIBUNAL_VERSION } from '../src/lib/tribunal-pass-bar';
 
 // Shape of MP-308's frontmatter: a lone pre-v9 Vibe score with no tribunalVersion.
 const unstampedVibe = {

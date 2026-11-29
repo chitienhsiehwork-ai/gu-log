@@ -4,7 +4,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CURRENT_TRIBUNAL_VERSION, LEGACY_TRIBUNAL_VERSION } from '../scripts/tribunal-version.mjs';
 import * as frontmatterScores from '../scripts/frontmatter-scores.mjs';
-import * as passBar from '../src/lib/tribunal-v2/pass-bar';
+import * as passBar from '../src/lib/tribunal-pass-bar';
 import { useTestTempDirectories } from './helpers/temp-directories';
 
 const ROOT = path.resolve(__dirname, '..');
