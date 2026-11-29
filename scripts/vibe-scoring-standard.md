@@ -32,7 +32,7 @@ Tribunal pipeline — 4 stages. All judges use **uniform 0-10 integer scale**. C
 
 ## Uniform Agent Output JSON
 
-All judges output the `BaseJudgeOutput` shape from `src/lib/tribunal-v2/types.ts`:
+All judges output this shape:
 
 ```json
 {

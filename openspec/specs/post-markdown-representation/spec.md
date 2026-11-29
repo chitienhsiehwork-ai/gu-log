@@ -44,7 +44,7 @@ Frontmatter 後的順序 SHALL 固定為單一 H1 title、只在非 published �
 
 Markdown artifact SHALL 保留文章 title、summary、originalDate、translatedDate、source／author attribution、canonical URL、有效 status／replacement、heading hierarchy、段落、清單、引用、連結、圖片 alt／URL、程式碼、表格，以及自訂文章元件的可閱讀語意。繁中與英文 SHALL 使用各自既有內容與 canonical path；英文文章的 effective status SHALL 沿用現有由繁中來源繼承的規則。已下架文章沒有文章內容可保留，artifact SHALL 只保留 metadata、墓碑文案與來源連結。
 
-系統 SHALL 明確投影目前 corpus 使用的 MoguNote、ShroomDogNote、Toggle、LevelUpProgress、LevelUpQuiz、AnalogyBox、Mermaid、PostImage、DiffBlock 與 CodexLearningMap，也 SHALL 明確投影既有 `a.artifact-callout` 原生 JSX 階層。輸出 SHALL NOT 含 MDX import、JSX、script、layout navigation、互動 control、純裝飾 markup、hidden duplicate、U+2060 或 U+00A0。站內連結與圖片 URL SHALL 可由不具頁面 base context 的外部 client 解析。
+系統 SHALL 明確投影目前 corpus 使用的 MoguNote、ShroomDogNote、Toggle、LevelUpProgress、LevelUpQuiz、AnalogyBox、Mermaid、PostImage 與 DiffBlock，也 SHALL 明確投影既有 `a.artifact-callout` 原生 JSX 階層。輸出 SHALL NOT 含 MDX import、JSX、script、layout navigation、互動 control、純裝飾 markup、hidden duplicate、U+2060 或 U+00A0。站內連結與圖片 URL SHALL 可由不具頁面 base context 的外部 client 解析。
 
 #### Scenario: 文章含 Mogu 與 ShroomDog 註解
 
@@ -54,8 +54,8 @@ Markdown artifact SHALL 保留文章 title、summary、originalDate、translated
 
 #### Scenario: 文章含互動與視覺元件
 
-- **WHEN** 原文使用 Toggle、LevelUpQuiz、LevelUpProgress、Mermaid、DiffBlock 或 CodexLearningMap
-- **THEN** Markdown SHALL 依對應 adapter 保留能獨立理解的題目、答案／說明、進度語意、diagram source／fallback、diff 或 learning-map 內容
+- **WHEN** 原文使用 Toggle、LevelUpQuiz、LevelUpProgress、Mermaid 或 DiffBlock
+- **THEN** Markdown SHALL 依對應 adapter 保留能獨立理解的題目、答案／說明、進度語意、diagram source／fallback 或 diff 內容
 - **AND** SHALL NOT 重複輸出 hidden content 或依賴 JavaScript 才能讀取的 controls
 
 #### Scenario: 文章含站內連結與 Astro 處理的圖片

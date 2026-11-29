@@ -44,17 +44,6 @@ const retiredClawdNoteKey = z.any().refine(() => false, {
   message: 'Retired score key clawdNote; use moguNote',
 });
 
-const stage4ScoresSchema = z.strictObject({
-  persona: scoreDimension,
-  moguNote: scoreDimension,
-  vibe: scoreDimension,
-  clarity: scoreDimension.optional(),
-  narrative: scoreDimension,
-  degradedDimensions: z.array(z.string()).optional(),
-  isDegraded: z.boolean(),
-  clawdNote: retiredClawdNoteKey.optional(),
-});
-
 const librarianScoreSchema = z.strictObject({
   glossary: scoreDimension.optional(),
   crossRef: scoreDimension.optional(),
@@ -204,14 +193,6 @@ const postsCollection = defineCollection({
           gateWarnings: z.array(z.string()).optional(),
         })
         .optional(),
-      // Tribunal v2: Stage 0 Worthiness Gate
-      warnedByStage0: z.boolean().optional().default(false),
-      warnReason: z.string().max(150).optional(), // reader_friendly_reason (150 char cap per Q5 decision)
-      warnOverrideComment: z.string().optional(), // ShroomDog override explanation
-
-      // Tribunal v2: Stage 4 Final Vibe regression tracking
-      stage4Scores: stage4ScoresSchema.optional(),
-
       scores: z
         .strictObject({
           // Tribunal version — tracks which scoring rubric was used
@@ -297,15 +278,6 @@ const postsCollection = defineCollection({
           code: 'custom',
           message: 'proxy author must be distinguishable from authorCanonical',
           path: ['author'],
-        });
-      }
-
-      const tribunalVersion = data.scores?.tribunalVersion ?? 8;
-      if (data.stage4Scores && tribunalVersion >= 9 && data.stage4Scores.clarity != null) {
-        ctx.addIssue({
-          code: 'custom',
-          message: 'stage4Scores.clarity belongs to Fresh Eyes for tribunalVersion >= 9',
-          path: ['stage4Scores', 'clarity'],
         });
       }
     })

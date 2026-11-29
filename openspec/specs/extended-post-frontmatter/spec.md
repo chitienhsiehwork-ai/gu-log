@@ -54,7 +54,7 @@
 
 ### Requirement: Frontmatter 選填欄位
 
-Frontmatter SHALL 支援以下選填欄位：`seriesId`、`dedup`（含子欄位）、`metadata.gateWarnings`、`stage4Scores`、**`scores`（含四個 judge 子物件）**。選填欄位缺失 SHALL NOT 觸發 build 失敗。
+Frontmatter SHALL 支援以下選填欄位：`seriesId`、`dedup`（含子欄位）、`metadata.gateWarnings`、**`scores`（含四個 judge 子物件）**。選填欄位缺失 SHALL NOT 觸發 build 失敗。
 
 `scores` 物件結構：
 
@@ -65,20 +65,6 @@ Frontmatter SHALL 支援以下選填欄位：`seriesId`、`dedup`（含子欄位
 - `vibe`：`{ persona?, moguNote?, vibe?, clarity?, narrative?, score, date, model? }`
 
 每個 judge 子物件為選填（允許累進寫入）。維度分數為 0-10 整數，`score` 為 composite（`floor(avg)`），`date` 為 ISO 8601 字串，`model` 為 model label 字串（選填）。各 `tribunalVersion` 實際必填維度與 clarity ownership SHALL 由 `tribunal-scoring-dimensions` 決定，避免在 storage superset 重複 version table。Persona-note key 在所有版本一律為 `moguNote`；`clawdNote` SHALL NOT 被接受，也不得作為 fallback key 被靜默移除。
-
-Top-level `stage4Scores` 結構為 `{ persona, moguNote, vibe, narrative, clarity?, degradedDimensions?, isDegraded }`，不是 `scores` 的子欄位。`clarity` 只屬於 `tribunalVersion <= 8` 的 legacy Vibe ownership；`tribunalVersion >= 9` 的 Stage 4 Vibe rescore SHALL NOT 寫入或偽造 `clarity`，clarity 依 `tribunal-scoring-dimensions` 由 Fresh Eyes 擁有。
-
-#### Scenario: Version 9 Stage 4 不偽造 clarity
-
-- **WHEN** `tribunalVersion >= 9` 的 post 寫入 `stage4Scores`
-- **THEN** `stage4Scores` SHALL 只需 `persona`、`moguNote`、`vibe`、`narrative` 與 degradation metadata
-- **AND** validation SHALL NOT 要求 `stage4Scores.clarity`
-- **AND** controller SHALL NOT 將 Fresh Eyes clarity 複製成 Vibe score
-
-#### Scenario: Version 8 Stage 4 保留 legacy clarity
-
-- **WHEN** `tribunalVersion <= 8` 的 historical post 帶有 `stage4Scores.clarity`
-- **THEN** validation SHALL 保留並接受該值
 
 #### Scenario: 只有部分 judge 分數的 post build 成功
 
@@ -98,7 +84,7 @@ Top-level `stage4Scores` 結構為 `{ persona, moguNote, vibe, narrative, clarit
 
 #### Scenario: 已退役的 score key 失敗
 
-- **WHEN** post 的 `scores.vibe` 或 `stage4Scores` 使用 `clawdNote`
+- **WHEN** post 的 `scores.vibe` 使用 `clawdNote`
 - **THEN** schema / content validation SHALL 失敗
 - **AND** diagnostic SHALL 要求改成 `moguNote`
 

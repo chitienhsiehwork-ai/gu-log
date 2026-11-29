@@ -46,20 +46,4 @@ describe('Tribunal refuses taken-down posts before any judge', () => {
     // Refused before the run log (and therefore any stage) was opened.
     expect(fs.existsSync(path.join(root, '.score-loop', 'logs'))).toBe(false);
   });
-
-  it('scripts/tribunal-v2-run.ts exits 1 before building the pipeline', () => {
-    const dir = makeTempDirectory('gu-log-tribunal-v2-scope-');
-    const article = path.join(dir, 'gp-63-taken-down.mdx');
-    fs.writeFileSync(article, TAKEN_DOWN_POST);
-
-    const result = spawnSync(
-      path.join(ROOT, 'node_modules/.bin/tsx'),
-      [path.join(ROOT, 'scripts/tribunal-v2-run.ts'), article],
-      { cwd: ROOT, encoding: 'utf8', timeout: 30_000 }
-    );
-
-    expect(result.status, result.stdout + result.stderr).toBe(1);
-    expect(result.stderr).toContain('is taken-down; it is outside Tribunal scope');
-    expect(result.stdout).not.toContain('starting pipeline');
-  });
 });

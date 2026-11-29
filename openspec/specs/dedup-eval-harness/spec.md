@@ -2,7 +2,7 @@
 
 ## Purpose
 
-定義 dedup eval fixtures 的獨立位置、schema、分類覆蓋、凍結原則與輸出指標，讓 policy 變更能用穩定資料集量測而不是靠直覺。
+定義 dedup eval fixtures 的獨立位置、schema、分類覆蓋與凍結原則，讓 policy 變更能用穩定資料集量測而不是靠直覺。
 
 ## Requirements
 
@@ -70,24 +70,6 @@ Fixture 集合 SHALL 涵蓋所有四種 `expectedClass`。每種分類 SHALL 至
 - **WHEN** `tribunal/fixtures/clean-diff/` 目錄為空
 - **THEN** evaluator SHALL 在啟動時印出警告：「clean-diff fixture 0 筆，評估結果對該分類無意義」
 - **AND** evaluator SHALL 繼續執行（警告不阻斷）
-
----
-
-### Requirement: 評估輸出指標
-
-評估腳本 SHALL 輸出 **per-category precision + recall** 兩個指標，SHALL 額外列出所有誤判 fixture 的 slug。MAY 附上 overall accuracy 作為補充資訊，但 SHALL NOT 僅回報 overall accuracy 而缺 per-category 指標。
-
-#### Scenario: 報告包含 per-category precision + recall
-
-- **WHEN** evaluator 跑完 10 筆 fixture
-- **THEN** 輸出報告 SHALL 包含四個分類各自的 precision + recall（8 個數字）
-- **AND** 若某分類沒有任何 fixture，該分類的指標 SHALL 以 `N/A` 或 `n=0` 標示
-
-#### Scenario: 誤判 fixture slug 列出
-
-- **WHEN** evaluator 判定某 fixture 分類錯誤
-- **THEN** 報告 SHALL 列出該 fixture 的 slug + expectedClass + actualClass
-- **AND** 方便人類直接開啟 YAML 檢視原因
 
 ---
 

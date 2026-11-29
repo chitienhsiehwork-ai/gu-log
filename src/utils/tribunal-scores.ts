@@ -5,7 +5,7 @@ import {
   checkVibePassBar,
   freshEyesDims,
   vibeDims,
-} from '../lib/tribunal-v2/pass-bar';
+} from '../lib/tribunal-pass-bar';
 
 type PostScores = NonNullable<CollectionEntry<'posts'>['data']['scores']>;
 type JudgeName = (typeof JUDGES)[number];

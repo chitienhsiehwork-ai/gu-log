@@ -1,7 +1,7 @@
 import { getViteConfig } from 'astro/config';
 
 // Exclude playwright e2e tests (they use .spec.ts)
-const EXCLUDE = ['tests/**/*.spec.ts', 'tests/**/pseudo/**', 'node_modules'];
+const EXCLUDE = ['tests/**/*.spec.ts', 'node_modules'];
 // tribunal 的 runner-error-guard 會在 posts/ 裡暫時改寫、甚至刪掉真文章（en-sd-1）再還原。
 // 跟其他讀整個語料的測試平行跑，對方就會撞到 ENOENT 或快照對不上，所以這支單獨排在
 // 其他測試全部跑完之後（groupOrder 大的組晚跑）。

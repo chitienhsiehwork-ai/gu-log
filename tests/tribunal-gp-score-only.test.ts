@@ -4,7 +4,6 @@
  * one fails, writes every judge's score — failing ones included — to the
  * frontmatter of both language versions, and leaves the body untouched, so
  * the post still validates and ships zh-tw on the floor rule. The judges are a fake Codex CLI; no model is called.
- * Tribunal v2 is covered in tests/tribunal-v2/pipeline.test.ts.
  */
 import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';

@@ -154,22 +154,6 @@ const FIXTURES = {
         <div class="diff-body">New</div>
       </div>
     </div>`,
-  'codex-learning-map': `
-    <section class="codex-learning-map" aria-label="Learning map"
-      data-markdown-adapter="codex-learning-map">
-      <div class="model-shift">
-        <div class="model-card bad"><span>Wrong</span><strong>Lecture</strong></div>
-        <div class="arrow" aria-hidden="true">to</div>
-        <div class="model-card good"><span>Right</span><strong>Action</strong></div>
-      </div>
-      <ol class="steps">
-        <li><div class="step-label">1</div><p>Goal</p><span>Output</span></li>
-        <li><div class="step-label">2</div><p>Goal</p><span>Output</span></li>
-        <li><div class="step-label">3</div><p>Goal</p><span>Output</span></li>
-        <li><div class="step-label">4</div><p>Goal</p><span>Output</span></li>
-        <li><div class="step-label">5</div><p>Goal</p><span>Output</span></li>
-      </ol>
-    </section>`,
 };
 
 for (const [adapter, markup] of Object.entries(FIXTURES)) {
