@@ -1,3 +1,4 @@
+/* global self, caches, fetch, URL, Response */
 // Offline cache for the review page. Cache first (so a Safari tab that gets
 // reloaded mid-flight comes back instantly), then refresh the saved copy in
 // the background whenever the network answers.
@@ -15,7 +16,7 @@ self.addEventListener('install', (event) => {
     (async () => {
       try {
         await refresh(await caches.open(CACHE));
-      } catch (e) {
+      } catch {
         /* the page retries the precache itself */
       }
       await self.skipWaiting();
@@ -55,7 +56,7 @@ self.addEventListener('fetch', (event) => {
         const res = await fetch(req);
         if (res.ok && res.type === 'basic') await cache.put(PAGE, res.clone());
         return res;
-      } catch (e) {
+      } catch {
         return new Response(
           '<meta charset="utf-8"><p style="font:17px system-ui;padding:24px">現在離線，而且這頁還沒存進手機。連上網路後再開一次。</p>',
           { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } }
