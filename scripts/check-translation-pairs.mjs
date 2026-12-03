@@ -45,14 +45,13 @@ function parseFrontmatter(content) {
   }
 }
 
-function parseTicketId(content) {
-  const ticketId = parseFrontmatter(content).ticketId;
-  return typeof ticketId === 'string' ? ticketId : null;
-}
-
-function parseStatus(content) {
-  const status = parseFrontmatter(content).status;
-  return typeof status === 'string' ? status : 'published';
+// 每篇只 parse 一次 YAML：全站一千多篇，validate-posts 每次都要跑一輪
+function parseTicketIdAndStatus(content) {
+  const { ticketId, status } = parseFrontmatter(content);
+  return {
+    ticketId: typeof ticketId === 'string' ? ticketId : null,
+    status: typeof status === 'string' ? status : 'published',
+  };
 }
 
 /**
@@ -66,8 +65,7 @@ export function loadPostMap(postsDir = POSTS_DIR) {
     const isEn = f.startsWith('en-');
     const base = isEn ? f.slice(3) : f;
     const content = fs.readFileSync(path.join(postsDir, f), 'utf-8');
-    const ticketId = parseTicketId(content);
-    const status = parseStatus(content);
+    const { ticketId, status } = parseTicketIdAndStatus(content);
     const entry = byBase.get(base) || {
       zh: null,
       en: null,
@@ -155,7 +153,15 @@ export function gitDiffAddedVsBase(baseRef, cwd = undefined) {
       return null;
     }
   };
-  return tryRef(`origin/${baseRef}`) ?? tryRef(baseRef) ?? [];
+  const added = tryRef(`origin/${baseRef}`) ?? tryRef(baseRef);
+  if (added === null) {
+    // "Cannot diff" is not "nothing added": an empty list here would skip
+    // the gate for the whole PR.
+    throw new Error(
+      `cannot diff against ${baseRef}: ref missing or no merge base (shallow clone?)`
+    );
+  }
+  return added;
 }
 
 function toBaseSet(addedFiles) {
@@ -176,7 +182,13 @@ function main() {
 
   let scope = null;
   if (prBase) {
-    const added = gitDiffAddedVsBase(prBase);
+    let added;
+    try {
+      added = gitDiffAddedVsBase(prBase);
+    } catch (error) {
+      console.error(`❌ Translation pair gate: ${error.message}`);
+      process.exit(1);
+    }
     if (added.length === 0) {
       console.log(`✓ No new posts in this PR vs ${prBase} — translation pair gate skipped`);
       process.exit(0);

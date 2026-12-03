@@ -121,10 +121,10 @@ function getMergeHeads() {
 }
 
 function buildCurrentPostVersions(revs) {
-  const history = getPostHistory(revs);
-  const mergeHistory = getPostHistory(revs, { mergeDiffs: true });
-  const commits = parseHistory(history);
-  const mergeCommits = parseHistory(mergeHistory);
+  const cache = openHistoryCache();
+  const commits = readPostHistory(revs, cache, { mergeDiffs: false });
+  const mergeCommits = readPostHistory(revs, cache, { mergeDiffs: true });
+  cache.save();
   const mergeInProgress = revs.length > 1;
   const staged = includeStaged ? getStagedPostChanges(revs) : null;
   const lineage = new PathLineage();
@@ -157,15 +157,68 @@ function buildCurrentPostVersions(revs) {
   return versions;
 }
 
-function getPostHistory(revs, { mergeDiffs = false } = {}) {
-  const args = ['-c', 'diff.renameLimit=0', 'log', ...revs, '--format=%x1e%H', '--name-status'];
-  if (mergeDiffs) args.push('--merges', '-m');
-  args.push('-M', '--', 'src/content/posts/');
+// 逐 commit 的改檔紀錄（name-status + rename）只看 commit 本身，commit 不會變，所以算過
+// 就存起來。整段歷史開 rename 偵測跑一次 git log 要好幾秒（merge 對每個 parent 都要比），
+// 每次 prebuild、pre-commit、pre-push 都重跑；有快取之後只需要列出 commit 清單，再補算
+// 新出現的那幾個。清單本身每次都照原本的 git log 條件重列，所以哪些 commit 算進來不受
+// 快取影響。快取放在 .git 底下（不進版控、各 worktree 共用），格式或 git 版本不同就整份重算。
+const HISTORY_CACHE_FORMAT = 1;
+// 缺太多就直接跑一次完整的 git log（冷快取時比逐一補算快）
+const FULL_LOG_THRESHOLD = 200;
 
+function postHistoryLogArgs({ mergeDiffs }) {
+  const args = ['-c', 'diff.renameLimit=0', 'log', '--format=%x1e%H', '--name-status'];
+  if (mergeDiffs) args.push('--merges', '-m');
+  return args;
+}
+
+function gitText(args, options = {}) {
   return execFileSync('git', args, {
     encoding: 'utf-8',
     maxBuffer: 50 * 1024 * 1024,
     cwd: repoRoot,
+    ...options,
+  });
+}
+
+function listPostHistoryCommits(revs, { mergeDiffs }) {
+  const args = ['log', ...revs, '--format=%H'];
+  if (mergeDiffs) args.push('--merges', '-m');
+  args.push('--', 'src/content/posts/');
+  return [...new Set(gitText(args).split('\n').filter(Boolean))];
+}
+
+function readPostHistory(revs, cache, { mergeDiffs }) {
+  const section = mergeDiffs ? cache.merges : cache.commits;
+  const shas = listPostHistoryCommits(revs, { mergeDiffs });
+  const missing = shas.filter((sha) => !section.has(sha));
+  if (missing.length > 0) {
+    const args = postHistoryLogArgs({ mergeDiffs });
+    let output;
+    if (missing.length > FULL_LOG_THRESHOLD) {
+      output = gitText([...args, ...revs, '-M', '--', 'src/content/posts/']);
+    } else {
+      output = gitText(
+        [...args, '--no-walk=unsorted', '--stdin', '-M', '--', 'src/content/posts/'],
+        {
+          input: `${missing.join('\n')}\n`,
+        }
+      );
+    }
+    // 沒有任何改檔的 commit 在輸出裡可能只有標頭，先記成空的，下次就不必再算
+    for (const sha of missing) section.set(sha, { paths: [], renames: [] });
+    for (const [sha, changes] of parseHistory(output)) {
+      const entry = section.get(sha) ?? { paths: [], renames: [] };
+      // `-m` 會對每個 parent 各印一次同一個 merge，合併成一筆
+      entry.paths = [...new Set([...entry.paths, ...changes.paths])];
+      entry.renames = [...entry.renames, ...changes.renames];
+      section.set(sha, entry);
+    }
+    cache.dirty = true;
+  }
+  return shas.map((sha) => {
+    const entry = section.get(sha);
+    return { paths: new Set(entry.paths), renames: entry.renames };
   });
 }
 
@@ -174,10 +227,55 @@ function parseHistory(output) {
   for (const record of output.split('\x1e')) {
     const lines = record.split('\n').filter(Boolean);
     if (lines.length === 0) continue;
-    lines.shift(); // commit hash; record boundaries already preserve commit identity
-    commits.push(parseNameStatusLines(lines));
+    const sha = lines.shift();
+    const changes = parseNameStatusLines(lines);
+    commits.push([sha, { paths: [...changes.paths], renames: changes.renames }]);
   }
   return commits;
+}
+
+function openHistoryCache() {
+  const disabled = process.env.POST_VERSIONS_HISTORY_CACHE === '0';
+  const gitVersion = gitText(['version']).trim();
+  const cachePath = join(
+    resolve(repoRoot, gitText(['rev-parse', '--git-common-dir']).trim()),
+    'gu-log',
+    'post-history-cache.json'
+  );
+  const cache = {
+    commits: new Map(),
+    merges: new Map(),
+    dirty: false,
+    save() {
+      if (disabled || !this.dirty) return;
+      const payload = JSON.stringify({
+        format: HISTORY_CACHE_FORMAT,
+        gitVersion,
+        commits: Object.fromEntries(this.commits),
+        merges: Object.fromEntries(this.merges),
+      });
+      try {
+        mkdirSync(dirname(cachePath), { recursive: true });
+        const tempPath = `${cachePath}.${process.pid}.${randomUUID()}.tmp`;
+        writeFileSync(tempPath, payload);
+        renameSync(tempPath, cachePath);
+      } catch (error) {
+        // 快取寫不進去只是下次再算一次，不影響這次的結果
+        console.warn(`⚠️  post history cache not saved: ${error.message}`);
+      }
+    },
+  };
+  if (disabled || !existsSync(cachePath)) return cache;
+  try {
+    const stored = JSON.parse(readFileSync(cachePath, 'utf8'));
+    if (stored.format === HISTORY_CACHE_FORMAT && stored.gitVersion === gitVersion) {
+      cache.commits = new Map(Object.entries(stored.commits ?? {}));
+      cache.merges = new Map(Object.entries(stored.merges ?? {}));
+    }
+  } catch {
+    // 壞掉的快取當作沒有，整份重算後覆寫
+  }
+  return cache;
 }
 
 function getStagedPostChanges(revs) {

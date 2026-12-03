@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, serveThirdPartyFromCache } from './fixtures';
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -38,10 +38,11 @@ const WIDTHS = [
 
 for (const route of ROUTES) {
   for (const vp of WIDTHS) {
-    test(`no horizontal overflow: ${route} @ ${vp.label}`, async ({ browser }) => {
+    test(`no horizontal overflow: ${route} @ ${vp.label}`, async ({ browser, baseURL }) => {
       const ctx = await browser.newContext({
         viewport: { width: vp.width, height: vp.height },
       });
+      if (baseURL) await serveThirdPartyFromCache(ctx, new URL(baseURL).origin);
       const page = await ctx.newPage();
       await page.goto(route, { waitUntil: 'networkidle' });
       const { scrollW, innerW, offenders } = await page.evaluate(() => {

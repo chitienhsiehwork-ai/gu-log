@@ -6,7 +6,7 @@
 
 ## GP source-preservation boundary
 
-`gp-*` 是明確例外：Tribunal 對 GP 只評分，不擁有正文的 rewrite authority（openspec `gp-source-preservation`）。理由是 GP 的正文是 ShroomDog 升格時認可的版本，只有 ShroomDog 說要改才改。所以所有 GP 呼叫都必須使用 `--no-rewrite`；`--allow-rewrite`、final-build writer repair、`restructure` 與 `rebuild` routing 對 GP 一律拒絕，`pnpm tribunal:run`（Tribunal v2）對 GP 也只評分，不跑寫手、FactCorrector 與 Librarian 的改動。GP 某一關沒過時分數怎麼寫、其餘評審照不照跑，見 openspec `tribunal-score-persistence`。persona／narrative 低分可以誠實記錄，但不得觸發改寫；要改 GP 正文，就依 ShroomDog 的指示改，改完再跑 Tribunal。model／provider 怎麼選以 openspec `codex-tribunal-runtime` 為準，本節不複製版本快照。
+`gp-*` 是明確例外：Tribunal 對 GP 只評分，不擁有正文的 rewrite authority（openspec `gp-source-preservation`）。理由是 GP 的正文是 ShroomDog 升格時認可的版本，只有 ShroomDog 說要改才改。所以所有 GP 呼叫都必須使用 `--no-rewrite`；`--allow-rewrite`、final-build writer repair、`restructure` 與 `rebuild` routing 對 GP 一律拒絕。GP 某一關沒過時分數怎麼寫、其餘評審照不照跑，見 openspec `tribunal-score-persistence`。persona／narrative 低分可以誠實記錄，但不得觸發改寫；要改 GP 正文，就依 ShroomDog 的指示改，改完再跑 Tribunal。model／provider 怎麼選以 openspec `codex-tribunal-runtime` 為準，本節不複製版本快照。
 
 ## FactChecker focal-source packet
 
@@ -20,9 +20,9 @@ GP／MP 跑 FactChecker 前，`scripts/tribunal.sh` 會自己經 `gp-pipeline fe
 
 若 log 顯示 `unsupported … summary shape`，代表候選不符合 executable policy，不是一般 validator 警告。Canonical pair 會保持不變；先保留 log／journal 證據，透過正常 feature branch／PR 把 canonical summary 收斂成 helper 接受的表示法，再從原 stage 重跑。不要在 live runtime 手改 frontmatter，也不要靠改 prompt、重送相同候選或切換 writer 來升級權限。
 
-**Canonical specs (archived)**
-- `openspec/changes/archive/2026-04-23-tribunal-graceful-run-control/` — Phase 1, stop contract
-- `openspec/changes/archive/2026-04-23-tribunal-safe-parallelism/` — Phase 2, 2-worker pool
+**Canonical specs**
+- `openspec/specs/tribunal-run-control/spec.md` — stop contract
+- `openspec/specs/tribunal-safe-parallelism/spec.md` — worker pool
 
 **Key files**
 - `scripts/tribunal-quota-loop.sh` — the daemon / supervisor. SSOT for long-running runtime.
@@ -358,7 +358,7 @@ Exit code conventions (from `tribunal.sh`):
 - `78` — needs operator action before any new claim (e.g. the Claude CLI is not logged in, or the Claude account or model pin cannot be used); the loop drains and stops dispatching
 - `77` — stopped_by_request (graceful stop propagated from a long wait)
 
-下架文章（`status: taken-down`）不在 Tribunal 範圍內：`tribunal.sh` 與 `tribunal-v2-run.ts` 在任何 judge 執行、寫 ledger 之前就以 `1` 結束。選文本來就排除下架文章（`post-takedown` spec），只有「選完文之後 HEAD 才前進」的那一輪會碰到，batch 與 loop 記一筆失敗就繼續下一篇。刻意不用 `78`：loop 會當成要 operator 處理而 drain、停止派工；也不用 `75`：batch 與 loop 看到 `75` 會去查 ledger，下架前留下的過期 `QUOTA_SUSPENDED` 會讓 batch 誤停。
+下架文章（`status: taken-down`）不在 Tribunal 範圍內：`tribunal.sh` 在任何 judge 執行、寫 ledger 之前就以 `1` 結束。選文本來就排除下架文章（`post-takedown` spec），只有「選完文之後 HEAD 才前進」的那一輪會碰到，batch 與 loop 記一筆失敗就繼續下一篇。刻意不用 `78`：loop 會當成要 operator 處理而 drain、停止派工；也不用 `75`：batch 與 loop 看到 `75` 會去查 ledger，下架前留下的過期 `QUOTA_SUSPENDED` 會讓 batch 誤停。
 
 若 service 環境把 `TRIBUNAL_WORKER_SYNC_REF` 設成 `origin/main`，而 main repo 的 HEAD 不前進（只 fetch），選文（看 main repo 的工作樹）可能一直挑到已在 origin/main 下架的文章，每輪派工都選中、再被 worker 拒絕；預設的 `HEAD` 沒有這個問題。
 

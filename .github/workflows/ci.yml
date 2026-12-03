@@ -115,7 +115,7 @@ jobs:
       - name: Prettier check
         run: pnpm run format:check
       - name: dotfiles skill mirrors match pin
-        # .claude/skills/{level-up,trim}/ mirror ChiTienHsieh/dotfiles; edits
+        # Some .claude/skills/ dirs mirror ChiTienHsieh/dotfiles; edits
         # belong upstream, then scripts/sync-dotfiles-skills.sh re-syncs.
         run: bash scripts/sync-dotfiles-skills.sh --check
 
@@ -192,9 +192,7 @@ jobs:
       # Posts the PR adds need both languages in every series (GP as MP).
       - name: Translation pair gate (PR only — enforce series sidecar policy)
         if: github.event_name == 'pull_request'
-        run: |
-          git fetch origin ${{ github.base_ref }} --depth=1
-          node scripts/check-translation-pairs.mjs --strict --pr-base=${{ github.base_ref }}
+        run: node scripts/check-translation-pairs.mjs --strict --pr-base=${{ github.event.pull_request.base.sha }}
 
       - name: Content gates (PR only — changed zh-tw posts)
         # Exemptions mirror pre-commit 0.1–0.165 (list-content-gate-posts.mjs),
@@ -283,8 +281,8 @@ jobs:
 
   unit-tests:
     runs-on: ubuntu-latest
-    # vitest run is fast (~5s locally) but tribunal-v2/pipeline.test.ts spawns
-    # subprocesses; cap the job so a hung test can't eat 6h of runner time.
+    # The shell and hook tests spawn subprocesses; cap the job so a hung test
+    # can't eat 6h of runner time.
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -385,7 +383,7 @@ jobs:
   # it instead of being retried into a false green.
   e2e-core:
     runs-on: ubuntu-latest
-    # Usually 5-6.5 min; slow runners need 9.
+    # 4 workers: ~2 min; slow runners need 9.
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

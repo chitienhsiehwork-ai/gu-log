@@ -22,13 +22,8 @@
     "test:ui": "pnpm exec playwright test --ui",
     "test:toc": "pnpm exec playwright test tests/toc.spec.ts",
     "test:visual": "node scripts/visual-test.mjs",
-    "test:search": "node scripts/search-test.mjs",
     "test:search-relevance": "pnpm exec vitest run tests/search-relevance.test.ts tests/search-ranking.test.ts",
-    "test:tribunal-v2": "pnpm exec vitest run tests/tribunal-v2",
-    "tribunal:run": "tsx scripts/tribunal-v2-run.ts",
-    "tribunal:list": "tsx scripts/tribunal-v2-run.ts --list-in-progress",
     "reader:calibrate": "tsx scripts/reader-signal-calibration.ts",
-    "tribunal:spark-benchmark": "node scripts/spark-tribunal-benchmark.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
@@ -48,15 +43,10 @@
     "bundle:analyze": "node scripts/bundle-size.mjs",
     "bundle:check": "node scripts/bundle-budget-check.mjs",
     "links:check": "node scripts/check-links.mjs",
-    "links:annotate": "node scripts/annotate-broken-links.mjs",
     "deps:check": "node scripts/dependency-freshness.mjs",
     "deps:report": "node scripts/dependency-freshness.mjs --verbose",
     "check:mermaid": "node scripts/check-mermaid-visual.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
-    "content:velocity": "node scripts/content-velocity.mjs",
-    "api:dev": "cd sqaa-api && pnpm dev",
-    "api:start": "cd sqaa-api && pnpm start",
-    "api:test": "cd sqaa-api && pnpm test",
     "glossary:check": "node scripts/check-glossary-links.mjs --all",
     "glossary:check:changed": "node scripts/check-glossary-links.mjs --changed-terms=origin/main --changed-posts=origin/main",
     "glossary:fix": "node scripts/apply-glossary-links.mjs --all"
@@ -86,7 +76,7 @@
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-astro": "^1.7.0",
-    "gpt-tokenizer": "^4.0.0",
+    "fast-check": "^4.11.0",
     "gray-matter": "^4.0.3",
     "monocart-reporter": "^2.14.1",
     "path-to-regexp": "8.4.2",
@@ -133,7 +123,9 @@
       "undici@>=8.0.0 <8.12.2": ">=8.12.2 <9",
       "zod@>=4.0.0 <4.6.6": ">=4.6.6 <5",
       "body-parser@>=1.0.0 <1.20.9": "1.20.9",
-      "basic-ftp@<6.2.1": ">=6.2.1 <7"
+      "basic-ftp@<6.2.1": ">=6.2.1 <7",
+      "cross-spawn@>=7.0.0 <7.1.0": "7.1.2",
+      "ws@>=8.0.0 <8.23.0": ">=8.23.0 <9"
     }
   }
 }
