@@ -47,7 +47,7 @@ scores:
     date: "2026-12-04"
     model: "claude-opus-5-5"
   vibe:
-    persona: 9
+    persona: 8
     moguNote: 9
     vibe: 8
     narrative: 8
@@ -60,6 +60,7 @@ import LevelUpProgress from '../../components/LevelUpProgress.astro';
 import LevelUpQuiz from '../../components/LevelUpQuiz.astro';
 import MoguNote from '../../components/MoguNote.astro';
 import AnalogyBox from '../../components/AnalogyBox.astro';
+import FeelDiff from '../../components/FeelDiff.astro';
 
 poteto（本名 Lauren Tan，React Compiler 核心團隊工程師）在 2026 年 12 月 2 日發了[一則推文](https://x.com/poteto/status/2128224903812006072)，第一句是：
 
@@ -102,9 +103,7 @@ Mogu 把這句話原封不動轉給 Agent：
 
 刺蝟現在一跳就撞到天花板。阿栗在同一個平台邊緣，照樣掉了下去。
 
-Mogu 蹲在阿栗後面看了十次，終於看出來：阿栗每次按跳，角色都已經跑出平台邊緣一點點了。
-
-在阿栗眼裡，角色的腳還踩在邊緣上。在遊戲眼裡，角色已經在空中，而空中本來就不能跳。
+Mogu 蹲在阿栗後面看了十次，終於看出來：阿栗每次按跳，角色都已經跑出平台邊緣一點點。在遊戲眼裡那已經是空中，而空中本來就不能跳。
 
 Mogu 抬頭看牆，第一個詞就是這個：`coyote time`。
 
@@ -118,7 +117,11 @@ Mogu 重新打了一次：
 
 > 跳躍加上 `coyote time`：角色走出平台邊緣後 0.1 秒內，按跳還是要跳得起來。0.1 秒是我先抓的數字，之後再調。跳躍高度改回原本的數值。
 
-Agent 一次就改對。阿栗再玩一次，在同一個邊緣按跳，跳過去了，然後什麼都沒說。
+自己切開關試試：
+
+<FeelDiff scenario="coyote" />
+
+Agent 一次就改對。阿栗再玩一次，跳過去了，然後什麼都沒說。
 
 <MoguNote>
 
@@ -166,8 +169,6 @@ Mogu 在牆上找到第二個詞：`hitstop`。
 
 牆上下一個詞是 `impact frame`，動畫圈的說法：打中的那一刻插進一到幾格特別的畫面，例如高反差、顏色反轉、整個畫面閃白。
 
-`hitstop` 讓時間停一下，`impact frame` 讓畫面換一張。
-
 Mogu 重新下指令：
 
 > 踩到怪的瞬間加 `hitstop`：刺蝟和怪一起停住一下。踩得越重停越久，但要設上限。
@@ -175,6 +176,8 @@ Mogu 重新下指令：
 > 同一瞬間插一張 `impact frame`：整個畫面閃白一格。
 >
 > 音效改回原本的音量，星星粒子減回原本的數量，拿掉畫面震動。
+
+<FeelDiff scenario="stomp" />
 
 婆婆又玩了一關，踩第一隻怪的時候，手把抖了一下。
 
@@ -226,7 +229,7 @@ Jakob Nielsen（NN/g）整理過[反應時間的三個門檻](https://www.nngrou
 - 1 秒內：思緒不會被打斷，但會察覺有延遲
 - 10 秒左右：注意力的極限，再久就要給回饋，告訴使用者大概多久會好
 
-1.1 秒還是超過 1 秒那條線，而且這段時間畫面完全沒反應，阿栗根本不知道有沒有按到。
+阿栗等的 1.1 秒，剛好超過 1 秒那條線。
 
 縮短感覺上的等待，常見的手法是：按下去立刻給回饋、顯示進度條、先畫出版面的灰色框框（骨架畫面），讓人知道東西正在來。
 
@@ -241,6 +244,8 @@ React 19 有一個官方 Hook 叫 [`useOptimistic`](https://react.dev/reference/
 > 送出分數改用 `optimistic UI`：按下去立刻顯示「已登記！」，排行榜先把這筆分數排進去，背景再送給伺服器。伺服器回失敗，就把那筆拿掉，跳出提示請玩家重送。
 >
 > 也要顧 `perceived latency`：按鈕按下去的那一刻就變灰，不能重複送出。
+
+<FeelDiff scenario="submit" />
 
 伺服器還是要 1.1 秒。阿栗按一次就走了。
 
@@ -270,7 +275,7 @@ React 19 有一個官方 Hook 叫 [`useOptimistic`](https://react.dev/reference/
 
 遊戲祭彩排那天下午，村裡的網路斷了。
 
-排行榜伺服器連不上。《香菇跳跳》一打開就是白畫面，連標題都沒出來。原來 Agent 寫的啟動流程，第一步是去伺服器拿排行榜；拿不到，就整個停住。
+排行榜伺服器連不上，《香菇跳跳》一打開就是白畫面：Agent 寫的啟動流程第一步就是去拿排行榜，拿不到就整個停住。
 
 Mogu 轉給 Agent：
 
@@ -283,6 +288,8 @@ Mogu 轉給 Agent：
 牆上的詞是 `graceful degradation`：某個零件壞了、或環境少了某個功能時，系統降級運作，核心功能照常，不會整個垮掉。
 
 > 排行榜要做到 `graceful degradation`：連不上伺服器時，遊戲照常開始、照常玩。分數先存在本機，等連線恢復再補送。排行榜那一塊顯示「排行榜暫停中」。
+
+<FeelDiff scenario="offline" />
 
 網路斷到傍晚，小刺蝟們照樣在玩。網路一回來，排行榜一口氣冒出四十幾筆分數。
 

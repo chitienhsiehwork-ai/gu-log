@@ -406,6 +406,10 @@ function requiredElement(node, predicate, label, context) {
   return matches[0];
 }
 
+function requiredByClass(node, className, label, context) {
+  return requiredElement(node, (candidate) => hasClass(candidate, className), label, context);
+}
+
 function rawText(node) {
   if (node.type === 'text') return normalizeRenderedText(node.value);
   return (node.children ?? []).map(rawText).join('');
@@ -604,71 +608,31 @@ function projectChildren(node, context) {
 }
 
 function projectMoguNote(node, context) {
-  const prefix = requiredElement(
-    node,
-    (candidate) => hasClass(candidate, 'mogu-prefix'),
-    'Mogu prefix',
-    context
-  );
-  const content = requiredElement(
-    node,
-    (candidate) => hasClass(candidate, 'mogu-note-content'),
-    'Mogu content',
-    context
-  );
+  const prefix = requiredByClass(node, 'mogu-prefix', 'Mogu prefix', context);
+  const content = requiredByClass(node, 'mogu-note-content', 'Mogu content', context);
   const body = compactBlocks(projectChildren(content, context));
   return `${markdownBlockquote(`**${escapeInline(visibleText(prefix))}**\n\n${body}`)}\n\n`;
 }
 
 function projectShroomDogNote(node, context) {
-  const prefix = requiredElement(
-    node,
-    (candidate) => hasClass(candidate, 'shroomdog-prefix'),
-    'ShroomDog prefix',
-    context
-  );
-  const content = requiredElement(
-    node,
-    (candidate) => hasClass(candidate, 'shroomdog-note-content'),
-    'ShroomDog content',
-    context
-  );
+  const prefix = requiredByClass(node, 'shroomdog-prefix', 'ShroomDog prefix', context);
+  const content = requiredByClass(node, 'shroomdog-note-content', 'ShroomDog content', context);
   const body = compactBlocks(projectChildren(content, context));
   return `${markdownBlockquote(`**${escapeInline(visibleText(prefix))}**\n\n${body}`)}\n\n`;
 }
 
 function projectToggle(node, context) {
-  const title = requiredElement(
-    node,
-    (candidate) => hasClass(candidate, 'toggle-title'),
-    'Toggle title',
-    context
-  );
-  const content = requiredElement(
-    node,
-    (candidate) => hasClass(candidate, 'toggle-content'),
-    'Toggle content',
-    context
-  );
+  const title = requiredByClass(node, 'toggle-title', 'Toggle title', context);
+  const content = requiredByClass(node, 'toggle-content', 'Toggle content', context);
   return `**${escapeInline(visibleText(title))}**\n\n${compactBlocks(
     projectChildren(content, context)
   )}\n\n`;
 }
 
 function projectProgress(node, context) {
-  const level = requiredElement(
-    node,
-    (candidate) => hasClass(candidate, 'progress-level'),
-    'Progress level',
-    context
-  );
+  const level = requiredByClass(node, 'progress-level', 'Progress level', context);
   const titles = findElements(node, (candidate) => hasClass(candidate, 'progress-title'));
-  const percentage = requiredElement(
-    node,
-    (candidate) => hasClass(candidate, 'progress-percentage'),
-    'Progress percentage',
-    context
-  );
+  const percentage = requiredByClass(node, 'progress-percentage', 'Progress percentage', context);
   if (titles.length > 1) fail(context.sourceName, 'Progress title appears more than once');
   const parts = [
     visibleText(level),
@@ -685,12 +649,7 @@ function projectCodeText(node, context) {
 }
 
 function projectQuiz(node, context) {
-  const question = requiredElement(
-    node,
-    (candidate) => hasClass(candidate, 'quiz-question'),
-    'Quiz question',
-    context
-  );
+  const question = requiredByClass(node, 'quiz-question', 'Quiz question', context);
   const options = findElements(node, (candidate) => hasClass(candidate, 'quiz-option'));
   if (options.length === 0) fail(context.sourceName, 'Quiz must contain at least one option');
   const answer = node.properties?.dataAnswer;
@@ -705,25 +664,15 @@ function projectQuiz(node, context) {
     'Quiz correct result',
     context
   );
-  const explanationText = requiredElement(
+  const explanationText = requiredByClass(
     explanation,
-    (candidate) => hasClass(candidate, 'result-explanation'),
+    'result-explanation',
     'Quiz explanation',
     context
   );
   const optionLines = options.map((option) => {
-    const label = requiredElement(
-      option,
-      (candidate) => hasClass(candidate, 'option-label'),
-      'Quiz option label',
-      context
-    );
-    const text = requiredElement(
-      option,
-      (candidate) => hasClass(candidate, 'option-text'),
-      'Quiz option text',
-      context
-    );
+    const label = requiredByClass(option, 'option-label', 'Quiz option label', context);
+    const text = requiredByClass(option, 'option-text', 'Quiz option text', context);
     return `- ${escapeInline(visibleText(label))}. ${projectCodeText(text, context)}`;
   });
   return `**Quiz:** ${projectCodeText(question, context)}\n\n${optionLines.join(
@@ -732,18 +681,8 @@ function projectQuiz(node, context) {
 }
 
 function projectAnalogy(node, context) {
-  const title = requiredElement(
-    node,
-    (candidate) => hasClass(candidate, 'analogy-title'),
-    'Analogy title',
-    context
-  );
-  const content = requiredElement(
-    node,
-    (candidate) => hasClass(candidate, 'analogy-content'),
-    'Analogy content',
-    context
-  );
+  const title = requiredByClass(node, 'analogy-title', 'Analogy title', context);
+  const content = requiredByClass(node, 'analogy-content', 'Analogy content', context);
   return `${markdownBlockquote(
     `**${escapeInline(visibleText(title))}**\n\n${compactBlocks(projectChildren(content, context))}`
   )}\n\n`;
@@ -814,31 +753,11 @@ function projectPostVideo(node, context) {
 }
 
 function projectDiff(node, context) {
-  const before = requiredElement(
-    node,
-    (candidate) => hasClass(candidate, 'diff-before'),
-    'Diff before panel',
-    context
-  );
-  const after = requiredElement(
-    node,
-    (candidate) => hasClass(candidate, 'diff-after'),
-    'Diff after panel',
-    context
-  );
+  const before = requiredByClass(node, 'diff-before', 'Diff before panel', context);
+  const after = requiredByClass(node, 'diff-after', 'Diff after panel', context);
   const panel = (candidate) => {
-    const label = requiredElement(
-      candidate,
-      (nested) => hasClass(nested, 'diff-label'),
-      'Diff label',
-      context
-    );
-    const body = requiredElement(
-      candidate,
-      (nested) => hasClass(nested, 'diff-body'),
-      'Diff body',
-      context
-    );
+    const label = requiredByClass(candidate, 'diff-label', 'Diff label', context);
+    const body = requiredByClass(candidate, 'diff-body', 'Diff body', context);
     return `**${escapeInline(visibleText(label))}:** ${escapeInline(visibleText(body))}`;
   };
   return `${markdownBlockquote(`${panel(before)}\n\n${panel(after)}`)}\n\n`;
@@ -874,6 +793,14 @@ function projectArtifactCallout(node, context) {
   )} — ${escapeInline(visibleText(meta))}\n\n`;
 }
 
+function projectFeelDiff(node, context) {
+  const title = requiredByClass(node, 'feel-diff-title', 'FeelDiff title', context);
+  const hint = requiredByClass(node, 'feel-diff-hint', 'FeelDiff hint', context);
+  return `${markdownBlockquote(
+    `**${projectCodeText(title, context)}** ${escapeInline(visibleText(hint))}`
+  )}\n\n`;
+}
+
 const RENDERED_ADAPTERS = Object.freeze({
   'mogu-note': projectMoguNote,
   'shroomdog-note': projectShroomDogNote,
@@ -885,6 +812,7 @@ const RENDERED_ADAPTERS = Object.freeze({
   'post-image': projectPostImage,
   'post-video': projectPostVideo,
   'diff-block': projectDiff,
+  'feel-diff': projectFeelDiff,
 });
 
 function projectList(node, context, ordered) {
@@ -1355,12 +1283,7 @@ function projectRenderedArticle({
     });
   }
 
-  const postContent = requiredElement(
-    article,
-    (candidate) => hasClass(candidate, 'post-content'),
-    'post-content',
-    context
-  );
+  const postContent = requiredByClass(article, 'post-content', 'post-content', context);
   const inventory = inventoryMdx(rawMdx, { sourceName });
   validateProjectionCounts(postContent, inventory, context);
   const status = validateStatus(article, context);

@@ -567,6 +567,40 @@ const diffRoot = node('div', ['diff-block'], {
   children: [child(diffPanel('before')), child(diffPanel('after'))],
 });
 
+// FeelDiff 的互動區（canvas 或按鈕面板）只有 JavaScript 才有意義，Markdown 只取標題和說明。
+const feelDiffRoot = node('figure', ['feel-diff'], {
+  attributes: attrs({
+    dataMarkdownAdapter: 'feel-diff',
+    dataScenario: ['coyote', 'stomp', 'submit', 'offline'],
+    dataLang: ['zh', 'en'],
+  }),
+  children: [
+    child(
+      node('figcaption', ['feel-diff-head'], {
+        children: [
+          child(node('span', ['feel-diff-title'], { text: 'any', children: [child(inlineCode)] })),
+          child(
+            node('button', ['feel-diff-switch'], {
+              attributes: attrs({ type: 'button', role: 'switch', ariaChecked: 'false' }),
+              children: [
+                child(node('span', ['feel-diff-off'])),
+                child(node('span', ['feel-diff-on'])),
+              ],
+            })
+          ),
+        ],
+      })
+    ),
+    optional(
+      node('canvas', ['feel-diff-canvas'], {
+        attributes: attrs({ tabIndex: NUMBER, ariaLabel: NON_EMPTY, dataStart: NON_EMPTY }),
+      })
+    ),
+    optional(node('div', ['feel-diff-panel'], { opaque: true })),
+    child(node('p', ['feel-diff-hint'])),
+  ],
+});
+
 const ADAPTER_CONTRACTS = Object.freeze({
   'mogu-note': moguRoot,
   'shroomdog-note': shroomdogRoot,
@@ -578,6 +612,7 @@ const ADAPTER_CONTRACTS = Object.freeze({
   'post-image': postImageRoot,
   'post-video': postVideoRoot,
   'diff-block': diffRoot,
+  'feel-diff': feelDiffRoot,
 });
 
 /**
