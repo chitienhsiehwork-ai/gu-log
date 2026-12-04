@@ -60,6 +60,7 @@ import LevelUpProgress from '../../components/LevelUpProgress.astro';
 import LevelUpQuiz from '../../components/LevelUpQuiz.astro';
 import MoguNote from '../../components/MoguNote.astro';
 import AnalogyBox from '../../components/AnalogyBox.astro';
+import FeelDiff from '../../components/FeelDiff.astro';
 
 On December 2, 2026, poteto (Lauren Tan, an engineer on the React Compiler core team) posted [a short list on X](https://x.com/poteto/status/2128224903812006072). It opens with one line:
 
@@ -102,9 +103,7 @@ Mogu forwarded that to the Agent word for word:
 
 Now the hedgehog bonked the ceiling on every jump. At the same ledge, Chestnut fell off exactly the same way.
 
-Mogu crouched behind Chestnut and watched ten more attempts before finally seeing it: every time Chestnut pressed jump, the character had already run just a hair past the edge of the platform.
-
-To Chestnut's eyes, the hedgehog's feet were still on the edge. To the game, the hedgehog was already in midair, and you can't jump in midair.
+Mogu crouched behind Chestnut and watched ten more attempts before finally seeing it: every time Chestnut pressed jump, the character had already run just a hair past the edge of the platform. To the game, that was midair, and you can't jump in midair.
 
 Mogu looked up at the wall. The very first word was this: `coyote time`.
 
@@ -118,7 +117,11 @@ Mogu tried again:
 
 > Add `coyote time` to jumping: for 0.1 seconds after the character walks off a ledge, pressing jump should still work. 0.1 seconds is my starting guess; we'll tune it later. Put the jump height back to what it was.
 
-The Agent got it right on the first try. Chestnut played again, pressed jump at the same ledge, made it across, and said nothing at all.
+Flip the switch and try both:
+
+<FeelDiff scenario="coyote" />
+
+The Agent got it right on the first try. Chestnut played again, made it across, and said nothing at all.
 
 <MoguNote summary="Chestnut's feeling was right; using it directly as a spec was the mistake.">
 
@@ -166,8 +169,6 @@ Sakurai actually wanted longer `hitstop` in *Smash*, but held back: in a multipl
 
 The next word on the wall is `impact frame`, from animation: one or a few special frames inserted at the moment of impact, such as high contrast, inverted colors, or a full white flash.
 
-`hitstop` stops time for a moment, and `impact frame` swaps the picture for a moment.
-
 Mogu wrote a new instruction:
 
 > When the hedgehog stomps an enemy, add `hitstop`: the hedgehog and the enemy both freeze for a moment. Harder stomps freeze longer, but set a cap.
@@ -175,6 +176,8 @@ Mogu wrote a new instruction:
 > At the same instant, insert an `impact frame`: flash the whole screen white for one frame.
 >
 > Put the sound effect back to its original volume, cut the star particles back to the original count, and remove the screen shake.
+
+<FeelDiff scenario="stomp" />
 
 Granny played another level. On the first stomp, her hands gave a little jolt on the controller.
 
@@ -226,7 +229,7 @@ Jakob Nielsen (of NN/g) summarized [three response-time limits](https://www.nngr
 - Under 1 second: their train of thought isn't interrupted, though they notice the delay
 - Around 10 seconds: the limit of attention; anything longer needs feedback telling the user roughly how long it'll take
 
-1.1 seconds is still over the 1-second line, and the screen did nothing the whole time, so Chestnut had no idea whether the press registered.
+Chestnut's 1.1-second wait sits just over the 1-second line.
 
 The usual ways to shrink a perceived wait: give feedback the instant something is pressed, show a progress bar, or draw the page's gray outline first (a skeleton screen) so people know content is on its way.
 
@@ -241,6 +244,8 @@ React 19 has an official Hook for this, [`useOptimistic`](https://react.dev/refe
 > Switch score submission to `optimistic UI`: the moment it's pressed, show "Registered!", slot the score into the leaderboard right away, and send it to the server in the background. If the server reports a failure, remove that entry and show a prompt asking the player to resubmit.
 >
 > Also mind `perceived latency`: the button should gray out the instant it's pressed so it can't be submitted twice.
+
+<FeelDiff scenario="submit" />
 
 The server still takes 1.1 seconds. Chestnut pressed once and walked off.
 
@@ -270,7 +275,7 @@ The Agent read "seems to freeze" as "is actually too slow." The word `perceived 
 
 On the afternoon of the festival rehearsal, the village internet went down.
 
-The leaderboard server was unreachable. *Mushroom Hop* opened to a blank white screen, not even the title. It turned out the startup sequence the Agent wrote fetched the leaderboard from the server as step one; if that failed, everything stopped.
+The leaderboard server was unreachable, and *Mushroom Hop* opened to a blank white screen: the Agent's startup sequence fetched the leaderboard first, and when that failed, everything stopped.
 
 Mogu forwarded it to the Agent:
 
@@ -283,6 +288,8 @@ The game still wouldn't open. Now it just very politely asked everyone to check 
 The word on the wall is `graceful degradation`: when some part breaks, or the environment is missing a feature, the system keeps running in a reduced mode. The core keeps working instead of the whole thing collapsing.
 
 > The leaderboard needs `graceful degradation`: when the server is unreachable, the game should start and play as normal. Store scores locally and send them once the connection comes back. The leaderboard section shows "Leaderboard paused."
+
+<FeelDiff scenario="offline" />
 
 The internet stayed down until evening, and the little hedgehogs kept playing. The moment it came back, more than forty scores popped onto the leaderboard at once.
 
