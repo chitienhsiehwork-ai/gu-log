@@ -7,7 +7,11 @@
  *
  * Usage in MDX:
  *   <Mermaid chart={`graph TB\n  A-->B`} caption="My diagram" />
+ * caption 裡的 `x` 會顯示成行內程式碼（規則見 src/lib/inline-code.ts）。
  */
+import InlineCodeText from './InlineCodeText.astro';
+import { splitInlineCode } from '../lib/inline-code';
+
 interface Props {
   /** Mermaid diagram definition (pass as template literal) */
   chart: string;
@@ -21,7 +25,11 @@ const expandLabel = isEnglish ? 'Expand diagram' : '展開圖表';
 const expandTitle = isEnglish ? 'Click to enlarge' : '點擊放大';
 const closeLabel = isEnglish ? 'Close diagram' : '關閉圖表';
 const loadingLabel = isEnglish ? 'Loading diagram...' : '載入圖表中...';
-const overlayLabel = caption || expandLabel;
+const overlayLabel = caption
+  ? splitInlineCode(caption)
+      .map((part) => part.text)
+      .join('')
+  : expandLabel;
 ---
 
 <div class="mermaid-wrapper" data-markdown-adapter="mermaid">
@@ -29,7 +37,13 @@ const overlayLabel = caption || expandLabel;
     <div class="mermaid-source" style="display:none;" data-mermaid>{chart}</div>
     <div class="mermaid-render" data-loading-label={loadingLabel}></div>
   </div>
-  {caption && <p class="mermaid-caption">{caption}</p>}
+  {
+    caption && (
+      <p class="mermaid-caption">
+        <InlineCodeText text={caption} />
+      </p>
+    )
+  }
   <button
     type="button"
     class="mermaid-expand-btn"
@@ -106,6 +120,11 @@ const overlayLabel = caption || expandLabel;
     margin: 0;
     padding: 0.5rem 1rem 0.75rem;
     border-top: 1px solid var(--color-border);
+  }
+
+  /* 圖說的 muted 字色疊在 code 底色上，暗色只有 3.9:1；換成 surface 上的 meta 字色 */
+  .mermaid-caption :global(code) {
+    color: var(--color-surface-meta);
   }
 
   .mermaid-expand-btn {
