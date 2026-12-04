@@ -241,20 +241,20 @@ const progressRoot = node('div', ['levelup-progress'], {
   ],
 });
 
-// 題目、選項、說明可以夾 <code>（LevelUpQuiz 把 `x` 顯示成行內程式碼）。
+// 測驗的題目、選項、說明和 Mermaid 圖說可以夾 <code>（`x` 會顯示成行內程式碼）。
 const inlineCode = node('code', [], { text: 'any' });
-function quizText(tagName, className) {
+function codeText(tagName, className) {
   return node(tagName, [className], { text: 'any', children: [repeated(inlineCode, 0)] });
 }
 
 const quizOption = node('button', ['quiz-option'], {
   attributes: attrs({ dataLabel: NON_EMPTY, type: 'button' }),
-  children: [child(node('span', ['option-label'])), child(quizText('span', 'option-text'))],
+  children: [child(node('span', ['option-label'])), child(codeText('span', 'option-text'))],
 });
 
 const correctResult = node('div', ['result-correct'], {
   attributes: attrs({ hidden: true }),
-  children: [child(plainStrong), child(quizText('p', 'result-explanation'))],
+  children: [child(plainStrong), child(codeText('p', 'result-explanation'))],
 });
 
 const wrongResult = node('div', ['result-wrong'], {
@@ -267,7 +267,7 @@ const wrongResult = node('div', ['result-wrong'], {
         children: [child(plainStrong)],
       })
     ),
-    child(quizText('p', 'result-explanation')),
+    child(codeText('p', 'result-explanation')),
   ],
 });
 
@@ -283,7 +283,7 @@ const quizRoot = node('div', ['levelup-quiz'], {
         children: [child(node('span', ['quiz-label']))],
       })
     ),
-    child(quizText('p', 'quiz-question')),
+    child(codeText('p', 'quiz-question')),
     child(
       node('div', ['quiz-options'], {
         children: [repeated(quizOption, 1)],
@@ -330,7 +330,7 @@ const mermaidRoot = node('div', ['mermaid-wrapper'], {
         ],
       })
     ),
-    optional(node('p', ['mermaid-caption'])),
+    optional(codeText('p', 'mermaid-caption')),
     child(
       node('button', ['mermaid-expand-btn'], {
         attributes: attrs({

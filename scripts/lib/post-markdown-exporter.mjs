@@ -678,9 +678,9 @@ function projectProgress(node, context) {
   return `**${escapeInline(parts.join(' — '))}**\n\n`;
 }
 
-// 小測驗的題目、選項、說明只會有文字和 <code>（見 src/lib/inline-code.ts），
+// 測驗和 Mermaid 圖說的文字可能夾 <code>（見 src/lib/inline-code.ts），
 // 逐個子節點投影才能把 <code> 留成 Markdown 行內程式碼。
-function projectQuizText(node, context) {
+function projectCodeText(node, context) {
   return projectChildren(node, context).replace(/\s+/g, ' ').trim();
 }
 
@@ -724,11 +724,11 @@ function projectQuiz(node, context) {
       'Quiz option text',
       context
     );
-    return `- ${escapeInline(visibleText(label))}. ${projectQuizText(text, context)}`;
+    return `- ${escapeInline(visibleText(label))}. ${projectCodeText(text, context)}`;
   });
-  return `**Quiz:** ${projectQuizText(question, context)}\n\n${optionLines.join(
+  return `**Quiz:** ${projectCodeText(question, context)}\n\n${optionLines.join(
     '\n'
-  )}\n\n**Answer:** ${escapeInline(answer)} — ${projectQuizText(explanationText, context)}\n\n`;
+  )}\n\n**Answer:** ${escapeInline(answer)} — ${projectCodeText(explanationText, context)}\n\n`;
 }
 
 function projectAnalogy(node, context) {
@@ -758,7 +758,7 @@ function projectMermaid(node, context) {
   );
   const captions = findElements(node, (candidate) => hasClass(candidate, 'mermaid-caption'));
   if (captions.length > 1) fail(context.sourceName, 'Mermaid caption appears more than once');
-  const caption = captions[0] ? `\n\n_${escapeInline(visibleText(captions[0]))}_` : '';
+  const caption = captions[0] ? `\n\n_${projectCodeText(captions[0], context)}_` : '';
   return `\`\`\`mermaid\n${rawText(source).trim()}\n\`\`\`${caption}\n\n`;
 }
 
