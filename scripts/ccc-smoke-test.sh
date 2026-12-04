@@ -5,7 +5,7 @@
 #   CCC 每次被叫醒都是一個全新的 sandbox container——repo 是 fresh clone，
 #   node_modules 沒裝、git hooks 沒掛、gp-pipeline binary 還沒 compile。
 #   開工前如果不確認這些，會踩到「hook 沒跑就 commit」「doctor 缺工具才發現」
-#   這類本來開場就該擋掉的問題。這支 script 把 CCC-playbook「開場 SOP」要
+#   這類本來開場就該擋掉的問題。這支 script 把 CCC 開場要
 #   驗的東西全部固化成一條指令，順便守住 hook source-of-truth drift（見 check 5/6）。
 #
 # 用法：
@@ -225,7 +225,7 @@ for tool in node pnpm git python3 curl go; do
   fi
 done
 
-# ── 3. 外網 (command-line HTTPS 應該通，見 CCC-playbook) ───────────
+# ── 3. 外網 (CCC 的 command-line HTTPS 應該通) ───────────
 section "3. 外網"
 STATUS="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://gu-log.vercel.app 2>/dev/null || echo 000)"
 if [ "$STATUS" = "200" ]; then
