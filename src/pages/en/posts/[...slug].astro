@@ -7,6 +7,7 @@ import PrevNextNav from '../../../components/PrevNextNav.astro';
 import SeriesNav from '../../../components/SeriesNav.astro';
 import RelatedArticles from '../../../components/RelatedArticles.astro';
 import PostStatusBanner from '../../../components/PostStatusBanner.astro';
+import PostSummary from '../../../components/PostSummary.astro';
 import Sub8RefiningBanner from '../../../components/Sub8RefiningBanner.astro';
 import { computeOverallComposite, isBelowPublishBar } from '../../../utils/tribunal-scores';
 import TicketBadge from '../../../components/TicketBadge.astro';
@@ -169,6 +170,8 @@ const ticketLabel = ticketLabels[ticketPrefix] || '';
               </a>
             )}
           </header>
+
+          <PostSummary summary={post.data.summary} lang="en" />
 
           {postStatus.status !== 'published' && postStatus.status !== 'taken-down' && (
             <PostStatusBanner
