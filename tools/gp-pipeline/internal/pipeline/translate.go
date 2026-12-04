@@ -165,6 +165,10 @@ func (s *State) Translate(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("translate: normalize English glossary targets: %w", err)
 	}
+	translated, err = rewriteEnglishPostTargets(translated, postsDir)
+	if err != nil {
+		return fmt.Errorf("translate: point post links at English versions: %w", err)
+	}
 
 	if s.ActiveENFilename == "" {
 		s.ActiveENFilename = "en-" + s.ActiveFilename
