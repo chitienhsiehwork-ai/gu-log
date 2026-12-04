@@ -107,6 +107,18 @@ const BLOCKLIST = [
     suggest: '評估 / 開箱 / 實測',
     why: '支語（測評=評測的倒裝），台灣繁中用「評估」「實測」',
   },
+  {
+    // 2026-08-20 MP dimensions session：ShroomDog「步子？wtf」。全站零命中，先立 gate。
+    pattern: '步子',
+    suggest: '先走一小段 / 一開始不用走很遠 / 慢慢來',
+    why: '對岸用語兼翻譯腔，英文 small steps 別直譯成「步子」',
+  },
+  {
+    // Lv-18 重寫時 ShroomDog 問「爆單不知道是不是支語？」，查證是對岸網路用語。全站零命中。
+    pattern: '爆單',
+    suggest: '客人擠爆 / 訂單塞爆',
+    why: '對岸網路用語，台灣講「客人擠爆」「訂單塞爆」',
+  },
 ];
 
 // Lines carrying this marker opt out of the scan (genuine literal use).
