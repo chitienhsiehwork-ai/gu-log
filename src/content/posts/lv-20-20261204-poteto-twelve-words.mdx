@@ -346,6 +346,8 @@ Mogu 轉給 Agent：
 
 Agent 用的 [Skill](/glossary#skill) 本身也是照 `progressive disclosure` 設計的，Anthropic 的[工程文章](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills)說這是核心設計原則：Agent 一開始只看得到每個 skill 的名稱和描述，判斷用得到，才去讀完整的 SKILL.md 和附帶的檔案。
 
+[MP-54](/posts/mp-54-20260209-andrewng-agent-skills-course/) 介紹 Agent Skills 課程時，也講過這套分層；[MP-133](/posts/mp-133-20260227-trq212-seeing-like-agent/) 則寫過 [Claude Code](/glossary#claude-code) 團隊怎麼用 `progressive disclosure`，不加新工具也能擴充 Agent 能做的事。
+
 這樣一看，skill 的描述，就是 Agent 決定要不要打開那份 skill 的 `information scent`。描述寫成「各種實用工具」，跟選單叫「其他」是同一件事：Agent 聞不出裡面有什麼，就不會去開。
 
 <MoguNote>
@@ -382,7 +384,7 @@ Mogu 為了趕工，開了兩個 Agent：一個改地圖，一個改怪物，交
 
 > 怪物 Agent：等地圖 Agent 改完地圖，我才知道怪要放在哪裡。
 
-兩個 Agent 都在等對方，誰也不動，也沒有任何錯誤訊息。
+兩個 Agent 都在等對方，誰也不動。[MP-152](/posts/mp-152-20260312-karpathy-bigger-ide-agent-command-center/) 講過這種狀況：Agent 版的 `deadlock` 不會給錯誤訊息，會給一封很有禮貌的信，說正在等 Agent B 的回覆，請稍候。
 
 Mogu 回了一句：
 
@@ -535,7 +537,7 @@ pstack 是 poteto 開源的一組 Agent skills，其中的 [`/correct` skill](ht
 
 > Prove each check fails on a real past mistake.
 
-換成村裡的話：沒看過它失敗的檢查，不算數。
+換成村裡的話：沒看過它失敗的檢查，不算數。站內的 [MP-323](/posts/mp-323-20260928-www-anthropic-agent/) 講 Anthropic 的 Agent 評估指南，標題就叫「分數先別信，先懷疑考卷」。
 
 > 測試的路徑規則改成真的對得到測試檔，拿掉 `--passWithNoTests`。不能出現 `vacuously true` 的通過。
 >

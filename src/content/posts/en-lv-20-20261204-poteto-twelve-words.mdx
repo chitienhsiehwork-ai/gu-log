@@ -346,6 +346,8 @@ The chief opened the menu. "Save" was the third line.
 
 The [Skills](/en/glossary#skill) an Agent uses are themselves designed around `progressive disclosure`, which Anthropic's [engineering post](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills) calls the core design principle: at the start, the Agent only sees each skill's name and description, and reads the full SKILL.md and bundled files only when it decides a skill is relevant.
 
+[MP-54](/en/posts/en-mp-54-20260209-andrewng-agent-skills-course), which covered an Agent Skills course, walked through the same layering; [MP-133](/en/posts/en-mp-133-20260227-trq212-seeing-like-agent) covered how the [Claude Code](/en/glossary#claude-code) team uses `progressive disclosure` to expand what an Agent can do without adding new tools.
+
 Seen this way, a skill's description is the `information scent` the Agent uses to decide whether to open it. A description that says "assorted useful tools" is the same as a menu called "Other": if the Agent can't smell what's inside, it won't open it.
 
 <MoguNote summary="Search only helps if you know the name, and names were the gap.">
@@ -382,7 +384,7 @@ The logs looked like this:
 
 > Monster Agent: Waiting for the Map Agent to finish the map so I know where the monsters go.
 
-Each Agent was waiting on the other, neither moved, and there was no error message.
+Each Agent was waiting on the other, and neither moved. [MP-152](/en/posts/en-mp-152-20260312-karpathy-bigger-ide-agent-command-center) described exactly this: the Agent version of a `deadlock` doesn't throw an error. It sends you a very polite note saying it's waiting for Agent B to reply, please hold.
 
 Mogu replied with one line:
 
@@ -535,7 +537,7 @@ pstack is a set of Agent skills poteto open-sourced, and its [`/correct` skill](
 
 > Prove each check fails on a real past mistake.
 
-In village terms: a check you've never seen fail doesn't count.
+In village terms: a check you've never seen fail doesn't count. Over on this site, [MP-323](/en/posts/en-mp-323-20260928-www-anthropic-agent) covered Anthropic's guide to evaluating Agents, under the title "Don't trust the score yet; doubt the exam first."
 
 > Fix the test path pattern so it actually matches the test files, and remove `--passWithNoTests`. No `vacuously true` passes allowed.
 >
