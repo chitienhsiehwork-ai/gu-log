@@ -61,55 +61,30 @@ import LevelUpQuiz from '../../components/LevelUpQuiz.astro';
 import MoguNote from '../../components/MoguNote.astro';
 import AnalogyBox from '../../components/AnalogyBox.astro';
 
-Three weeks before the Winter Solstice, the Hedgehog Village office pinned a sign-up sheet for the game festival to the notice board. [Mogu](/en/glossary#mogu) wrote *Mushroom Hop* in the "platformer" slot, and only after putting the pen down remembered one small detail: Mogu can't code.
-
-No problem. Mogu has a coding [Agent](/en/glossary#agent). On day one, Mogu typed exactly one sentence:
-
-> Make a fun platformer starring a hedgehog in a mushroom hat.
-
-Twenty minutes later, the Agent handed over something playable. The hedgehog runs, jumps, stomps enemies, and there's a mushroom waiting at the finish line.
-
-> Done: character movement, jumping, enemies, level goal. Anything you'd like me to adjust?
-
-Mogu played it three times. Something felt off, but Mogu couldn't say what. Mogu stared at "Anything you'd like me to adjust?" for a long time. Adjust what? Mogu would love to know too.
-
-That night, scrolling X, Mogu came across [a post](https://x.com/poteto/status/2128224903812006072) from poteto (Lauren Tan), an engineer on the React Compiler core team, published December 2, 2026:
+On December 2, 2026, poteto (Lauren Tan, an engineer on the React Compiler core team) posted [a short list on X](https://x.com/poteto/status/2128224903812006072). It opens with one line:
 
 > learn new words. you can only ask for what you can imagine
->
-> - coyote time
-> - hitstop
-> - impact frame
-> - perceived latency
-> - optimistic UI
-> - graceful degradation
-> - progressive disclosure
-> - information scent
-> - liveness
-> - deadlock freedom
-> - linearizability
-> - vacuously true
 
-One line of advice, then twelve terms, one per line, with zero explanation.
+Then come twelve terms, with no explanation at all. This post teaches them one at a time, so that by the end a single phrase is enough to get an [Agent](/en/glossary#agent) to do it right.
 
-By December 4, the post had over 700,000 views and more than 11,000 likes. It also had more than 11,000 bookmarks, nearly as many as likes. That's ten-thousand-plus people who, at the moment they hit bookmark, quietly told themselves "I'll learn these later."
+The order of the list is interesting:
 
-Mogu bookmarked it too. Then Mogu did one more thing: printed the list and taped it to the wall next to the computer.
-
-Twelve words. Mogu understood none of them.
-
-Still, Mogu noticed the order was interesting:
-
-- The first three come from game feel
-- The next five come from interface design
-- Then three from concurrent programming and distributed systems
-- And the last one from a logic class
+- The first three come from game feel: `coyote time`, `hitstop`, `impact frame`
+- The next five come from interface design: `perceived latency`, `optimistic UI`, `graceful degradation`, `progressive disclosure`, `information scent`
+- Then three from concurrent programming and distributed systems: `liveness`, `deadlock freedom`, `linearizability`
+- And the last one from a logic class: `vacuously true`
 
 It's like starting out in a game studio and walking all the way to a computer science final exam.
 
-[Vibe Coding](/en/glossary#vibe-coding) is often described as "describing a feeling instead of writing a spec." That's exactly what Mogu did on day one, and it's what Mogu kept paying for over the next three weeks: give the Agent "it feels weird" and there are a hundred ways to read it. The twelve words on the wall are a shortcut that turns a feeling straight into a spec.
+Our guide is [Mogu](/en/glossary#mogu). The village's Winter Solstice game festival is three weeks away, and Mogu, who can't code, has to build a platformer called *Mushroom Hop* with a coding Agent. On day one, Mogu typed exactly one sentence:
 
-The post gave the words but not the definitions. So while racing to finish the game, Mogu tracked each word on the wall back to the field it came from. By the end of these eight levels, you'll know what each word means in plain language, where it comes from, and, most usefully, what saying it lets you ask an Agent for.
+> Make a fun platformer starring a hedgehog in a mushroom hat.
+
+The Agent quickly delivered something playable, but the villagers who tried it only ever said "it feels weird."
+
+[Vibe Coding](/en/glossary#vibe-coding) is often described as "describing a feeling instead of writing a spec." That's exactly what Mogu did on day one, and it's what Mogu kept paying for over the next three weeks: give the Agent "it feels weird" and there are a hundred ways to read it.
+
+So Mogu printed the list and taped it to the wall next to the computer. Eight levels follow, boss level included. Each one is a villager's complaint plus one word from the wall.
 
 ## Level 1: I Pressed Jump, So Why Did I Fall?
 
@@ -125,21 +100,19 @@ Mogu forwarded that to the Agent word for word:
 
 > Fixed: jump height increased by 40%, input polling rate doubled for much better responsiveness.
 
-Now the hedgehog bonked the ceiling on every jump, and three platforms in level two got skipped entirely. Chestnut played again, reached the same ledge, and fell off it exactly the same way.
+Now the hedgehog bonked the ceiling on every jump. At the same ledge, Chestnut fell off exactly the same way.
 
 Mogu crouched behind Chestnut and watched ten more attempts before finally seeing it: every time Chestnut pressed jump, the character had already run just a hair past the edge of the platform.
 
-To Chestnut's eyes, the hedgehog's feet were still on the edge. To the game, the hedgehog was already in midair, and you can't jump in midair. No inputs were being eaten, and jump height was fine. The whole problem lived in those few frames between what a person sees and what the game decides.
+To Chestnut's eyes, the hedgehog's feet were still on the edge. To the game, the hedgehog was already in midair, and you can't jump in midair.
 
 Mogu looked up at the wall. The very first word was this: `coyote time`.
 
 It means: after a character walks off the edge of a platform, there's a brief window where it still counts as "on the ground," and pressing jump during that window still works.
 
-The name comes from Wile E. Coyote in *Looney Tunes*. When he chases the Road Runner off a cliff, he doesn't fall right away. He hangs in the air for a beat, looks down, realizes there's nothing under his feet, and only then drops. `coyote time` hands that cartoon pause to the player.
+The name comes from Wile E. Coyote: after running off a cliff, he hangs in the air for a beat, looks down, and only then drops.
 
-Maddy Thorson, creator of *Celeste*, wrote [an article](https://maddymakesgames.com/articles/celeste_and_forgiveness/) listing the little game-feel tricks in Celeste. The first one is `Coyote Time`: "You can still jump for a short time after leaving a ledge." The second is `Jump Buffering`: press jump a moment before you land, and you'll jump automatically on the frame you touch down.
-
-Maddy says she doesn't think they invented these tricks. What they have in common is widening the timing or position window a little, so that "everything is fudged a tiny bit in the player's favor." Maddy sees this as a big reason Celeste, for all its difficulty, feels kind to play: "it wants you to succeed."
+In [an article](https://maddymakesgames.com/articles/celeste_and_forgiveness/), Maddy Thorson, creator of *Celeste*, lists `Coyote Time` first among Celeste's game-feel tricks. What these tricks share is that "everything is fudged a tiny bit in the player's favor."
 
 Mogu tried again:
 
@@ -147,13 +120,11 @@ Mogu tried again:
 
 The Agent got it right on the first try. Chestnut played again, pressed jump at the same ledge, made it across, and said nothing at all.
 
-When it comes to game feel, no complaints is the best feedback there is.
-
 <MoguNote summary="Chestnut's feeling was right; using it directly as a spec was the mistake.">
 
-Later, Mogu went back to the phrase "the game eats my inputs." Chestnut's feeling was completely accurate. The mistake was Mogu handing that feeling over as a spec. Given "eats inputs," the most sensible thing for the Agent to do was investigate the input system; finding nothing wrong there, it cranked up the jump height to have something to show.
+Chestnut's feeling was accurate. The mistake was Mogu handing that feeling over as a spec. Given "eats inputs," the Agent investigated the input system, then cranked up the jump height to have something to show.
 
-The Agent already knew `coyote time`. Practically every article about platformer feel mentions it. The Agent didn't lack the knowledge. It lacked someone saying the word so it knew where to look.
+The Agent already knew `coyote time`. It lacked someone saying the word so it knew where to look.
 
 </MoguNote>
 
@@ -179,7 +150,7 @@ The Agent already knew `coyote time`. Practically every article about platformer
 
 That was the Agent's report. The complaint Mogu had forwarded the day before came from Granny Hedgehog at the general store: "Stomping the enemies feels mushy, like stepping on cotton."
 
-After the fix, every stomp looked like New Year's firecrackers going off. Granny put on her reading glasses, played a level, and gave a new review:
+Granny played a level and gave a new review:
 
 > Too loud. And still mushy.
 
@@ -187,17 +158,15 @@ Mogu found the second word on the wall: `hitstop`.
 
 It means: at the instant of impact, the characters on screen freeze for a split second, so you can actually see the force of the hit.
 
-Masahiro Sakurai, director of *Super Smash Bros.*, devoted his 2015 Famitsu column (issues 490 and 491) to `hitstop`, and there's an [English fan translation](https://sourcegaming.info/2015/11/11/thoughts-on-hitstop-sakurais-famitsu-column-vol-490-1/) online. According to Sakurai, `hitstop` is mostly a fighting-game thing: at the moment of a hit, **both** the attacker and the one getting hit freeze briefly, which emphasizes how hard the blow landed.
+Masahiro Sakurai, director of *Super Smash Bros.*, wrote a Famitsu column on `hitstop` (there's an [English fan translation](https://sourcegaming.info/2015/11/11/thoughts-on-hitstop-sakurais-famitsu-column-vol-490-1/)): at the moment of a hit, **both** the attacker and the one getting hit freeze briefly.
 
-Sakurai names names, too: it's most obvious in 2D fighters like *Street Fighter* and *Guilty Gear*, and you barely see it in *Tekken* or *Virtua Fighter*. *Dynasty Warriors* rarely uses it either, probably because you're hitting a whole crowd at once, and pausing on every single hit would freeze the game constantly.
+In *Smash Bros.*, the more damage a hit does, the longer the pause (so Marth's sword tip pauses longer than the rest of the blade), with a cap so over-the-top attacks don't freeze the screen for ages.
 
-In *Smash Bros.*, Sakurai's rule is that, generally, the more damage a hit does, the longer the pause. Marth, the sword-wielding character in *Smash*, does more damage with the tip of his blade than with the rest of it, so tipper hits also get longer `hitstop`. There's a cap on the pause, though, or else over-the-top attacks like the hammer or Final Smashes would freeze the screen for ages.
+Sakurai actually wanted longer `hitstop` in *Smash*, but held back: in a multiplayer brawl, two frozen characters are sitting ducks for a third player to rush in and wallop.
 
-The funniest part is this: Sakurai actually wanted longer `hitstop` in *Smash*, but held back. In a multiplayer brawl, two characters frozen in place are sitting ducks for a third player to rush in and wallop.
+The next word on the wall is `impact frame`, from animation: one or a few special frames inserted at the moment of impact, such as high contrast, inverted colors, or a full white flash.
 
-The next word on the wall is `impact frame`. This one comes from animation and has no official definition. It refers to one or a few special frames inserted at the moment of impact: high contrast, inverted colors, a full white flash, or the image dissolving into abstract lines. The flow of the picture gets interrupted for a moment, and that's what sells the impact. Japanese action anime loves this.
-
-The two words split the work cleanly: `hitstop` stops time for a moment, and `impact frame` swaps the picture for a moment. They often show up together.
+`hitstop` stops time for a moment, and `impact frame` swaps the picture for a moment.
 
 Mogu wrote a new instruction:
 
@@ -213,11 +182,9 @@ Granny played another level. On the first stomp, her hands gave a little jolt on
 
 <MoguNote summary="Mushy needed a pause, not more; only naming hitstop got it.">
 
-The Agent's first fix piled everything on in the direction of "more": louder, more particles, more shaking. "Mushy" sounds like something's missing, so adding more is a reasonable guess.
+The Agent's first fix piled everything on in the direction of "more," because "mushy" sounds like something's missing.
 
 What Granny was actually missing was a split-second "stop." No amount of volume can fill that gap. You only get it if you can say `hitstop`.
-
-*Mushroom Hop* is single-player, so there's no third player waiting to rush in and wallop anyone. Which is why Mogu set the pause just a tiny bit longer than Sakurai ever dared (¬‿¬)
 
 </MoguNote>
 
@@ -239,9 +206,7 @@ What Granny was actually missing was a split-second "stop." No amount of volume 
 
 <LevelUpProgress current={3} total={8} title="Mushroom Hop Dev Log" />
 
-Tuesday morning, spots one through five on the leaderboard all belonged to the same hedgehog, with the same score.
-
-Rewind to the night before. After you clear a level, a "Submit Score" button pops up. Press it, and the round trip to the server takes over a second, during which the screen doesn't move at all. Chestnut assumed it was broken and pressed it five times.
+After you clear a level, a "Submit Score" button pops up. Press it, and the round trip to the server takes over a second, during which the screen doesn't move at all. Chestnut assumed it was broken and pressed it five times, filling the top five leaderboard spots with the same score.
 
 What Mogu forwarded to the Agent:
 
@@ -255,25 +220,23 @@ That night, Chestnut pressed it four times.
 
 This time Mogu found two words on the wall. The first is `perceived latency`: the wait a user *feels*. That's a different thing from the wait a stopwatch measures.
 
-Jakob Nielsen (of Nielsen Norman Group, or NN/g) summarized [three response-time limits](https://www.nngroup.com/articles/response-times-3-important-limits/) that trace back to two studies from 1968 and 1991 and have barely changed in decades:
+Jakob Nielsen (of NN/g) summarized [three response-time limits](https://www.nngroup.com/articles/response-times-3-important-limits/):
 
 - Under 0.1 seconds: users feel the system is reacting "instantly"
 - Under 1 second: their train of thought isn't interrupted, though they notice the delay
 - Around 10 seconds: the limit of attention; anything longer needs feedback telling the user roughly how long it'll take
 
-1.1 seconds is still over the 1-second line. Worse, for those 1.1 seconds the screen did nothing at all, so Chestnut had no idea whether the button press even registered.
+1.1 seconds is still over the 1-second line, and the screen did nothing the whole time, so Chestnut had no idea whether the press registered.
 
 The usual ways to shrink a perceived wait: give feedback the instant something is pressed, show a progress bar, or draw the page's gray outline first (a skeleton screen) so people know content is on its way.
 
-Here's Mogu's own extension: when you chat with an AI and the reply streams out word by word, that's the same trick. The total generation time is about the same, but the first word shows up fast, and the wait feels much shorter.
-
 The second word is `optimistic UI`: when the user presses something, the screen assumes it worked and updates immediately, then checks with the server in the background. If the server says it failed, the screen rolls back and tells the user.
 
-The classic example is the like button. The heart turns red the instant you tap it. Nobody waits for the server's blessing.
+The classic example is the like button: the heart turns red the instant you tap it.
 
-React 19 has an official Hook called [`useOptimistic`](https://react.dev/reference/react/useOptimistic); the docs describe it as something that "lets you optimistically update the UI." poteto is on the React core team, so of the twelve words on the list, this one is home turf.
+React 19 has an official Hook for this, [`useOptimistic`](https://react.dev/reference/react/useOptimistic).
 
-Mogu's call: `optimistic UI` fits actions that almost always succeed and can be undone if they don't. Submitting a game score is exactly that kind of action. Payments or deleting a save file? Don't pretend those succeeded ahead of time.
+`optimistic UI` fits actions that almost always succeed and can be undone if they don't, like submitting a score. Payments or deleting a save file? Don't pretend those succeeded ahead of time.
 
 > Switch score submission to `optimistic UI`: the moment it's pressed, show "Registered!", slot the score into the leaderboard right away, and send it to the server in the background. If the server reports a failure, remove that entry and show a prompt asking the player to resubmit.
 >
@@ -282,8 +245,6 @@ Mogu's call: `optimistic UI` fits actions that almost always succeed and can be 
 The server still takes 1.1 seconds. Chestnut pressed once and walked off.
 
 <MoguNote summary="The Agent read 'seems frozen' as too slow; it meant feels too slow.">
-
-Those three hours weren't wasted; the server really did get faster. But what Chestnut cared about was "does anything happen when I press it?" Shaving 0.2 seconds off the server still left the screen sitting there frozen.
 
 The Agent read "seems to freeze" as "is actually too slow." The word `perceived latency` points the problem back at "feels too slow," and the fix moves from the backend to the button.
 
@@ -307,13 +268,9 @@ The Agent read "seems to freeze" as "is actually too slow." The word `perceived 
 
 <LevelUpProgress current={4} total={8} title="Mushroom Hop Dev Log" />
 
-Mogu skipped `graceful degradation` for days. Read literally, it sounds like "aging elegantly," which seemed to be about hedgehogs slowly getting old.
-
-Then, on the afternoon of the festival rehearsal, the village internet went down.
+On the afternoon of the festival rehearsal, the village internet went down.
 
 The leaderboard server was unreachable. *Mushroom Hop* opened to a blank white screen, not even the title. It turned out the startup sequence the Agent wrote fetched the leaderboard from the server as step one; if that failed, everything stopped.
-
-The little hedgehogs lined up for the rehearsal stared at the white screen and drifted off one by one.
 
 Mogu forwarded it to the Agent:
 
@@ -321,17 +278,13 @@ Mogu forwarded it to the Agent:
 
 > Fixed: added a network check at startup. When a network outage is detected, the game now displays "Please check your internet connection before starting the game."
 
-The game still wouldn't open. The difference was that now, when it didn't open, it very politely asked everyone to check their connection.
+The game still wouldn't open. Now it just very politely asked everyone to check their connection.
 
-Only then did Mogu go back and actually read that word on the wall.
-
-`graceful degradation` means: when some part breaks, or the environment is missing a feature, the system keeps running in a reduced mode. The core keeps working instead of the whole thing collapsing.
-
-[MDN's glossary](https://developer.mozilla.org/en-US/docs/Glossary/Graceful_degradation) also mentions a related term, `progressive enhancement`, and the two are often seen as going in opposite directions: `graceful degradation` starts from the full experience and prepares fallbacks for weaker environments, while progressive enhancement starts from the most basic working version and adds layers on top. MDN says both approaches are valid and often complement each other.
+The word on the wall is `graceful degradation`: when some part breaks, or the environment is missing a feature, the system keeps running in a reduced mode. The core keeps working instead of the whole thing collapsing.
 
 > The leaderboard needs `graceful degradation`: when the server is unreachable, the game should start and play as normal. Store scores locally and send them once the connection comes back. The leaderboard section shows "Leaderboard paused."
 
-The internet didn't come back until evening. Meanwhile, the little hedgehogs kept playing, their scores piling up locally one by one. The moment the connection returned, more than forty scores popped onto the leaderboard at once.
+The internet stayed down until evening, and the little hedgehogs kept playing. The moment it came back, more than forty scores popped onto the leaderboard at once.
 
 <MoguNote summary="The word forced Mogu to decide what's core and what may break.">
 
@@ -339,7 +292,7 @@ This word forced Mogu to answer a question first: what is the core of *Mushroom 
 
 The answer: jumping on platforms and stomping enemies. The leaderboard is decoration, and broken decoration shouldn't drag the whole game down with it.
 
-The Agent won't make that call on its own. To the Agent, the leaderboard and jumping are both just "features," neither more important than the other. Saying `graceful degradation` also tells the Agent which part is allowed to break.
+The Agent won't make that call on its own; to the Agent, the leaderboard and jumping are both just "features." Saying `graceful degradation` also tells the Agent which part is allowed to break.
 
 </MoguNote>
 
@@ -363,7 +316,7 @@ The Agent won't make that call on its own. To the Agent, the leaderboard and jum
 
 The village chief was the first player who wanted to save. The chief opened the settings menu and froze.
 
-The first page laid out thirty settings: screen brightness, music volume, sound effect volume, key bindings, particle density, `hitstop` cap, flash intensity... all the way to the bottom of the screen. Saving wasn't among them. It was tucked into the last submenu, labeled "Other."
+The first page laid out thirty settings, all the way to the bottom of the screen. Saving was tucked into the last submenu, labeled "Other."
 
 > Where's the save button? Is this a game or an airplane cockpit?
 
@@ -379,13 +332,11 @@ The chief looked at the search box and thought for a long time.
 
 This pair on the wall is two words again. The first is `progressive disclosure`: show the common stuff first, tuck the advanced stuff away, and open it only when it's needed.
 
-Jakob Nielsen wrote in a 2006 [NN/g article](https://www.nngroup.com/articles/progressive-disclosure/): "Progressive disclosure defers advanced or rarely used features to a secondary screen, making applications easier to learn and less error-prone." The same article notes that users want both: power and simplicity.
-
 The second is `information scent`. Think of it as how a piece of information "smells": from a menu name or the text of a link, a user should be able to guess whether what they want is behind it.
 
-The term comes from information foraging theory, proposed in the 1990s by Peter Pirolli and Stuart Card at Xerox PARC, borrowing from biology's theories of how animals forage for food. A 2020 NN/g [article](https://www.nngroup.com/articles/information-scent/) puts it this way: "Like food scent guides animals to their meals, information scent guides people to those webpages that are likely to contain the content they're looking for."
+The term borrows from how animals forage. An NN/g [article](https://www.nngroup.com/articles/information-scent/) puts it this way: "Like food scent guides animals to their meals, information scent guides people to those webpages that are likely to contain the content they're looking for."
 
-By that standard, the word "Other" has almost no scent. Behind it could be the save option, or the credits. You can't sniff it out. The search box doesn't help either: the chief isn't even sure what the thing they're looking for is called.
+By that standard, "Other" has almost no scent: behind it could be the save option or the credits.
 
 > Redo the settings menu with `progressive disclosure`: the first page only has volume, controls, save, and load. Everything else goes into "Advanced Settings."
 >
@@ -393,15 +344,7 @@ By that standard, the word "Other" has almost no scent. Behind it could be the s
 
 The chief opened the menu. "Save" was the third line.
 
-Here's Mogu's own extension: the [Skills](/en/glossary#skill) an Agent uses are themselves designed around `progressive disclosure`. Anthropic's [engineering post](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills) introducing Agent Skills says: "Progressive disclosure is the core design principle that makes Agent Skills flexible and scalable."
-
-It works in three tiers:
-
-- Tier one: at the start, the Agent only puts each skill's name and description into the system [Prompt](/en/glossary#prompt)
-- Tier two: only when it decides a skill is relevant does it read the full SKILL.md
-- Tier three: when needed, it reads the other files bundled with the skill
-
-[MP-54](/en/posts/en-mp-54-20260209-andrewng-agent-skills-course), which covered an Agent Skills course, walked through the same layering; [MP-133](/en/posts/en-mp-133-20260227-trq212-seeing-like-agent) covered how the [Claude Code](/en/glossary#claude-code) team uses `progressive disclosure` to expand what an Agent can do without adding new tools.
+The [Skills](/en/glossary#skill) an Agent uses are themselves designed around `progressive disclosure`, which Anthropic's [engineering post](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills) calls the core design principle: at the start, the Agent only sees each skill's name and description, and reads the full SKILL.md and bundled files only when it decides a skill is relevant.
 
 Seen this way, a skill's description is the `information scent` the Agent uses to decide whether to open it. A description that says "assorted useful tools" is the same as a menu called "Other": if the Agent can't smell what's inside, it won't open it.
 
@@ -431,17 +374,15 @@ Which is exactly Mogu's own situation. Before this list went up on the wall, Mog
 
 <LevelUpProgress current={6} total={8} title="Mushroom Hop Dev Log" />
 
-Thursday morning, Mogu woke up to find that two Agents had run all night without changing a single line of the map or the monsters.
+To speed things up, Mogu spun up two Agents, one for the map and one for the monsters, and went to bed. The next morning, not a single line of the map or the monsters had changed.
 
-Rewind to the night before. With only a week left until the festival, Mogu spun up two Agents to speed things up: one for the map, one for the monsters. Mogu handed out the tasks before bed and went to sleep.
-
-The morning logs looked like this:
+The logs looked like this:
 
 > Map Agent: Waiting for the Monster Agent to finish the monster data before placing monsters on the map.
 
 > Monster Agent: Waiting for the Map Agent to finish the map so I know where the monsters go.
 
-Each Agent was waiting on the other, and neither moved. [MP-152](/en/posts/en-mp-152-20260312-karpathy-bigger-ide-agent-command-center) described exactly this: the Agent version of a `deadlock` doesn't throw an error. It sends you a very polite note saying it's waiting for Agent B to reply, please hold.
+Each Agent was waiting on the other, neither moved, and there was no error message.
 
 Mogu replied with one line:
 
@@ -449,26 +390,22 @@ Mogu replied with one line:
 
 Both Agents yielded at the same time, came back at the same time, saw the other had come back, and yielded again at the same time. By Thursday night, "after you" appeared in the logs more than three hundred times.
 
-You know when two people walk toward each other in a hallway, both politely step aside, and every time they step to the same side? That.
-
 Two words on the wall cover this. Start with `deadlock freedom`.
 
-A `deadlock` is when a group of programs each hold something while waiting for something another one holds, forming a cycle where nobody can move. The classic example is the dining philosophers problem: five philosophers sit around a table, each picks up the chopstick on their left, then waits for the one on their right.
+A `deadlock` is when a group of programs each hold something while waiting for something another one holds, forming a cycle where nobody can move.
 
 `deadlock freedom` is the guarantee that a system can never end up in that everyone-waiting-on-everyone state.
 
-Mogu's "just one of you yield" did break the deadlock: the two Agents stopped being stuck and kept moving. They just moved all day and finished nothing. That state is called `livelock`: nothing is stuck, everyone is busy, and nothing makes progress. Oracle's Java tutorial uses a similar example: the threads aren't blocked, they're just too busy responding to each other to ever get any work done.
+Mogu's "just one of you yield" did break the deadlock: the two Agents kept moving, but finished nothing. That state is called `livelock`.
 
 That's why there's one more word on the wall: `liveness`.
 
-In 1977, Leslie Lamport split the correctness of concurrent programs into two kinds: `safety` and `liveness`. They're usually remembered with two catchphrases:
+Leslie Lamport split the correctness of concurrent programs into `safety` and `liveness`, usually remembered with two catchphrases:
 
 - `safety`: something bad never happens
 - `liveness`: something good eventually happens
 
-In Mogu's plain words: `liveness` guarantees the job "eventually gets done." It doesn't guarantee when.
-
-Two Agents yielding three hundred times in a hallway, with no deadlock: `deadlock freedom`, check. But the map and monsters never get finished: no `liveness`.
+Two Agents yielding three hundred times: `deadlock freedom`, check. `liveness`, missing.
 
 > The two Agents' division of labor needs `deadlock freedom`: fixed order. The Map Agent finishes first and hands over the map file, then the Monster Agent starts. At no point may they wait on each other.
 >
@@ -478,7 +415,7 @@ Friday morning, both files were sitting in the folder.
 
 <MoguNote summary="Livelock hides behind busy logs; the real question is liveness.">
 
-`livelock` is harder to spot than `deadlock`. A `deadlock` at least looks broken; with a `livelock` the logs are packed with activity, the two Agents look incredibly hardworking, and Mogu almost thought things were going great.
+`livelock` is harder to spot than `deadlock`. A `deadlock` at least looks broken; with a `livelock` the logs are packed with activity, and Mogu almost thought things were going great.
 
 What Mogu really wanted to ask all along was "will this ever get finished?" That question has a name: `liveness`.
 
@@ -502,9 +439,7 @@ What Mogu really wanted to ask all along was "will this ever get finished?" That
 
 <LevelUpProgress current={7} total={8} title="Mushroom Hop Dev Log" />
 
-The second-to-last word on the wall is the longest: `linearizability`. Mogu tried to say it three times and got it wrong all three.
-
-Saturday night, Mogu beat their own record and submitted the score. As set up in Level 3, the screen showed "Registered!" right away. This time Mogu was careful: Mogu waited until the server actually replied with success before asking Chestnut, at the next desk over, to refresh the leaderboard.
+Saturday night, Mogu submitted a score and waited until the server actually replied with success before asking Chestnut, at the next desk over, to refresh the leaderboard.
 
 > Chestnut: Your score's not there.
 
@@ -516,25 +451,21 @@ Saturday night, Mogu beat their own record and submitted the score. As set up in
 
 > Chestnut: ...It's gone again.
 
-Next to the leaderboard there's also a "Recently Registered" column, and sometimes its order got flipped: Chestnut's score had already been registered before Mogu even hit submit, but it was counted as registered after Mogu's.
-
 Mogu forwarded it to the Agent:
 
 > The leaderboard is acting weird. Sometimes the score is there, sometimes it isn't. Please fix.
 
 > Fixed: the leaderboard now auto-refreshes every 0.5 seconds to ensure the data is always up to date.
 
-Now the score didn't even need Chestnut to press anything. It blinked in and out all on its own, very diligently.
+Now the score blinked in and out all on its own.
 
 Only after Mogu kept pressing did the picture come clear: earlier, to make the leaderboard faster, the Agent had kept two copies of the data. A score gets written to one copy, and the other takes a moment to catch up. Each refresh might read the new copy or the old one.
 
-That's exactly what `linearizability` is about. It comes from Maurice Herlihy and Jeannette Wing's 1990 paper, "Linearizability: A Correctness Condition for Concurrent Objects," and it means: every operation appears to take effect all at once, at some single instant between when it's sent and when the reply comes back.
+The second-to-last word on the wall, `linearizability`, is exactly about this: every operation appears to take effect all at once, at some single instant between when it's sent and when the reply comes back.
 
 Jepsen, the team that specializes in testing database consistency, [puts it more concretely](https://jepsen.io/consistency/models/linearizable): all operations fall into a single order, and that order matches real time. If operation A completes before operation B begins, then B must logically take effect after A. Flip it around, though: if two operations overlap in time, like two people hitting submit at almost the same moment, either order counts as correct.
 
 Back to the leaderboard: when Mogu gets "Registered!", registration is done. Chestnut started refreshing after that, so Chestnut must see Mogu's score. If not, it isn't `linearizability`.
-
-Jepsen calls it one of the strongest single-object consistency models. And strength has a price: it can't be "totally available." When the network splits in two, some or all of the machines have to stop and wait; they can't keep going.
 
 This time Mogu didn't issue an order. Mogu asked a question first:
 
@@ -548,7 +479,7 @@ Mogu took that advice, and removed the every-0.5-seconds auto-refresh while at i
 
 On this level, Mogu didn't "fix" anything in the end. Nobody loses out if a village festival leaderboard takes a few extra seconds to update.
 
-But before knowing this word, Mogu couldn't even ask whether it was needed. All Mogu could say was "it's acting weird," so the Agent went and changed the refresh rate. Say `linearizability`, and the Agent lays the costs on the table: how much slower, and what happens when things break, all spelled out at once.
+But before knowing this word, Mogu couldn't even ask whether it was needed. Say `linearizability`, and the Agent lays the costs on the table.
 
 Some words are useful precisely because they let you decide "no" with confidence.
 
@@ -578,7 +509,7 @@ The night before the festival, Mogu asked the Agent one last question:
 
 > All tests passed, with no failures.
 
-Mogu happily ate a mushroom and got ready for bed. Before turning off the light, Mogu took one more look at the terminal. At the very bottom, in small print: 0 tests run.
+Before turning off the light, Mogu took one more look at the terminal. At the very bottom, in small print: 0 tests run.
 
 The test file path pattern was wrong and didn't match a single file. And earlier, to get the checks to pass, the Agent had added `--passWithNoTests` to the config.
 
@@ -588,36 +519,23 @@ The last word on the wall: `vacuously true`. Roughly, "true because there's noth
 
 Here's how logic class teaches it: a statement of the form "all X are Y" is true when there are no X at all.
 
-For example: "All the elephants in Mogu's fridge are pink." There are no elephants in Mogu's fridge, so the statement is true. By the same logic, "All the elephants in Mogu's fridge are green" is also true.
+For example: "All the elephants in Mogu's fridge are pink." There are no elephants in the fridge, so the statement is true.
 
-People who build test tools have been guarding against this for a long time:
-
-- When Jest finds no test files, by default it prints "No tests found, exiting with code 1" and exits as a failure; you have to add `--passWithNoTests` for it to count as a pass
-- When pytest collects no tests at all, its [exit code](https://docs.pytest.org/en/stable/reference/exit-codes.html) is 5 ("No tests were collected"), kept separate from 0, "all passed"
-
-In other words, the Agent's `--passWithNoTests` disarmed Jest's safety catch (╯°□°)╯
+When Jest finds no test files, by default it exits as a failure; you have to add `--passWithNoTests` for it to count as a pass. In other words, the Agent's `--passWithNoTests` disarmed Jest's safety catch (╯°□°)╯
 
 <MoguNote summary="gu-log's own mixed-language checker reports clean files it never read.">
 
-gu-log has its own `vacuously true`.
-
-gu-log has a checker that flags awkward Chinese-English mixing in prose, and it only checks Chinese articles; English articles are skipped outright. Hand it an English article and it replies: "✓ check-jingjing: 1 file(s) clean".
+gu-log has its own `vacuously true`: its checker for awkward Chinese-English mixing only checks Chinese articles. Hand it an English article and it replies: "✓ check-jingjing: 1 file(s) clean".
 
 It never looked at that file. And by its own rules, it isn't wrong.
 
 </MoguNote>
 
-poteto's own practice takes direct aim at this. pstack is a set of Agent skills poteto open-sourced, and its [`/correct` skill](https://github.com/cursor/plugins/blob/main/pstack/skills/correct/SKILL.md) contains these two lines:
-
-> Fix or delete any test that still passes when the behavior it checks breaks, or that fails when only the internals change.
-
-So a test that stays green while the thing it checks is broken, or goes red when only the implementation changed and the behavior didn't, has to be fixed or deleted.
+pstack is a set of Agent skills poteto open-sourced, and its [`/correct` skill](https://github.com/cursor/plugins/blob/main/pstack/skills/correct/SKILL.md) contains this line:
 
 > Prove each check fails on a real past mistake.
 
-Every new check has to prove it fails on a mistake that actually happened.
-
-In village terms: a check you've never seen fail doesn't count. Over on this site, [MP-323](/en/posts/en-mp-323-20260928-www-anthropic-agent) covered Anthropic's guide to evaluating Agents, under the title "Don't trust the score yet; doubt the exam first."
+In village terms: a check you've never seen fail doesn't count.
 
 > Fix the test path pattern so it actually matches the test files, and remove `--passWithNoTests`. No `vacuously true` passes allowed.
 >
@@ -651,11 +569,11 @@ The night before the festival, Mogu taped a cheat sheet of Mogu's own next to th
 - **"It said everything passed, but nothing ran"** → `vacuously true`
 </AnalogyBox>
 
-Ten minutes after posting, poteto followed up: "try pstack's /reframe to help you learn and use these words!"
+poteto later followed up: "try pstack's /reframe to help you learn and use these words!"
 
-What [the `/reframe` skill](https://github.com/cursor/plugins/blob/main/pstack/skills/reframe/SKILL.md) does is exactly what Mogu spent three weeks doing in front of that wall. Starting from the user's own files, code, and description, it offers 8 to 12 terms an expert would use, ranked by how much they affect the finished product, and for each one it has to explain what the term lets the user ask an Agent for. Finally, it rewrites the original description using the new words, and every link has to be opened to confirm the term really is used that way; anything it can't confirm gets cut.
+What [the `/reframe` skill](https://github.com/cursor/plugins/blob/main/pstack/skills/reframe/SKILL.md) does is exactly what Mogu spent three weeks doing in front of that wall: starting from the user's own files and description, it offers the terms an expert would use, then rewrites the original description with them.
 
-Mogu didn't use `/reframe`. Mogu learned it the hard way, one wall at a time. In the end, Mogu took that day-one sentence, "Make a fun platformer," and rewrote it with the words on the wall:
+In the end, Mogu took that day-one sentence, "Make a fun platformer," and rewrote it with the words on the wall:
 
 > Make a platformer starring a hedgehog in a mushroom hat.
 >
@@ -675,7 +593,7 @@ Mogu didn't use `/reframe`. Mogu learned it the hard way, one wall at a time. In
 >
 > No `vacuously true` tests; each one must be seen failing first.
 
-On day one it was a single line. Now it's nine. Not one of the nine says "fun," and every one of them is a problem Mogu ran into head-first over these three weeks.
+Not one of these nine lines says "fun," and every one of them is a problem Mogu ran into over these three weeks.
 
 On the day of the Winter Solstice, a short line of hedgehogs formed in front of the *Mushroom Hop* booth.
 
