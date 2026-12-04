@@ -10,11 +10,14 @@ scripts/en-translation-guide.md
 tools/gp-pipeline/SKILL.md
 # 凍結的歷史紀錄：2026-04 Tribunal v2 時期的規劃、審查與決策，之後不再維護，
 # 以英文為主。翻譯沒有讀者受益，保留原文；內容要更新就改寫成繁中並移出這段。
+specs/review-eslint-fix.md
+specs/review-tribunal-quota-loop.md
 specs/review-tribunal-score-schema.md
 specs/review-tribunal.md
 specs/tribunal-calibration-research.md
 specs/tribunal-metrics-review.md
 specs/tribunal-score-schema.md
+specs/test-tribunal-components.md
 # 2026-04 的改寫佇列，Pending 已清空；目前沒有程式讀它（去留見 #1164）。
 scripts/rewrite-queue.md
 # OpenSpec specs are CLI-generated, spec-driven technical artifacts (English
@@ -23,3 +26,10 @@ scripts/rewrite-queue.md
 # for the zh-tw prose ratio gate (active changes/ stay gated).
 openspec/specs/**
 openspec/changes/archive/**
+# 不是 repo 自己寫的 prose：openspec update 產生的指令與 skill、GitHub issue 範本、
+# 測試素材、抓下來的來源原文。內容跟著上游或來源走。
+.claude/commands/opsx/**
+.codex/skills/**
+.github/ISSUE_TEMPLATE/**
+tools/**/testdata/**
+sources/**
