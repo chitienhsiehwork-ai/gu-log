@@ -106,7 +106,7 @@ single-tweet capture, so it can never regress a fetch that previously worked.
 
 ## Anti-patterns (do not do these, they will bite you)
 
-- **`WebFetch` on x.com** — blocked in most Claude Code sandboxes (402/403). Skip it.
+- **`WebFetch` on x.com** — blocked in most agent sandboxes (402/403). Skip it.
 - **`curl https://x.com/...`** — returns React SSR shell with no body text.
 - **`curl https://x.com/i/article/<id>`** — same React shell.
 - **`playwright-cli goto x.com/...`** — the gu-log sandbox blocks external HTTPS, `goto` hangs on `domcontentloaded`. Even with the route-abort workaround, x.com auth-walls anonymous browsers.
@@ -128,13 +128,13 @@ If `wc -l` is tiny and you expected a long article, the tweet probably wraps an 
 
 ## Why fxtwitter and not the OpenClaw x-tweet-fetcher skill
 
-The OpenClaw [x-tweet-fetcher](https://github.com/ythx-101/x-tweet-fetcher) skill is the right tool on a VPS with Playwright and outbound network. In the gu-log sandbox (Claude Code on the web, or any locked-down box):
+The OpenClaw [x-tweet-fetcher](https://github.com/ythx-101/x-tweet-fetcher) skill is the right tool on a VPS with Playwright and outbound network. In the gu-log sandbox (a cloud agent session, or any locked-down box):
 
 - Playwright can't reach x.com (external HTTPS blocked)
 - Public Nitter instances are mostly dead as of 2026
 - fxtwitter's JSON endpoint is not blocked, needs no auth, and returns full X Article bodies
 
-For the VPS-Mogu path, the OpenClaw skill is a better long-term answer. For this repo's Claude Code path, `fetch-x-article.sh` is the only thing that works — so use it.
+For the VPS-Mogu path, the OpenClaw skill is a better long-term answer. For this repo's sandboxed agents, `fetch-x-article.sh` is the only thing that works — so use it.
 
 ## What to do on INCOMPLETE_SOURCE
 
