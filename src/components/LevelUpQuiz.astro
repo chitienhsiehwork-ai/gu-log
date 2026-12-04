@@ -13,7 +13,11 @@
  *     answer="B"
  *     explanation="DNS (Domain Name System) 是將網域名稱轉換成 IP 位址的系統。"
  *   />
+ *
+ * question、選項 text、explanation 裡的 `x` 會顯示成行內程式碼，其餘照純文字輸出。
  */
+
+import InlineCodeText from './InlineCodeText.astro';
 
 interface Option {
   label: string;
@@ -56,13 +60,15 @@ const quizId = `quiz-${Math.random().toString(36).slice(2, 9)}`;
   <div class="quiz-header">
     <span class="quiz-label">{labels.quiz}</span>
   </div>
-  <p class="quiz-question">{question}</p>
+  <p class="quiz-question"><InlineCodeText text={question} /></p>
   <div class="quiz-options">
     {
       options.map((opt) => (
         <button class="quiz-option" data-label={opt.label} type="button">
           <span class="option-label">{opt.label}</span>
-          <span class="option-text">{opt.text}</span>
+          <span class="option-text">
+            <InlineCodeText text={opt.text} />
+          </span>
         </button>
       ))
     }
@@ -70,12 +76,12 @@ const quizId = `quiz-${Math.random().toString(36).slice(2, 9)}`;
   <div class="quiz-result" aria-live="polite">
     <div class="result-correct" hidden>
       <strong>{labels.correct}</strong>
-      <p class="result-explanation">{explanation}</p>
+      <p class="result-explanation"><InlineCodeText text={explanation} /></p>
     </div>
     <div class="result-wrong" hidden>
       <strong>{labels.wrong}</strong>
       <p class="result-answer">{labels.correctAnswer} <strong>{answer}</strong></p>
-      <p class="result-explanation">{explanation}</p>
+      <p class="result-explanation"><InlineCodeText text={explanation} /></p>
     </div>
   </div>
 </div>
@@ -253,9 +259,15 @@ const quizId = `quiz-${Math.random().toString(36).slice(2, 9)}`;
 
   .result-explanation {
     margin-top: 0.5rem;
-    color: var(--color-text-muted);
+    /* text-muted 是給頁面底色用的，放在卡片底色上暗色模式只有 3.4:1 */
+    color: var(--color-surface-meta);
     font-size: 0.9rem;
     line-height: 1.6;
+  }
+
+  /* 卡片本身是 surface 色，全站的 code 底色也是 surface，所以這裡反過來用頁面底色 */
+  .levelup-quiz :global(code) {
+    background: var(--color-bg);
   }
 
   .result-answer {

@@ -1,0 +1,15 @@
+---
+/**
+ * 把字串 prop 裡的 `x` 顯示成 <code>，其餘照純文字輸出（不經過 set:html）。
+ * 規則見 src/lib/inline-code.ts。
+ */
+import { splitInlineCode } from '../lib/inline-code';
+
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+---
+
+{splitInlineCode(text).map((part) => (part.code ? <code>{part.text}</code> : part.text))}

@@ -165,6 +165,64 @@ test.describe('LevelUpQuiz Component', () => {
   });
 });
 
+test.describe('LevelUpQuiz inline code', () => {
+  test('GIVEN backticks in the explanation WHEN answered in both themes THEN they render as code and the explanation passes contrast', async ({
+    page,
+  }) => {
+    await openFixture(page);
+
+    const quiz = page.locator('.levelup-quiz').first();
+    await quiz.locator('.quiz-option[data-label="A"]').click();
+    await expect(quiz.locator('.result-wrong .result-explanation code')).toHaveText('B');
+    await expect(quiz.locator('.result-wrong')).not.toContainText('`');
+
+    for (const theme of ['light', 'dark']) {
+      const ratios = await page.evaluate((activeTheme) => {
+        document.documentElement.dataset.theme = activeTheme;
+
+        const parse = (value: string) => {
+          const channels = value.match(/[\d.]+/g)!.map(Number);
+          return { rgb: channels.slice(0, 3), alpha: channels[3] ?? 1 };
+        };
+        const effectiveBackground = (element: Element) => {
+          const chain: Element[] = [];
+          for (let node: Element | null = element; node; node = node.parentElement) {
+            chain.unshift(node);
+          }
+          let background = [255, 255, 255];
+          for (const node of chain) {
+            const { rgb, alpha } = parse(getComputedStyle(node).backgroundColor);
+            background = rgb.map(
+              (channel, index) => channel * alpha + background[index] * (1 - alpha)
+            );
+          }
+          return background;
+        };
+        const luminance = (rgb: number[]) => {
+          const [r, g, b] = rgb.map((channel) => {
+            const normalized = channel / 255;
+            return normalized <= 0.04045
+              ? normalized / 12.92
+              : ((normalized + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const contrast = (element: Element) => {
+          const fg = luminance(parse(getComputedStyle(element).color).rgb);
+          const bg = luminance(effectiveBackground(element));
+          return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+        };
+
+        return ['.result-wrong .result-explanation', '.result-wrong .result-explanation code'].map(
+          (selector) => contrast(document.querySelector(selector)!)
+        );
+      }, theme);
+
+      expect(Math.min(...ratios), theme).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
 test.describe('MoguNote murmur variant', () => {
   test('GIVEN murmur variant WHEN rendered THEN has murmur styling class', async ({ page }) => {
     await openFixture(page);

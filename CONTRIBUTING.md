@@ -481,7 +481,7 @@ Lv 是原創入門教學，系列身份與兩種 mode 以 [`editorial-charter` s
 - 一層一層往上爬：每一層都是被上一層留下的問題逼出來的，標題寫成 `Floor N` 或「第 N 層」
 - 一個比喻扛全篇
 - 每層放一個 `LevelUpProgress`，讓讀者知道自己爬到哪
-- 通常每層一題 `LevelUpQuiz`；`explanation` 會原樣顯示，只能寫純文字，不要放 Markdown 或 HTML
+- 通常每層一題 `LevelUpQuiz`；裡面的字只認 `` `程式碼` ``，其他 Markdown 或 HTML 照原樣顯示
 - 比喻的關鍵對照放進 `AnalogyBox`；流程或架構用文字講不清楚時，可以加 `Mermaid`
 - 最後的魔王關把前面每一層串起來
 
