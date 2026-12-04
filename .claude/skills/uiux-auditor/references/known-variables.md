@@ -2,53 +2,31 @@
 
 Always prefer an existing variable over a new hex. New variables are OK when the existing palette genuinely doesn't cover the use case (e.g. "source-citation link" needed its own var because it sits on `--color-surface`, not on `--color-bg`, and the page accent had insufficient contrast on that surface).
 
-Source of truth: `src/styles/global.css` `:root` block + `[data-theme='light']` block.
+Hex values live only in `src/styles/global.css`: the `:root` block (Dracula dark, default) and the `[data-theme='light']` block (Solarized light). Read them there or from computed styles; this file only says what each variable is for, so it cannot drift from the CSS.
 
-## Dark (Dracula — default)
+## Common variables
 
-| Variable | Hex | Notes |
-|---|---|---|
-| `--color-bg` | `#282a36` | Page background |
-| `--color-surface` | `#44475a` | Card / citation / code bg |
-| `--color-surface-hover` | `#525672` | Hover state on cards |
-| `--color-text` | `#cecdda` | Primary body text |
-| `--color-text-muted` | `#9ea9d2` | Secondary text, meta |
-| `--color-accent` | `#ff79c6` | Link + brand accent (hot pink) |
-| `--color-border` | `#44475a` | Dividers |
-| `--color-badge-sd` | `#69d2a0` | ShroomDog Original green |
-| `--color-badge-gp` | `#8be9fd` | Gu-log Picks cyan |
-| `--color-badge-mp` | `#ffb86c` | Mogu Picks orange |
-| `--color-badge-lv` | `#d6bcff` | Level-up purple |
-| `--color-mogu-orange` | `#ffb86c` | Mogu's note border |
-| `--color-heading-sd` | `#5ab88a` | SD section headings (dimmed green) |
-| `--color-heading-gp` | `#6bb8d6` | GP section headings (dimmed cyan) |
-| `--color-source-link` | `#ffb3e0` | Source-citation link — 5.54:1 on `#44475a` |
-
-## Light (Solarized)
-
-| Variable | Hex | Notes |
-|---|---|---|
-| `--color-bg` | `#fdf6e3` | Cream page background |
-| `--color-surface` | `#eee8d5` | Card / citation / code bg |
-| `--color-surface-hover` | `#e5dfc9` | Hover state on cards |
-| `--color-text` | `#556b73` | Primary body text |
-| `--color-text-muted` | `#4a5a5e` | Secondary text, meta |
-| `--color-accent` | `#1c679b` | Solarized navy link accent |
-| `--color-border` | `#d3cbb7` | Dividers |
-| `--color-badge-sd` | `#176052` | Deep teal |
-| `--color-badge-gp` | `#195d8c` | Solarized navy |
-| `--color-badge-mp` | `#854d35` | Sienna brown |
-| `--color-badge-lv` | `#6b4ca0` | Muted purple |
-| `--color-mogu-orange` | `#854d35` | Rust on cream |
-| `--color-heading-sd` | `#1d6a5c` | |
-| `--color-heading-gp` | `#195d8c` | |
-| `--color-source-link` | `#195d8c` | 5.73:1 on `#eee8d5` |
+| Variable | Role |
+|---|---|
+| `--color-bg` | Page background |
+| `--color-surface` | Card / citation / code background |
+| `--color-surface-hover` | Hover state on cards |
+| `--color-surface-meta` | Secondary text on `--color-surface` (cards, quiz) |
+| `--color-text` | Primary body text |
+| `--color-text-muted` | Secondary text on `--color-bg` (not verified on surface) |
+| `--color-accent` | Link + brand accent (dark: hot pink, light: navy) |
+| `--color-border` | Dividers |
+| `--color-badge-sd` / `-gp` / `-mp` / `-lv` | Series badges (SD green, GP cyan/navy, MP orange/sienna, Lv purple) |
+| `--color-mogu-orange` | Mogu's note border |
+| `--color-heading-sd` / `-gp` | Dimmed SD / GP section headings |
+| `--color-source-link` | Source-citation link, verified on `--color-surface` |
+| `--color-status-success` / `-danger` | Quiz and status feedback |
 
 ## Design intent
 
 - Dark uses **Dracula**, not Solarized dark. The `--color-accent` is hot pink by tradition.
 - Light uses **Solarized light**, and `--color-accent` is navy.
-- When a UI element lives on `--color-surface` instead of `--color-bg`, the accent may not clear WCAG AA contrast against that surface — that's the exact failure mode that produced this skill. For elements on surface, prefer a variable whose hex has been verified on the surface specifically (like `--color-source-link`).
+- When a UI element lives on `--color-surface` instead of `--color-bg`, a variable verified only on the page background may not clear WCAG AA on that surface; that's the exact failure mode that produced this skill. For elements on surface, prefer a variable whose hex has been verified on the surface specifically (like `--color-source-link` or `--color-surface-meta`).
 
 ## Adding a new variable
 

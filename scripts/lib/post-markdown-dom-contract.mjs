@@ -1,180 +1,18 @@
-const NON_EMPTY = Symbol('non-empty');
-const NUMBER = Symbol('number');
-
-function fail(sourceName, message) {
-  throw new Error(`${sourceName}: rendered adapter DOM contract violation: ${message}`);
-}
-
-function normalizeClasses(node) {
-  const value = node.properties?.className ?? [];
-  const classes = Array.isArray(value) ? value : String(value).split(/\s+/);
-  return classes.filter(Boolean).sort();
-}
-
-function describe(node) {
-  if (node?.type !== 'element') return node?.type ?? 'missing node';
-  const classes = normalizeClasses(node);
-  return `<${node.tagName}${classes.length > 0 ? `.${classes.join('.')}` : ''}>`;
-}
-
-function elementChildren(node) {
-  return (node.children ?? []).filter((child) => child.type === 'element');
-}
-
-function singleReference(value) {
-  if (typeof value === 'string') return value;
-  if (Array.isArray(value) && value.length === 1 && typeof value[0] === 'string') {
-    return value[0];
-  }
-  return null;
-}
-
-function valueMatches(value, expected) {
-  if (expected === NON_EMPTY) {
-    return (
-      (typeof value === 'string' && value.length > 0) ||
-      (Array.isArray(value) &&
-        value.length > 0 &&
-        value.every((part) => typeof part === 'string' && part.length > 0))
-    );
-  }
-  if (expected === NUMBER) {
-    return (
-      (typeof value === 'number' && Number.isFinite(value)) ||
-      (typeof value === 'string' && value.length > 0 && Number.isFinite(Number(value)))
-    );
-  }
-  if (Array.isArray(expected)) return expected.includes(value);
-  return value === expected;
-}
-
-function attrs(required = {}, optional = {}) {
-  return { required, optional };
-}
-
-function node(tagName, classes = [], options = {}) {
-  return {
-    tagName,
-    classes: Array.isArray(classes[0]) ? classes : [classes],
-    attributes: options.attributes ?? attrs(),
-    children: options.children ?? [],
-    opaque: options.opaque ?? false,
-    text:
-      options.text ??
-      (options.children === undefined &&
-      ['button', 'figcaption', 'p', 'span', 'strong'].includes(tagName)
-        ? 'any'
-        : 'whitespace'),
-    check: options.check,
-  };
-}
-
-function child(schema, options = {}) {
-  return {
-    schema,
-    min: options.min ?? 1,
-    max: options.max ?? 1,
-  };
-}
-
-function optional(schema) {
-  return child(schema, { min: 0, max: 1 });
-}
-
-function repeated(schema, min, max = Number.POSITIVE_INFINITY) {
-  return child(schema, { min, max });
-}
-
-function hasIdentity(candidate, schema) {
-  if (candidate?.type !== 'element' || candidate.tagName !== schema.tagName) return false;
-  const actual = JSON.stringify(normalizeClasses(candidate));
-  return schema.classes.some((expected) => JSON.stringify([...expected].sort()) === actual);
-}
-
-function assertAttributes(candidate, schema, sourceName) {
-  const actual = Object.entries(candidate.properties ?? {}).filter(
-    ([name]) => name !== 'className' && !/^dataAstro/i.test(name)
-  );
-  const allowed = { ...schema.attributes.required, ...schema.attributes.optional };
-
-  for (const [name] of actual) {
-    if (!Object.hasOwn(allowed, name)) {
-      fail(sourceName, `${describe(candidate)} has unknown attribute ${name}`);
-    }
-  }
-
-  for (const [name, expected] of Object.entries(schema.attributes.required)) {
-    if (!Object.hasOwn(candidate.properties ?? {}, name)) {
-      fail(sourceName, `${describe(candidate)} is missing required attribute ${name}`);
-    }
-    const actualValue = candidate.properties[name];
-    if (!valueMatches(actualValue, expected)) {
-      fail(sourceName, `${describe(candidate)} has invalid ${name}=${JSON.stringify(actualValue)}`);
-    }
-  }
-
-  for (const [name, expected] of Object.entries(schema.attributes.optional)) {
-    if (
-      Object.hasOwn(candidate.properties ?? {}, name) &&
-      !valueMatches(candidate.properties[name], expected)
-    ) {
-      fail(
-        sourceName,
-        `${describe(candidate)} has invalid ${name}=${JSON.stringify(candidate.properties[name])}`
-      );
-    }
-  }
-}
-
-function assertNode(candidate, schema, sourceName, path) {
-  if (!hasIdentity(candidate, schema)) {
-    fail(
-      sourceName,
-      `${path} expected <${schema.tagName}> with class ${schema.classes
-        .map((classes) => classes.join(' '))
-        .join(' or ')}, got ${describe(candidate)}`
-    );
-  }
-
-  assertAttributes(candidate, schema, sourceName);
-  if (!schema.opaque) {
-    const directText = (candidate.children ?? [])
-      .filter((child) => child.type === 'text')
-      .map((child) => child.value)
-      .join('');
-    if (schema.text === 'whitespace' && directText.trim().length > 0) {
-      fail(sourceName, `${path} has unknown direct text ${JSON.stringify(directText.trim())}`);
-    }
-    assertChildSequence(candidate, schema.children, sourceName, path);
-  }
-  schema.check?.(candidate, sourceName);
-}
-
-function assertChildSequence(parent, sequence, sourceName, path) {
-  const actual = elementChildren(parent);
-  let index = 0;
-
-  for (const entry of sequence) {
-    let count = 0;
-    while (index < actual.length && count < entry.max && hasIdentity(actual[index], entry.schema)) {
-      assertNode(actual[index], entry.schema, sourceName, `${path}/${describe(actual[index])}`);
-      index += 1;
-      count += 1;
-    }
-    if (count < entry.min) {
-      fail(
-        sourceName,
-        `${path} expected ${entry.min === entry.max ? entry.min : `at least ${entry.min}`} direct ${
-          entry.schema.tagName
-        }.${entry.schema.classes[0].join('.')}`
-      );
-    }
-  }
-
-  if (index !== actual.length) {
-    fail(sourceName, `${path} has unknown direct child ${describe(actual[index])}`);
-  }
-}
+import {
+  NON_EMPTY,
+  NUMBER,
+  fail,
+  describe,
+  elementChildren,
+  singleReference,
+  attrs,
+  node,
+  child,
+  optional,
+  repeated,
+  hasIdentity,
+  assertNode,
+} from './dom-contract-schema.mjs';
 
 const plainSpan = node('span');
 const plainStrong = node('strong');
@@ -403,14 +241,20 @@ const progressRoot = node('div', ['levelup-progress'], {
   ],
 });
 
+// 題目、選項、說明可以夾 <code>（LevelUpQuiz 把 `x` 顯示成行內程式碼）。
+const inlineCode = node('code', [], { text: 'any' });
+function quizText(tagName, className) {
+  return node(tagName, [className], { text: 'any', children: [repeated(inlineCode, 0)] });
+}
+
 const quizOption = node('button', ['quiz-option'], {
   attributes: attrs({ dataLabel: NON_EMPTY, type: 'button' }),
-  children: [child(node('span', ['option-label'])), child(node('span', ['option-text']))],
+  children: [child(node('span', ['option-label'])), child(quizText('span', 'option-text'))],
 });
 
 const correctResult = node('div', ['result-correct'], {
   attributes: attrs({ hidden: true }),
-  children: [child(plainStrong), child(node('p', ['result-explanation']))],
+  children: [child(plainStrong), child(quizText('p', 'result-explanation'))],
 });
 
 const wrongResult = node('div', ['result-wrong'], {
@@ -423,7 +267,7 @@ const wrongResult = node('div', ['result-wrong'], {
         children: [child(plainStrong)],
       })
     ),
-    child(node('p', ['result-explanation'])),
+    child(quizText('p', 'result-explanation')),
   ],
 });
 
@@ -439,7 +283,7 @@ const quizRoot = node('div', ['levelup-quiz'], {
         children: [child(node('span', ['quiz-label']))],
       })
     ),
-    child(node('p', ['quiz-question'])),
+    child(quizText('p', 'quiz-question')),
     child(
       node('div', ['quiz-options'], {
         children: [repeated(quizOption, 1)],

@@ -8,39 +8,17 @@
 
 ## 🎯 兩層品質門檻：floor ≥3 才能 ship，PASS ≥8 才上首頁（2026-06-10 起）
 
-> 消費端行為（sub-8 照常發佈、首頁排除、精修中 banner、grandfather 例外、tribunal FAIL 對 pipeline 只是 advisory）的 formal spec 是 [`openspec/specs/publish-bar-visibility/spec.md`](openspec/specs/publish-bar-visibility/spec.md)；PASS bar 怎麼算則見 `openspec/specs/tribunal-scoring-dimensions/spec.md`。本節是人話摘要（derived view），判定語意對不上時以 spec 與 code 為準。
-
-gu-log 的品質把關**分兩層**，不要再把它當成「沒過 8 就不准 commit」的單一硬門檻：
+上線後怎麼顯示（sub-8 照常發佈、不上首頁、精修中 badge、舊文不追溯）以 openspec [`publish-bar-visibility`](openspec/specs/publish-bar-visibility/spec.md) 為準，PASS 怎麼算看 openspec `tribunal-scoring-dimensions`。這節是摘要，對不上時以 spec 和 code 為準。
 
 | 層 | 門檻 | 誰擋 | 沒過會怎樣 |
 |---|---|---|---|
-| **Floor（自動 gate）** | scores.vibe 在 + 該版本要求的 vibe 維齊（v9 = 4 維 persona/moguNote/vibe/narrative；v8 = 5 維含 clarity）+ **composite ≥ 3** | pre-commit hook 與 PR CI（`scripts/score-floor-check.mjs`） | **擋 commit 與 PR**。garbage(<3) 跟無分數一律進不了 main |
-| **PASS（編輯標準）** | composite ≥ 8 AND 一維 ≥ 9 AND 沒有維 < 8 | UI / 首頁過濾，不是 commit blocker | sub-8 **照樣 ship**，但加「精修中」badge + **不上首頁/featured**，等背景 tribunal 拉到 ≥8 才上 |
+| **Floor（自動 gate）** | 有 Vibe 分數、該版本的維度齊全、composite ≥ 3 | pre-commit 和 PR CI（`scripts/score-floor-check.mjs`） | 擋 commit 和 PR，進不了 main |
+| **PASS（編輯標準）** | 四位評審都過各自的門檻（`src/utils/tribunal-scores.ts` 的 `meetsPublishBar`） | 首頁過濾（`src/utils/post-status.ts` 的 `getIndexPosts()`），不擋 commit | 照樣上線，但掛「精修中」badge（`Sub8RefiningBanner.astro`）、不上首頁，等背景 Tribunal 拉過門檻才上 |
 
-**白話**：
-
-- **≥3 就能 commit、能 ship**。一篇 5/10 的文章不會被 hook 擋——它會帶著 tribunal 分數公開顯示（讀者看得到 good/bad 長怎樣，這是 gu-log 的透明度賣點），但**不會出現在首頁**，會被 `getIndexPosts()` 過濾掉，並掛上「精修中」badge。
-- **首頁/featured 只放 ≥8 的**。背景 tribunal（有 quota 時跑）把 sub-8 重寫拉到 ≥8，分數一過門檻就自動上首頁。
-- **<3 或沒分數一律擋**。那是 garbage（GP-110 那種無聊到 cringe），連當反面教材都不值得公開。
-- **歷史文章 grandfathered**：沒有 scores block 的舊文不受影響（照常顯示在首頁），但**一旦 reader-visible 內容被改寫（不是純連結維護），就會觸發 floor gate**，要補一個 ≥3 的 scores.vibe 才能 commit。
-
-**所以「把 FAIL score 寫進 frontmatter」現在是 OK 的**——只要 ≥3。它不再等於「假裝完成」，因為 badge + 首頁隔離會誠實地把它標成「還沒到 featured 水準」。Tribunal 仍然是 reviewer 不是 logger：**有 quota 就該把 sub-8 往 ≥8 推**，但這是背景精修的工作，不是 ship 的硬前提。
-
-**GP 例外**：GP 在 Tribunal 只評分：正文是 ShroomDog 升格時認可的版本，只有他說要改才改，所以即使 sub-8，也不得交給 `tribunal-writer` 重排、restructure 或 rebuild（openspec `gp-source-preservation`）。要改 GP 正文，就依 ShroomDog 的指示改，改完再跑 Tribunal。MP 升格成 GP 那一刻要通過 publish bar；升格後重評沒過不擋 commit、GP 也不下線，只是不上首頁（見〈GP 升格〉）。背景精修 loop 只適用於非 GP。
-
-**還是要做的事（只是不再 block ship）**：
-
-- 寫新文章時，先跑 `bash scripts/tribunal.sh <file>` 把真分數寫進 frontmatter（≥3 才能 commit）。
-- 分數 6-7 又剛好有 quota → 呼叫 `tribunal-writer` subagent 重寫修 reasons 點出的維度 → 重跑 → 最多 3 輪，能拉到 ≥8 就上首頁。拉不動就先帶 sub-8 badge ship，排進背景 tribunal 佇列。
-- **不要為了過 floor 把分數灌水**。score-floor-check 只看 composite ≥3，但灌一個假的 8 進去比誠實標 5 更糟——badge 機制的前提是分數誠實。
-
-**為什麼改成這樣**：
-
-- 單一硬門檻（沒過 8 不准 ship）會讓 velocity 卡死在「每篇都要 iterate 到 8」。改成 floor + 透明 badge 後，velocity 回來了，品質靠「公開分數 + 首頁只放 ≥8 + 背景精修」維持，而不是靠 block。
-- gu-log 寫的就是 AI 品質，**把 AI 自評分數攤在陽光下、連 sub-8 的也誠實標記**，本身就是這個 blog 的調性。
-- 背景 tribunal 可以排程慢慢把存量往上拉，不用塞在 ship 的關鍵路徑上。
-
-實作介面：自動 gate = `scripts/score-floor-check.mjs`；首頁過濾 = `getIndexPosts()`（`src/utils/post-status.ts`）；badge = `Sub8RefiningBanner.astro`；composite 計算 = `src/utils/tribunal-scores.ts`。重寫 loop：`GP_WRITER_MODE=claude bash scripts/tribunal.sh <file>`（寫手開關見 `docs/tribunal-runbook.md`）。
+- 沒有分數的舊文照常顯示；一旦讀者看得到的內容被改寫（純連結維護不算），就要補一個 ≥3 的分數才能 commit。
+- 分數照實寫，sub-8 也寫進 frontmatter：badge 和首頁隔離會把它誠實標成「還沒到首頁水準」。灌一個假的 8 分比誠實標 5 分更糟。
+- 沒過 PASS 又有 quota，就跑 `GP_WRITER_MODE=claude bash scripts/tribunal.sh <file>`，輪數由 script 控制（寫手開關見 `docs/tribunal-runbook.md`）；拉不上去就先帶 badge 上線，交給背景 Tribunal。
+- **GP 例外**：GP 在 Tribunal 只評分、不改寫，正文只照 ShroomDog 的指示改，改完再跑 Tribunal（openspec `gp-source-preservation`）。MP 升格成 GP 那一刻要過 publish bar；升格後重評沒過不擋 commit、GP 也不下線，只是不上首頁（見〈GP 升格〉）。
 
 ## 📝 Markdown 文件語言：預設繁中
 
@@ -93,42 +71,10 @@ gu-log 寫的就是 AI / agent / tooling 圈，這個圈子有兩個特性：
 - **Subagent 的事實結論要自己驗證一次**：subagent 也會用聽起來合理但錯的詞（例如把 closed source 說成 source-available）。看到關鍵 claim 就 fetch 一次原始碼或 license 確認
 - 完整時間線參考 `src/data/glossary.json` 的 Claude Code 條目
 
-## Package manager policy
+## 套件與資安 gate
 
-- 本 repo 僅使用 **pnpm**。
-- 變更 dependencies 時，必須同步提交 `pnpm-lock.yaml`。
-- 不使用 `package-lock.json`。
-
-## Security gate policy（Level 4）
-
-### Gate 指令
-
-```bash
-pnpm run security:gate
-```
-
-CI 會 blocking 執行這個 gate：
-- 出現 **new high/critical** 且不在 allowlist → PR fail
-- allowlist 過期 → 不可放行（視同 fail）
-
-### 分級治理策略
-
-- **runtime/prod 依賴**：高風險優先修復（allowlist 最長 14 天）
-- **dev 依賴**：可短期容忍，但要有追蹤（allowlist 最長 45 天）
-
-### Allowlist 維護規範
-
-檔案：`quality/security-allowlist.json`
-
-每筆至少包含：
-- `id`（建議填 npm advisory id）和/或 `name`
-- `reason`（為什麼暫時放行）
-- `expiresAt`（ISO 日期時間，例如 `2026-03-31T00:00:00Z`）
-
-維護原則：
-1. 新增例外時，先寫清楚「暫時放行原因」與到期日
-2. 到期後不可續用同一筆 entry 混過 gate，必須更新依賴或重新評估
-3. 盡量縮短 runtime 例外期限，避免高風險長期堆積
+- 只用 pnpm：改 dependencies 要一起提交 `pnpm-lock.yaml`，不放 `package-lock.json`（CI 的 `lockfile-consistency` 會擋）。
+- `pnpm run security:gate` 是 CI 必過的 gate。暫時放行的漏洞記在 `quality/security-allowlist.json`，必填欄位和期限上限（runtime 14 天、dev 45 天）由 `scripts/security-gate.mjs` 檢查。到期就升級依賴或重新評估，不要只把日期往後延。
 
 ## 文章結構
 
@@ -179,73 +125,29 @@ tags: ["tag1", "tag2"]  # 只放主題 tag，系列由 ticketId 決定
 
 ### 編號分配：PENDING ticket pattern（預設流程）
 
-**這是新文章的預設做法，不是並行才用的特例。** 不管手邊有沒有別篇在寫，新文章一律先用 `PENDING`，**只在 merge 前最後一刻才 allocate 真號**。把「給號」這件事推到流程最尾端，是因為早給號只有壞處、沒有好處：
+新文章一律先用 `PENDING`，merge 前最後一刻才配真號；單篇、沒有並行工作時也一樣，流程一致就不用每次判斷。早配號只有壞處：兩條 branch 同時寫會撞號，每條 branch 都改 `article-counter.json` 同一行一定衝突，文章最後沒上 main 號就空掉。
 
-- **撞號**：兩條 branch 同時寫，如果都先讀 `article-counter.json` 的 `next`（例如 MP-232）就會撞號——先 merge 的沒事，後 merge 的要改號、改檔名、改 cross-ref，一堆瑣事。
-- **counter merge conflict**：早給號 = 早 bump counter，每條 branch 都改 `article-counter.json` 同一行，必衝突。留到最後一刻才 bump，衝突視窗縮到趨近於零。
-- **白寫**：一篇文章可能 tribunal 沒過、被 user 喊卡而不上 main。早給的號就空掉了，counter 出現跳號。
-
-用 `PENDING` 寫作期間，每條 branch 各自掛 `MP-PENDING` 互不衝突；等真的要上 main，才各自跟 counter 要一個當下最新的號。**單篇、沒有並行工作時也照走 PENDING**——流程一致，不用每次判斷「這次要不要防呆」。
-
-**工作流程**：
-
-```yaml
-# 撰寫 / review / tribunal 階段的 frontmatter
-ticketId: "MP-PENDING"   # 或 SD-PENDING / Lv-PENDING；GP 沒有 PENDING，見〈GP 升格〉
-```
-
-檔名用：`<prefix>-pending-YYYYMMDD-<slug>.mdx`（zh-tw）、`en-<prefix>-pending-YYYYMMDD-<slug>.mdx`（en）
-
-**Merge 前的 swap：一個指令搞定**（手寫 / CCC 路徑）
+- **寫作期間**：frontmatter 寫 `ticketId: "MP-PENDING"`（或 `SD-PENDING`、`Lv-PENDING`；GP 沒有 PENDING，見〈GP 升格〉），檔名用 `<prefix>-pending-YYYYMMDD-<slug>.mdx`，en 版前面加 `en-`。這段期間不讀、不改 counter，`validate-posts.mjs` 和 pre-commit 會跳過 PENDING 的重號檢查。
+- **配號時機**：PENDING 進不了 main，CI 的 `pending-ticket-guard` 只要看到 PENDING 就是紅的。等 PR 其他檢查都綠、只剩它（和彙總的 `ci-passed`）紅，再跑 `allocate-ticket.mjs`，把結果做成一個獨立的配號 commit 推上去，綠了再 merge。
 
 ```bash
-# 自動偵測唯一一組 PENDING 文章；多組時用 prefix 或 slug 指定
-node scripts/allocate-ticket.mjs            # 只有一組 PENDING 時
-node scripts/allocate-ticket.mjs MP         # 多個 prefix 有 PENDING 時，挑 MP
-node scripts/allocate-ticket.mjs polished-ui-rules   # 同 prefix 多篇時，用 slug 區分
-node scripts/allocate-ticket.mjs MP --dry-run        # 先預覽不動檔案
+node scripts/allocate-ticket.mjs                     # 只有一組 PENDING 時自動偵測
+node scripts/allocate-ticket.mjs MP                  # 好幾個系列都有 PENDING 時，指定系列
+node scripts/allocate-ticket.mjs polished-ui-rules   # 同系列好幾篇時，用 slug 區分
+node scripts/allocate-ticket.mjs MP --dry-run        # 先預覽，不動檔案
 ```
 
-`allocate-ticket.mjs` 做的就是「給號」這一件事、而且**只做這件事**：讀 counter → 把 `MP-PENDING` 換成 `MP-N`（zh-tw + en 兩個檔案的 frontmatter）→ rename 檔名（`mp-pending-…` → `mp-N-…`，你選的日期跟 slug 原封不動保留）→ bump counter → 跑 `validate-posts.mjs`。**它不 commit、不 build、不 push**——所以你可以把它當 merge 前的最後一步，產出一個乾淨的「swap PENDING → MP-N」atomic commit，這時 counter 是最新的。它不配 GP 號：GP 號只由 `scripts/reclassify-post.mjs` 升格時配出。
-
-四步手動版（script 壞了時的 fallback）：
-1. `node -e "console.log(require('./scripts/article-counter.json').MP.next)"` 拿下一個真號
-2. 改 frontmatter：`ticketId: "MP-PENDING"` → `ticketId: "MP-232"`（兩個檔案都改）
-3. Rename 檔案：`mp-pending-20260617-foo.mdx` → `mp-232-20260617-foo.mdx`（兩個檔案都改）
-4. Bump counter + `node scripts/validate-posts.mjs` → commit swap
-
-**Pipeline 版本**：`tools/gp-pipeline/gp-pipeline run`／`gp-pipeline deploy` 包辦整個 swap（連 commit / build / push 一起），在 orchestrated 流程裡自動跑——write 階段預設就寫 `PENDING`（`internal/pipeline/write.go`），deploy 階段才 allocate（`internal/deploy/deploy.go`）。手寫路徑想要「只 swap、commit 留給自己」時用上面的 `allocate-ticket.mjs`。
-
-**Gate 行為**：
-- `validate-posts.mjs` 接受 `<PREFIX>-PENDING`，跳過 uniqueness 檢查（讓多條 branch 並行用 PENDING）
-- `scripts/hooks/pre-commit` 也跳過 PENDING 的 duplicate count 檢查
-- `scripts/hooks/pre-push` **阻擋** PENDING 推上 `main` / `master`——這是 SOP 的 safety net，防止 PENDING 誤入 production
-
-**什麼時候可以跳過 PENDING？** 幾乎不需要。預設一律走 PENDING（流程一致、不用每次判斷）。真的只有「100% 確定沒有任何並行工作、而且你就是要立刻給號」時，直接用真號才不算錯——但這沒有省到什麼，還得自己記得 bump counter，所以不建議當習慣。**有疑慮就用 PENDING。**
-
----
+`allocate-ticket.mjs` 只做配號：讀 counter，把 zh-tw 和 en 兩個檔的 `ticketId` 與檔名換成真號（日期和 slug 不動），bump counter，再跑 `validate-posts.mjs`；它不 commit、不 build、不 push，也不配 GP 號（GP 號只由 `scripts/reclassify-post.mjs` 升格時配）。`gp-pipeline run`／`deploy` 會在 deploy 階段自己配號並 commit。
 
 ### ⚠️ 新增文章前必做（防止重複）
 
-**Step 1: 檢查是否已存在**
+動筆前先搜既有文章。同一個來源已經寫過，就接續或合併成系列，不要再寫一篇：
+
 ```bash
 # 用 source URL 或關鍵字搜尋
 grep -r "sourceUrl.*twitter\|x\.com.*STATUS_ID" src/content/posts/
 grep -ri "AUTHOR_HANDLE\|TOPIC_KEYWORD" src/content/posts/*.mdx
 ```
-
-**Step 2: 用 PENDING 開檔（不要現在給號、不要碰 counter）**
-
-frontmatter 寫 `ticketId: "MP-PENDING"`，檔名用 `mp-pending-YYYYMMDD-<slug>.mdx`（en 版 `en-mp-pending-…`）。**這一步不讀 counter、不 bump counter**——給號是 merge 前最後一刻的事，見上面〈編號分配：PENDING ticket pattern〉。
-
-**Step 3: 建立文章 → tribunal → commit（仍然是 PENDING）**
-1. 建立 zh-tw 和 en 兩個檔案，frontmatter 都掛 `MP-PENDING`
-2. 跑品質 gate（validate / jingjing / pronoun / tribunal），分數寫進 frontmatter
-3. Commit + push + 開 PR——**整路都還是 PENDING**（pre-push 只擋 PENDING 進 main/master，feature branch 照常）
-
-**Step 4: merge 前最後一刻才 allocate 真號**
-
-CI 綠、要合的那一刻才 `node scripts/allocate-ticket.mjs MP`（swap + rename + bump counter），產出一個獨立的「swap PENDING → MP-N」commit，然後 merge。這時讀到的 counter 是最新的，撞號跟 counter conflict 的視窗趨近於零。
 
 ### translatedBy.model — 自動偵測
 
@@ -256,13 +158,6 @@ node scripts/detect-model.mjs "$ACTUAL_MODEL_ID"
 ```
 
 把 runtime 實際使用的完整 model ID 放進 `ACTUAL_MODEL_ID`；輸出才是 frontmatter 應記錄的 display name。**Validator 會 block** 不完整的 model 名稱（如 "Opus 4" 缺版本號）。
-
-### 常見錯誤
-- ❌ 看到 tweet 就開寫，沒先搜尋 → 造成重複文章
-- ❌ 寫作階段就給真號（而不是 `PENDING`）→ 跟並行的 branch 撞號、counter merge conflict
-- ❌ 早早 bump counter → 文章如果沒上 main，號就空掉、counter 跳號
-- ❌ 用「我記得是 MP-XX」硬給號 → 編號衝突（正解：`allocate-ticket.mjs` 在 merge 前讀當下的 counter）
-- ❌ 同一個 source tweet 寫成多篇 → 應該合併成 series
 
 ## Components
 
@@ -368,26 +263,7 @@ Kaomoji 是文字型品牌語彙，不屬於 Unicode emoji 禁令；新文章仍
 
 ## 品質管理：Tribunal
 
-gu-log 使用 tribunal 進行品質管理——一個 multi-agent scoring + rewrite 系統，入口是 `scripts/tribunal.sh`。
-
-> ⚠️ 評審維度 / pass bar / model routing 都是 **derived view**，會 drift——權威端：`docs/tribunal-runbook.md`（跑法 + daemon）、`scripts/vibe-scoring-standard.md`（評分標準）、openspec `codex-tribunal-runtime`（model 路由）。現行是 **v9 四維 Vibe（Persona / MoguNote / Vibe / Narrative）+ Fact / Librarian / Fresh Eyes 多 judge**；pass bar 見 openspec `tribunal-scoring-dimensions`。
-
-1. **Scorer + 多 judge** 讀文章 + 評分標準 → 給分。
-2. 非 GP 沒過 → **Rewriter agent** 依 judge evidence 改寫 → 再跑 → 最多 3 次。GP 一律以 `--no-rewrite` 跑 Tribunal，只記分數、不改正文（正文是 ShroomDog 升格時認可的版本）。
-3. `status: taken-down` 的文章不在 Tribunal 範圍內：不評分、不改寫，下架那一次改動也不用跑（見 `post-takedown` spec）。
-
-### 工具
-
-```bash
-# 單篇跑完四審，分數寫回 frontmatter
-bash scripts/tribunal.sh <file>
-```
-
-只跑單一評審、寫手開關、批次與 daemon 見 `docs/tribunal-runbook.md`。
-
-### Fact Checker（來源與事實驗證）
-
-GP 與 MP 要跟完整 Tribunal 一起跑 Fact Checker，兩者用同一套規則：不檢查全文翻譯完整度，也不把貼近或遠離來源當成分數，而是檢查每個被保留 claim 的 speaker、條件、hedge、controlling caveat、證據範圍與歸因，以及是否捏造事實、挪用來源作者經歷、冒充 ShroomDog 或杜撰可信的人類假履歷。MoguNote 裡的第一人稱反應／立場、實際發生的 editorial／tool interaction 與明顯奇幻 persona 不應被誤判。通用 Fact Checker／Tribunal 分數不授權 GP 全文改寫。Fact Checker contract 以 `.claude/agents/fact-checker.md` 為準；model routing 依上節列出的 provider-specific 來源，本節不複製會 drift 的值。
+入口是 `bash scripts/tribunal.sh <file>`：跑完四位評審，分數寫回 frontmatter。GP 只評分不改寫、下架的文章不跑 Tribunal，這兩條 script 都會自己擋。評分標準看 `scripts/vibe-scoring-standard.md` 和 `.claude/agents/` 裡各評審的檔案，model 路由看 openspec `codex-tribunal-runtime`，跑法、寫手開關、批次與 daemon 看 [`docs/tribunal-runbook.md`](docs/tribunal-runbook.md)。
 
 ## BDD Testing
 
@@ -448,7 +324,7 @@ MP 是 gu-log 的日常文章，有來源就預設寫成 MP。
 3. 寫 **zh-tw 版** `mp-pending-YYYYMMDD-<slug>.mdx`；每個保留的 source claim 都要保留 speaker、條件、hedge、controlling caveat 與證據範圍，Mogu 新增分析要歸給 Mogu
 4. close-form MP 仍由 Mogu 擁有正文聲音，不因貼近來源就承諾完整覆蓋、來源順序或原作者 voice fidelity；close-form 與自由重建共用同一個 MP contract，不新增子模式、schema 或 pipeline
 5. 不得捏造 facts、quote、number、causality，亦不得挪用來源作者經歷或杜撰看似真實的人類履歷。MoguNote 可寫第一人稱反應／立場、實際發生的 editorial／tool interaction 與明顯奇幻 persona；可查證的新 premise 要有 inline citation。MoguNote 選配，沒有就不補
-6. `node scripts/validate-posts.mjs` 確認 frontmatter 合格，再丟 **vibe-opus-scorer** 與 Fact Checker 評分；不得只因文章貼近或遠離來源而扣分，真正的品質、claim closure、歸因與可查證性照常嚴格評審。沒過可依 MP 編輯身份改寫，最多 3 輪
+6. `node scripts/validate-posts.mjs` 確認 frontmatter 合格，再用 `scripts/tribunal.sh` 跑完整 Tribunal，門檻照〈🎯 兩層品質門檻〉；不得只因文章貼近或遠離來源而扣分，真正的品質、claim closure、歸因與可查證性照常嚴格評審
 7. 過分數之後才翻 **en 版**
 8. 照〈PENDING ticket pattern〉配號，再 validate、build、發布
 
@@ -481,26 +357,10 @@ Lv 是原創入門教學，系列身份與兩種 mode 以 [`editorial-charter` s
 - 一層一層往上爬：每一層都是被上一層留下的問題逼出來的，標題寫成 `Floor N` 或「第 N 層」
 - 一個比喻扛全篇
 - 每層放一個 `LevelUpProgress`，讓讀者知道自己爬到哪
-- 通常每層一題 `LevelUpQuiz`；`explanation` 會原樣顯示，只能寫純文字，不要放 Markdown 或 HTML
+- 通常每層一題 `LevelUpQuiz`；裡面的字只認 `` `程式碼` ``，其他 Markdown 或 HTML 照原樣顯示
 - 比喻的關鍵對照放進 `AnalogyBox`；流程或架構用文字講不清楚時，可以加 `Mermaid`
 - 最後的魔王關把前面每一層串起來
 
 ### gp-pipeline（自動寫作流程）
 
-```bash
-# Canonical: the Go binary (self-compiling wrapper — first run cold-builds)
-tools/gp-pipeline/gp-pipeline run <tweet_url> --prefix <MP|SD>
-```
-
-Lv 與 GP 的正文不走 pipeline（見〈新增入門教學（Lv）〉、〈GP 升格〉）；兩者仍可用 `translate --file` 產英文版，Lv 也可用 `deploy` 配號發布。
-
-自動流程：抓完整原文 → 評估 → dedup → write → review → refine → credits → Ralph／Tribunal → **translate（產出 en sidecar）** → deploy → commit。沒帶 `--file` 時 `--prefix` 必填，pipeline 不替你選系列。
-
-`fetch`／`eval`／`dedup` 可單獨呼叫，每個 subcommand 都支援 `--json` 輸出。完整 recovery、exit code 與 flag 對照見 `tools/gp-pipeline/SKILL.md`。
-
-### Validation
-
-```bash
-node scripts/validate-posts.mjs  # 驗證所有文章 frontmatter + 格式
-pnpm run build                   # 完整 build 檢查
-```
+MP 和 SD 可以用 `tools/gp-pipeline/gp-pipeline run <url> --prefix <MP|SD>` 從抓原文一路跑到發布；各步驟、exit code 和出錯怎麼接手看 [`tools/gp-pipeline/SKILL.md`](tools/gp-pipeline/SKILL.md)。Lv 與 GP 的正文不走 pipeline（見〈新增入門教學（Lv）〉、〈GP 升格（GP）〉）。

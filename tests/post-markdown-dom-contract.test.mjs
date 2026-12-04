@@ -190,6 +190,34 @@ for (const [adapter, markup] of Object.entries(FIXTURES)) {
   });
 }
 
+test('level-up-quiz text nodes accept inline code but no other markup', () => {
+  const withCode = FIXTURES['level-up-quiz']
+    .replace(
+      '<p class="quiz-question">Question?</p>',
+      '<p class="quiz-question">Why <code>--json</code>?</p>'
+    )
+    .replace(
+      '<span class="option-text">Answer</span>',
+      '<span class="option-text"><code>Key</code></span>'
+    )
+    .replaceAll(
+      '<p class="result-explanation">Explanation</p>',
+      '<p class="result-explanation">Pipe it to <code>jq</code>.</p>'
+    );
+  assert.doesNotThrow(() =>
+    assertRenderedAdapterDomContract(fixture(withCode), { sourceName: 'quiz-code.html' })
+  );
+
+  const withEmphasis = FIXTURES['level-up-quiz'].replace(
+    '<p class="quiz-question">Question?</p>',
+    '<p class="quiz-question">Why <em>this</em>?</p>'
+  );
+  assert.throws(
+    () => assertRenderedAdapterDomContract(fixture(withEmphasis), { sourceName: 'quiz-em.html' }),
+    /unknown direct child <em>/
+  );
+});
+
 test('the four authored content roots stay opaque to their adapter contract', () => {
   const cases = [
     ['mogu-note', 'mogu-note-content'],

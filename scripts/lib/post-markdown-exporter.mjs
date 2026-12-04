@@ -6,6 +6,10 @@ import { fromHtml } from 'hast-util-from-html';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 
 import { POST_JSON_V2_KEYS } from './post-json-v2-contract.mjs';
+import {
+  COMPONENT_ADAPTERS,
+  COMPONENT_PROP_CONTRACTS,
+} from './post-markdown-component-contracts.mjs';
 import { assertRenderedAdapterDomContract } from './post-markdown-dom-contract.mjs';
 import {
   TAKEN_DOWN_STATUS,
@@ -16,93 +20,7 @@ import {
 } from '../../src/lib/tombstone-copy.mjs';
 
 export { POST_JSON_V2_KEYS } from './post-json-v2-contract.mjs';
-
-export const COMPONENT_ADAPTERS = Object.freeze({
-  MoguNote: 'mogu-note',
-  ShroomDogNote: 'shroomdog-note',
-  Toggle: 'toggle',
-  LevelUpProgress: 'level-up-progress',
-  LevelUpQuiz: 'level-up-quiz',
-  AnalogyBox: 'analogy-box',
-  Mermaid: 'mermaid',
-  PostImage: 'post-image',
-  PostVideo: 'post-video',
-  DiffBlock: 'diff-block',
-});
-
-const COMPONENT_PROP_CONTRACTS = Object.freeze({
-  MoguNote: {
-    props: { prefix: 'string', summary: 'string', variant: 'string' },
-    required: [],
-    children: 'required',
-  },
-  ShroomDogNote: {
-    props: {
-      prefix: 'string',
-      collapseThreshold: 'number',
-      minExpandableOverflow: 'number',
-      autoFold: 'boolean',
-    },
-    required: [],
-    children: 'required',
-  },
-  Toggle: {
-    props: { title: 'string', open: 'boolean' },
-    required: ['title'],
-    children: 'required',
-  },
-  LevelUpProgress: {
-    props: { current: 'number', total: 'number', title: 'string' },
-    required: ['current', 'total'],
-    children: 'forbidden',
-  },
-  LevelUpQuiz: {
-    props: {
-      question: 'string',
-      options: 'quiz-options',
-      answer: 'string',
-      explanation: 'string',
-    },
-    required: ['question', 'options', 'answer', 'explanation'],
-    children: 'forbidden',
-  },
-  AnalogyBox: {
-    props: { title: 'string' },
-    required: [],
-    children: 'required',
-  },
-  Mermaid: {
-    props: { chart: 'string', caption: 'string' },
-    required: ['chart'],
-    children: 'forbidden',
-  },
-  PostImage: {
-    props: { src: 'image-import', alt: 'string', caption: 'string', width: 'number' },
-    required: ['src', 'alt'],
-    children: 'forbidden',
-  },
-  PostVideo: {
-    props: {
-      src: 'string',
-      poster: 'string',
-      label: 'string',
-      width: 'number',
-      height: 'number',
-    },
-    required: ['src', 'poster', 'label', 'width', 'height'],
-    children: 'forbidden',
-  },
-  DiffBlock: {
-    props: {
-      before: 'string',
-      after: 'string',
-      beforeLabel: 'string',
-      afterLabel: 'string',
-    },
-    required: ['before', 'after'],
-    children: 'forbidden',
-  },
-});
+export { COMPONENT_ADAPTERS } from './post-markdown-component-contracts.mjs';
 
 function fail(sourceName, message) {
   throw new Error(`${sourceName}: ${message}`);
@@ -760,6 +678,12 @@ function projectProgress(node, context) {
   return `**${escapeInline(parts.join(' — '))}**\n\n`;
 }
 
+// 小測驗的題目、選項、說明只會有文字和 <code>（見 src/lib/inline-code.ts），
+// 逐個子節點投影才能把 <code> 留成 Markdown 行內程式碼。
+function projectQuizText(node, context) {
+  return projectChildren(node, context).replace(/\s+/g, ' ').trim();
+}
+
 function projectQuiz(node, context) {
   const question = requiredElement(
     node,
@@ -800,11 +724,11 @@ function projectQuiz(node, context) {
       'Quiz option text',
       context
     );
-    return `- ${escapeInline(visibleText(label))}. ${escapeInline(visibleText(text))}`;
+    return `- ${escapeInline(visibleText(label))}. ${projectQuizText(text, context)}`;
   });
-  return `**Quiz:** ${escapeInline(visibleText(question))}\n\n${optionLines.join(
+  return `**Quiz:** ${projectQuizText(question, context)}\n\n${optionLines.join(
     '\n'
-  )}\n\n**Answer:** ${escapeInline(answer)} — ${escapeInline(visibleText(explanationText))}\n\n`;
+  )}\n\n**Answer:** ${escapeInline(answer)} — ${projectQuizText(explanationText, context)}\n\n`;
 }
 
 function projectAnalogy(node, context) {
