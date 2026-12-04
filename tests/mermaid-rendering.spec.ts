@@ -189,6 +189,58 @@ test.describe('Mermaid rendering', () => {
     await expect(overlay).toHaveCSS('background-color', await resolveColorVariable('--color-bg'));
   });
 
+  test('GIVEN backticks in a caption WHEN rendered in both themes THEN they show as code and the caption passes contrast', async ({
+    page,
+  }) => {
+    await page.goto('/posts/levelup-20260608-12-llm-internals/');
+
+    const diagram = page.locator('.mermaid-wrapper').first();
+    const caption = diagram.locator('.mermaid-caption');
+    await expect(caption.locator('code')).toHaveText('Transformer');
+    await expect(caption).not.toContainText('`');
+    await expect(diagram.locator('xpath=following-sibling::*[1]')).toHaveAttribute(
+      'aria-label',
+      'Transformer 架構 LLM 的核心流水線'
+    );
+
+    for (const theme of ['light', 'dark']) {
+      const ratios = await page.evaluate((activeTheme) => {
+        document.documentElement.dataset.theme = activeTheme;
+        // 換主題會觸發顏色 transition，先讓它跑完再量，免得量到半路的顏色
+        document.getAnimations().forEach((animation) => animation.finish());
+        const channels = (value: string) => value.match(/[\d.]+/g)!.map(Number);
+        const background = (element: Element) => {
+          const chain: Element[] = [];
+          for (let node: Element | null = element; node; node = node.parentElement) {
+            chain.unshift(node);
+          }
+          return chain.reduce(
+            (under, node) => {
+              const [r, g, b, alpha = 1] = channels(getComputedStyle(node).backgroundColor);
+              return [r, g, b].map((value, index) => value * alpha + under[index] * (1 - alpha));
+            },
+            [255, 255, 255]
+          );
+        };
+        const luminance = (rgb: number[]) => {
+          const [r, g, b] = rgb.map((value) => {
+            const c = value / 255;
+            return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        return ['.mermaid-caption', '.mermaid-caption code'].map((selector) => {
+          const element = document.querySelector(selector)!;
+          const fg = luminance(channels(getComputedStyle(element).color).slice(0, 3));
+          const bg = luminance(background(element));
+          return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+        });
+      }, theme);
+
+      expect(Math.min(...ratios), theme).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   test('GIVEN a pre-existing scroll style and focused opener WHEN fullscreen is used with the keyboard THEN focus is contained and state is restored', async ({
     page,
   }) => {

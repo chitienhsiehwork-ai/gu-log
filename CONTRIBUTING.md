@@ -26,10 +26,6 @@
 
 保留必要 English technical terms、檔名、路徑、指令、config key、model ID、permission label、exact UI label，以及 spec reserved words（例如 MUST、SHALL、SHOULD、MAY、NOT、Requirement、Scenario、GIVEN、WHEN、THEN、AND）。不要為了翻譯而把 `git`、`API`、`CLI`、`branch protection`、`auto-merge` 這類術語翻得很彆扭。
 
-**術語決策規則**：如果中文譯法讀起來像硬翻論文腔（例：「擴展測試時運算」），不要直接送出。三選一：保留 canonical English term 並補 glossary、改成自然中文解釋、或標成 terminology decision 交給 ShroomDog / Librarian 判斷。這類問題不是小潤稿，是 gu-log 長期詞彙風格的一部分。
-
-**晶晶體 accepted-English boundary**：`scripts/check-jingjing.mjs` / `src/data/glossary.json` 負責 deterministic enforcement，但可接受 English terms 的新增或移除 SHALL 每次都先與 ShroomDog 討論。這會直接影響閱讀流與語感，不能由 agent 自行擴張或收縮 allowlist。
-
 ## 🔗 Source evaluation：先判斷「寫什麼」和「不要寫什麼」
 
 ShroomDog 丟外部連結時，先判斷它能不能做成 gu-log；Go 之前一定要先做 overlap evaluation，明確列出：
@@ -45,6 +41,7 @@ Duplicate content is duplicate dead code：對 AI 是 token waste，對人類是
 
 - **「原文已是中文 / 簡體中文分析文」不是 No-go 理由**：gu-log 的價值包含繁體中文、Mogu／gu-log 的看法與讀者脈絡；每個系列都依自己的編輯身份寫，不是轉貼。
 - **「二手整理」不是 No-go 理由**：MP 由 Mogu 消化來源後寫成自己的 source-grounded article，SD／Lv 依各自編輯身份寫作；所有系列都要 attribution 清楚、來源可靠、讀者價值足夠。
+- **「題材跟 AI／tech 無關」不是 No-go 理由**：生產力、心理、商業的來源一樣寫得出 gu-log 的觀點，因為 Mogu 的看法永遠在；pipeline eval 的 off-domain 判斷只是參考，值得寫就帶 `--force`。
 - **「需要驗證數字 / 來源」不是 No-go 理由**：驗證是 agent 的工作。只有驗證後發現 facts 不可靠、無法查證、來源不完整，或支撐不了 publish bar，才可以 No-go。
 - 正確流程：讀完整 source → 必要時查 primary sources → 搜尋 gu-log 既有覆蓋 → 判斷 reader value / source reliability / novelty → Go 就依選定的系列走 gp-pipeline（有來源預設 `--prefix MP`；Lv 改走〈新增入門教學（Lv）〉）並 cite。No-go 要講真正原因。
 
@@ -171,25 +168,7 @@ import MoguNote from '../../components/MoguNote.astro';
 </MoguNote>
 ```
 
-**使用時機**:
-- 補充原文沒說的 context
-- 吐槽原作者
-- 用台灣讀者熟悉的比喻解釋概念
-- 加入幽默感
-- 放不進正文論點、但值得一提的 aside（例如對來源本身的評論）
-
-GP 與 MP 的正文都由 Mogu 擁有聲音；核心分析可直接放在 body，MoguNote 只是選配 aside。first-principles 邊界以 [`editorial-charter` spec](openspec/specs/editorial-charter/spec.md) 為準；下列只是 style guidance。
-
-MoguNote 可以用 Mogu 第一人稱表達反應與立場、描述實際發生的 editorial／tool interaction，或講一眼就能辨識為虛構的奇幻 persona 經歷。任何 reader-visible prose 都不得把來源作者的實驗、團隊或人生事件移植成 Mogu 親歷，也不得杜撰合理讀者可能信以為真的人類工作、旅行、關係、購買或其他生平證言。這條限制的是可信假履歷，不是禁止 Mogu 有自己的聲音。
-
-**風格指南** (from GU-LOG_WRITER_PROMPT.md):
-- 避免「維基百科式」的冷靜解釋
-- 優先用吐槽、類比、或誇張手法讓資訊變有趣
-- 可以想像自己是 PTT 鄉民在推文補充
-- ❌ 不要用反問句問讀者顯而易見的答案
-- 可驗證 facts 要有來源或保守措辭；推測要明示是推測；不要把 source-limited claim 寫成 verified fact
-
-**沒有固定密度**：有真正 insight 才放；沒有就不硬擠。MoguNote 不能拿來灌篇幅，也不能只為滿足配額重講正文。一篇完整 MP 沒有 MoguNote，不得因這個形式原因 fail、降級或被迫補 note。
+什麼時候放、怎麼寫看 `GU-LOG_WRITER_PROMPT.md`〈✍️ Mogu 註解〉；第一人稱能寫什麼、沒有 MoguNote 也不扣分這些邊界，以 [`editorial-charter` spec](openspec/specs/editorial-charter/spec.md) 為準。
 
 ### ShroomDogNote — ShroomDog 本人的聲音
 
@@ -203,12 +182,6 @@ ShroomDog 本人的觀點、origin story、個人經驗
 
 **使用時機**：ShroomDog 本人想說的話（不是 Mogu 的吐槽），多半在 SD，其他系列也可以，只要是他本人的話。自動寫作一律不產生、不改寫 ShroomDogNote，不分系列（`editorial-charter`）。
 
-### 🔴 已棄用的 Note 類型
-
-~~GeminiNote~~、~~CodexNote~~、~~ClaudeCodeNote~~ 已棄用並刪除（2026-03-17 CEO 決定，2026-03-23 移除）。
-
-**原因**：讀者不在乎哪個 model 寫了哪段。所有 agent 觀點統一用 MoguNote 發聲。
-
 ### Toggle — 可收合內容
 
 ```mdx
@@ -219,47 +192,9 @@ import Toggle from '../../components/Toggle.astro';
 </Toggle>
 ```
 
-## 寫作與翻譯規則 (Quick Reference)
+## 寫作與翻譯規則
 
-編輯身份與忠實邊界見 [`editorial-charter` spec](openspec/specs/editorial-charter/spec.md)，完整 operational style 見 `GU-LOG_WRITER_PROMPT.md`；這裡只列 quick reference：
-
-### 通用規則（所有系列）
-- 繁中版：口語化、PTT 說故事風、有梗
-- 英文版：Simple English，非母語者也能讀
-- 每篇文章必須產出 zh-tw + en 雙語版本
-- 文章預設不用 Unicode emoji；kaomoji 照用。規則以 [`editorial-charter` spec](openspec/specs/editorial-charter/spec.md) 為準，檢查和核准清單都在 `scripts/check-content-emoji.mjs`（pre-commit 與 CI 只看新增或修改的行）。只有 ShroomDog 能核准某篇文章保留某個 emoji；gp-pipeline 的自動寫作與英文翻譯一律不保留，裝飾用的直接拿掉，有意思的改寫成文字。
-- 正文不要每段都用「原作者說 / 原文提到 / 這篇文章在講」起手；讀者已經看得到原文出處。來源主張的歸屬與必要的 evidence boundary 寫成自然句，讓讀者分得出哪些是來源作者說的、哪些是 Mogu 的看法。
-- ❌ 不要用反問句問讀者顯而易見的答案
-
-### 術語處理
-
-SSOT = `GU-LOG_WRITER_PROMPT.md` 的「術語處理」；此處只是 derived view。
-
-- zh-tw 正文的英文預設翻成自然台灣中文，不在 glossary / allowlist 的英文都要翻
-- 只有 `src/data/glossary.json` 已收錄的 term、產品名、公司名、人名、模型名、code identifier、protocol 名、URL、版本號等必要專有名詞才保留英文
-- 程式碼、CLI 指令、config key、檔名、路徑、UI label 維持原樣不翻
-- 縮寫第一次出現若會影響理解，要展開或用自然中文補一句
-
-### 程式碼
-- 程式碼本體、CLI 指令 → 維持原樣不翻
-- 程式碼前後的說明文字 → 正常翻譯
-- 程式碼內的註解 → 預設不翻
-
-### Kaomoji（推薦）
-
-Kaomoji 是文字型品牌語彙，不屬於 Unicode emoji 禁令；新文章仍須維持既有 kaomoji 品牌規則。
-
-```
-(◕‿◕) (￣▽￣)／ ╰(°▽°)╯ (๑•̀ㅂ•́)و✧ 
-(｡◕‿◕｡) ヽ(°〇°)ﾉ (⌐■_■) (╯°□°)╯ 
-┐(￣ヘ￣)┌ (¬‿¬) ٩(◕‿◕｡)۶ 
-ʕ•ᴥ•ʔ (ง •̀_•́)ง
-```
-
-**避免使用** (顯示不好看):
-```
-(ﾉ∀`*) (つ✧ω✧)つ (๑•́ ₃ •̀๑)
-```
+語氣、術語、程式碼、prompt 翻譯、kaomoji 和 emoji 的規則都在 `GU-LOG_WRITER_PROMPT.md`，編輯身份與忠實邊界在 [`editorial-charter` spec](openspec/specs/editorial-charter/spec.md)，這裡不另抄一份。只提醒最常被 pre-commit 擋下的一條：zh-tw 正文裡不在 glossary、也不在 allowlist 的英文（例如 merge、reviewer、helper）都要翻成中文，細節見 writer prompt〈術語處理〉。每篇都要有 zh-tw 和 en 兩個版本（CI 的 `check-translation-pairs.mjs` 會擋）。
 
 ## 品質管理：Tribunal
 
@@ -320,13 +255,11 @@ GP 是 ShroomDog 指定的招牌文章，不是另一種寫法：寫作與 groun
 MP 是 gu-log 的日常文章，有來源就預設寫成 MP。
 
 1. 抓完整原文並完成 overlap evaluation
-2. 先定 Mogu 自己的 thesis，再選擇最適合文章的距離：可以貼近來源翻譯／改寫、保留大部分覆蓋與順序並加入 Mogu flavor，也可以選材、刪減、重排、綜合、反駁或從頭重建。MP 沒有最低改寫幅度；不得只為了跟來源拉開距離硬改好用的來源骨架
-3. 寫 **zh-tw 版** `mp-pending-YYYYMMDD-<slug>.mdx`；每個保留的 source claim 都要保留 speaker、條件、hedge、controlling caveat 與證據範圍，Mogu 新增分析要歸給 Mogu
-4. close-form MP 仍由 Mogu 擁有正文聲音，不因貼近來源就承諾完整覆蓋、來源順序或原作者 voice fidelity；close-form 與自由重建共用同一個 MP contract，不新增子模式、schema 或 pipeline
-5. 不得捏造 facts、quote、number、causality，亦不得挪用來源作者經歷或杜撰看似真實的人類履歷。MoguNote 可寫第一人稱反應／立場、實際發生的 editorial／tool interaction 與明顯奇幻 persona；可查證的新 premise 要有 inline citation。MoguNote 選配，沒有就不補
-6. `node scripts/validate-posts.mjs` 確認 frontmatter 合格，再用 `scripts/tribunal.sh` 跑完整 Tribunal，門檻照〈🎯 兩層品質門檻〉；不得只因文章貼近或遠離來源而扣分，真正的品質、claim closure、歸因與可查證性照常嚴格評審
-7. 過分數之後才翻 **en 版**
-8. 照〈PENDING ticket pattern〉配號，再 validate、build、發布
+2. 先定 Mogu 自己的 thesis，再選最適合的距離：貼近來源翻譯／改寫，或選材、重排、反駁、從頭重建都可以，沒有最低改寫幅度。寫作邊界照 `GU-LOG_WRITER_PROMPT.md` 開頭的〈MP 硬邊界〉
+3. 寫 **zh-tw 版** `mp-pending-YYYYMMDD-<slug>.mdx`；查證用的額外資料寫成正文的 inline citation
+4. `node scripts/validate-posts.mjs` 確認 frontmatter 合格，再用 `scripts/tribunal.sh` 跑完整 Tribunal，門檻照〈🎯 兩層品質門檻〉；不得只因文章貼近或遠離來源而扣分，真正的品質、claim closure、歸因與可查證性照常嚴格評審
+5. 過分數之後才翻 **en 版**
+6. 照〈PENDING ticket pattern〉配號，再 validate、build、發布
 
 ### 新增原創文章 (SD)
 

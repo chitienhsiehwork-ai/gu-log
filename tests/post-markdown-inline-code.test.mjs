@@ -32,3 +32,26 @@ import LevelUpQuiz from '../../components/LevelUpQuiz.astro';
   assert.ok(markdown.includes('- A. `Key` or \\*star\\*'), markdown);
   assert.ok(markdown.includes('**Answer:** A — Pipe to `jq`.'), markdown);
 });
+
+test('Mermaid caption inline code survives as a Markdown code span', () => {
+  const raw = rawPost(`
+import Mermaid from '../../components/Mermaid.astro';
+
+<Mermaid chart={"graph TD\\n  A-->B"} caption="\`Transformer\` 的 *流水線*" />
+`);
+  const html = pageHtml(`
+    <div class="mermaid-wrapper" data-markdown-adapter="mermaid">
+      <div class="mermaid-scroll"><div class="mermaid-source" style="display:none;" data-mermaid>graph TD\n  A--&gt;B</div><div class="mermaid-render" data-loading-label="Loading diagram..."></div></div>
+      <p class="mermaid-caption"><code>Transformer</code> 的 *流水線*</p>
+      <button type="button" class="mermaid-expand-btn" aria-label="Expand" aria-haspopup="dialog" title="Zoom"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg></button>
+    </div>
+  `);
+  const { markdown } = serializeMarkdownArtifact({
+    rawMdx: raw,
+    postJson: postJson(raw),
+    html,
+    sourceName: 'mermaid-caption-inline-code',
+  });
+
+  assert.ok(markdown.includes('_`Transformer` 的 \\*流水線\\*_'), markdown);
+});
