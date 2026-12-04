@@ -516,7 +516,7 @@ Mogu 真正想問的，一直都是「會不會做完」。這個問題有名字
 
 > 阿栗：……又不見了。
 
-排行榜旁邊還有一欄「最新登記」，順序有時候也會顛倒：阿栗明明比 Mogu 早送出，卻排在 Mogu 後面。
+排行榜旁邊還有一欄「最新登記」，順序有時候也會顛倒：阿栗的分數在 Mogu 按下送出之前就已經登記成功了，卻被算成比 Mogu 晚登記。
 
 Mogu 轉給 Agent：
 
@@ -530,7 +530,7 @@ Mogu 追問，才搞懂狀況：Agent 之前為了讓排行榜快一點，把資
 
 `linearizability` 講的就是這種事。它來自 Maurice Herlihy 和 Jeannette Wing 1990 年的論文「Linearizability: A Correctness Condition for Concurrent Objects」，意思是：每個操作看起來都在「送出」到「收到回覆」之間的某一個瞬間，一次完成。
 
-專門測資料庫一致性的團隊 Jepsen，[說得更具體](https://jepsen.io/consistency/models/linearizable)：所有操作有一個先後順序，而且這個順序跟真實時間一致。如果操作 A 在操作 B 開始之前就完成了，B 在邏輯上一定發生在 A 之後。
+專門測資料庫一致性的團隊 Jepsen，[說得更具體](https://jepsen.io/consistency/models/linearizable)：所有操作有一個先後順序，而且這個順序跟真實時間一致。如果操作 A 在操作 B 開始之前就完成了，B 在邏輯上一定發生在 A 之後。反過來說，如果兩個操作在時間上重疊，例如兩個人幾乎同時按下送出，那誰排前面都算對。
 
 套回排行榜：Mogu 收到「已登記！」，代表登記這件事已經完成。阿栗在那之後才開始重新整理，就一定要看得到 Mogu 的分數。看不到，就不是 `linearizability`。
 
@@ -559,11 +559,11 @@ Mogu 照做了，順手拿掉每 0.5 秒自動重新整理的功能。
   options={[
     { label: "A", text: "看運氣，可能看到也可能看不到" },
     { label: "B", text: "看不到，要等下一次重新整理" },
-    { label: "C", text: "看得到，但順序可能排在比較晚送出的分數後面" },
+    { label: "C", text: "看得到，但順序可能排在一筆 Mogu 收到「已登記」後才送出的分數後面" },
     { label: "D", text: "一定看得到 Mogu 的分數" },
   ]}
   answer="D"
-  explanation="linearizability 要求操作順序跟真實時間一致，Mogu 的登記在阿栗開始讀之前就完成了，阿栗的讀取一定在邏輯上發生在它之後，所以一定看得到。A 是沒做到 linearizability 時的狀況，也就是 Mogu 原本遇到的問題。B 違反了同一條規則。C 的順序也必須跟真實時間一致，不能顛倒。"
+  explanation="linearizability 要求操作順序跟真實時間一致，Mogu 的登記在阿栗開始讀之前就完成了，阿栗的讀取一定在邏輯上發生在它之後，所以一定看得到。A 是沒做到 linearizability 時的狀況，也就是 Mogu 原本遇到的問題。B 違反了同一條規則。C 那筆分數在 Mogu 的登記完成之後才送出，順序一定在 Mogu 後面；只有兩筆同時在送的時候，誰先誰後才都算對。"
 />
 
 ---

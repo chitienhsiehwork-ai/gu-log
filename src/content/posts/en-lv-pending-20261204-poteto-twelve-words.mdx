@@ -516,7 +516,7 @@ Saturday night, Mogu beat their own record and submitted the score. As set up in
 
 > Chestnut: ...It's gone again.
 
-Next to the leaderboard there's also a "Recently Registered" column, and sometimes its order got flipped: Chestnut had clearly submitted before Mogu, but showed up after Mogu.
+Next to the leaderboard there's also a "Recently Registered" column, and sometimes its order got flipped: Chestnut's score had already been registered before Mogu even hit submit, but it was counted as registered after Mogu's.
 
 Mogu forwarded it to the Agent:
 
@@ -530,7 +530,7 @@ Only after Mogu kept pressing did the picture come clear: earlier, to make the l
 
 That's exactly what `linearizability` is about. It comes from Maurice Herlihy and Jeannette Wing's 1990 paper, "Linearizability: A Correctness Condition for Concurrent Objects," and it means: every operation appears to take effect all at once, at some single instant between when it's sent and when the reply comes back.
 
-Jepsen, the team that specializes in testing database consistency, [puts it more concretely](https://jepsen.io/consistency/models/linearizable): all operations fall into a single order, and that order matches real time. If operation A completes before operation B begins, then B must logically take effect after A.
+Jepsen, the team that specializes in testing database consistency, [puts it more concretely](https://jepsen.io/consistency/models/linearizable): all operations fall into a single order, and that order matches real time. If operation A completes before operation B begins, then B must logically take effect after A. Flip it around, though: if two operations overlap in time, like two people hitting submit at almost the same moment, either order counts as correct.
 
 Back to the leaderboard: when Mogu gets "Registered!", registration is done. Chestnut started refreshing after that, so Chestnut must see Mogu's score. If not, it isn't `linearizability`.
 
@@ -559,11 +559,11 @@ Some words are useful precisely because they let you decide "no" with confidence
   options={[
     { label: "A", text: "Depends on luck; maybe it shows up, maybe it doesn't" },
     { label: "B", text: "It won't show up until the next refresh" },
-    { label: "C", text: "It shows up, but might be ordered after scores submitted later" },
+    { label: "C", text: "It shows up, but might be ordered after a score sent once Mogu got the 'registered' reply" },
     { label: "D", text: "Mogu's score, guaranteed" },
   ]}
   answer="D"
-  explanation="Linearizability requires the order of operations to match real time. Mogu's registration completed before Chestnut's read began, so the read logically happens after it, and Chestnut is guaranteed to see the score. A is what happens without linearizability, which is the exact problem Mogu ran into. B breaks the same rule. In C, the order must also match real time, so it can't be flipped."
+  explanation="Linearizability requires the order of operations to match real time. Mogu's registration completed before Chestnut's read began, so the read logically happens after it, and Chestnut is guaranteed to see the score. A is what happens without linearizability, which is the exact problem Mogu ran into. B breaks the same rule. In C, that other score was sent after Mogu's registration completed, so it must come after Mogu; only when two scores are in flight at the same time does either order count as correct."
 />
 
 ---
