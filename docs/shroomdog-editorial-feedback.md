@@ -772,3 +772,23 @@ Sprin asked whether Tribunal v7 FreshEyes covers “length should be just right,
 - 修法：pin 的三個家一起改（`.claude/agents/tribunal-writer.md`、`.claude/agents/vibe-opus-scorer.md`、`claude.go` 的 `ClaudeOpusPinned`），PIN 註解寫上 sign-off 日期與世代沿革；新增 Go 測試鎖住 vibe scorer 的 `model:` 也等於 `ClaudeOpusPinned`，同代規則從此有測試守。歷史評分紀錄（文章的 `translatedBy.model`、`scores.*.model`）不改。
 - 撞到的前置 bug：`claude-opus-5-5` 是 5 世代的小版號，`scripts/detect-model.mjs` 的部分比對會先撞到 `claude-opus-5`，把它顯示成「Opus 5」。已在 `MODEL_MAP` 把 `claude-opus-5-5` 排在 `claude-opus-5` 前面並加測試。教訓：**同一個世代開始有小版號時，靠 `includes` 做部分比對的對照表要把長的 key 排前面**。
 - 不改的：`.codex/agents/vibe-opus-scorer.toml`（VM 的 vibe judge 是 Codex，同代規則只在 Claude 路徑成立）；浮動 `opus` alias 的記錄值另案決定。
+
+## 2026-12-04 — Lv-20（poteto 的十二個詞）：手機第一個畫面就要講到重點
+
+### Feedback: 「Introduction too long. Won't read」
+
+- 情境：Lv-20 上線後，ShroomDog 在手機上打開，第一個畫面全是故事鋪陳（村公所報名表、Mogu 第一天打的那句話、Agent 回「需要調整什麼嗎」、Mogu 盯著螢幕），推文和這篇要教什麼要滑三個畫面才出現。ShroomDog 看完第一個畫面就說不會讀下去。
+- 修法：開場第一段直接給推文出處、原文第一句和翻譯、這篇要教什麼；十二個詞依領域分四行，不再一行一個列十二行；故事設定壓成幾句，只留結尾會回頭用到的設定（第一天那句需求、牆上的清單）。開場的中文字從約 590 字砍到約 335 字，推文和十二個詞在手機第一個畫面就看得到。
+- Reusable lesson：手機第一個畫面（大約 150 個中文字）就要講到這篇要給讀者什麼。故事是用來帶讀者進門的，不能擋在門口。
+
+### Feedback: 推文瀏覽數、讚數、收藏數那段「irrelevant to user/reader」
+
+- 情境：開場有一段「七十多萬次瀏覽、一萬一千多個讚，收藏數跟讚數幾乎一樣多，等於有一萬多人心裡默念了『之後再來學』」。
+- 修法：整段刪掉，並用同一把尺把全文過一遍：對學會這些詞、或學會怎麼用它們跟 Agent 要東西沒有幫助的花絮、數據、作者經歷、同一件事講第二次的句子、每層結尾的收尾金句，一律刪掉或縮短。中文全文少了約四分之一。
+- Reusable lesson：寫手覺得有趣的數字和八卦，不等於讀者需要的東西。每一段都要問：讀者少了這段，會不會學不會？不會就刪。
+
+### Feedback: 「是把感覺直接變成規格的捷徑」＝堆砌辭藻又三小都沒講
+
+- 情境：ShroomDog 圈出兩段覺得有洞見的內容：清單的順序從遊戲手感、介面設計、並行與分散式系統一路走到邏輯課（「像從遊戲工作室出發，一路走到資工系的期末考考場」）；Vibe Coding 那段的「一句『怪怪的』，Agent 可以有一百種解讀」。緊接著的「牆上這十二個詞，是把感覺直接變成規格的捷徑」則被標成「感覺堆砌了辭藻又三小都沒講，浪費讀者時間」。
+- 修法：保留圈起來的兩段，刪掉那句總結。
+- Reusable lesson：有洞見的句子都講出一個具體的觀察或後果（順序怎麼排、一句話能被讀成一百種）。在後面補一句漂亮的總結，只是把前面講過的事換個比喻再說一次，讀者拿不到新東西，還會把前面的洞見稀釋掉。
