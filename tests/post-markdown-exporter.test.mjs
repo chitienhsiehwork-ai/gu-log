@@ -23,6 +23,10 @@ import {
 } from '../src/lib/tombstone-copy.mjs';
 import { pageHtml, postJson, rawPost } from './helpers/post-markdown-fixtures.mjs';
 
+// 多數案例的 post.json 直接從 MDX 推出來；要改 post.json 才傳第四個參數。
+const exportFixture = (rawMdx, html, sourceName, json = postJson(rawMdx)) =>
+  serializeMarkdownArtifact({ rawMdx, postJson: json, html, sourceName });
+
 test('inventory accepts the registered component set and static prop expressions', () => {
   const source = `
 import MoguNote from '../../components/MoguNote.astro';
@@ -187,12 +191,7 @@ Run \`claude --resume <session-id>\`.
       <div class="mogu-note-content" id="mogu-note-content-fixture"><p>Kaomoji stays visible. (◕‿◕)</p></div>
     </blockquote>
   `);
-  const result = serializeMarkdownArtifact({
-    rawMdx: raw,
-    postJson: postJson(raw),
-    html,
-    sourceName: 'fixture',
-  });
+  const result = exportFixture(raw, html, 'fixture');
 
   const frontmatter = parseYaml(result.markdown.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '');
   assert.deepEqual(Object.keys(frontmatter), [
@@ -228,12 +227,7 @@ Run \`claude --resume <session-id>\`.
 test('escapes literal backslashes together with Markdown inline punctuation', () => {
   const raw = rawPost('\nEscaping fixture.\n');
   const html = pageHtml(String.raw`<p>Path C:\tmp and *literal*.</p>`);
-  const result = serializeMarkdownArtifact({
-    rawMdx: raw,
-    postJson: postJson(raw),
-    html,
-    sourceName: 'backslash-escaping',
-  });
+  const result = exportFixture(raw, html, 'backslash-escaping');
 
   assert.ok(result.markdown.includes(String.raw`Path C:\\tmp and \*literal\*.`));
 });
@@ -246,12 +240,7 @@ test('projects post link semantics without leaking the visual external marker', 
       and <a href="/about" data-link-kind="internal">About</a>.
     </p>
   `);
-  const result = serializeMarkdownArtifact({
-    rawMdx: raw,
-    postJson: postJson(raw),
-    html,
-    sourceName: 'post-link-semantics',
-  });
+  const result = exportFixture(raw, html, 'post-link-semantics');
 
   assert.match(result.markdown, /\[Example\]\(https:\/\/example\.com\/\) and \[About\]/);
   assert.doesNotMatch(result.markdown, /↗|data-link-kind|external-link-marker/);
@@ -269,6 +258,7 @@ import Mermaid from '../../components/Mermaid.astro';
 import PostImage from '../../components/PostImage.astro';
 import PostVideo from '../../components/PostVideo.astro';
 import DiffBlock from '../../components/DiffBlock.astro';
+import FeelDiff from '../../components/FeelDiff.astro';
 import fixtureImage from '../../assets/posts/fixture.png';
 
 <MoguNote>Mogu body</MoguNote>
@@ -281,6 +271,7 @@ import fixtureImage from '../../assets/posts/fixture.png';
 <PostImage src={fixtureImage} alt="Fixture image" caption="Caption" />
 <PostVideo src="https://example.com/video.mp4" poster="https://example.com/poster.jpg" label="Fixture video" width={720} height={548} />
 <DiffBlock before="old" after="new" />
+<FeelDiff scenario="coyote" />
 
 <a class="artifact-callout" href="/artifacts/demo/">
   <span class="artifact-callout__icon-wrap">
@@ -378,6 +369,14 @@ import fixtureImage from '../../assets/posts/fixture.png';
       <div class="diff-panel diff-before"><div class="diff-header diff-header--before"><span class="diff-icon">x</span><span class="diff-label">Before</span></div><div class="diff-body">old</div></div>
       <div class="diff-panel diff-after"><div class="diff-header diff-header--after"><span class="diff-icon">yes</span><span class="diff-label">After</span></div><div class="diff-body">new</div></div>
     </div>
+    <figure class="feel-diff" data-markdown-adapter="feel-diff" data-scenario="coyote" data-lang="zh">
+      <figcaption class="feel-diff-head">
+        <span class="feel-diff-title">Knows <code>coyote time</code>?</span>
+        <button type="button" class="feel-diff-switch" role="switch" aria-checked="false"><span class="feel-diff-off">No</span><span class="feel-diff-on">hidden on</span></button>
+      </figcaption>
+      <canvas class="feel-diff-canvas" tabindex="0" aria-label="Tap" data-start="Start"></canvas>
+      <p class="feel-diff-hint">Tap to jump.</p>
+    </figure>
     <a class="artifact-callout" href="/artifacts/demo/">
       <span class="artifact-callout__label">demo</span>
       <strong>Artifact title</strong>
@@ -385,12 +384,7 @@ import fixtureImage from '../../assets/posts/fixture.png';
       <span class="artifact-callout__cta">hidden CTA →</span>
     </a>
   `);
-  const { markdown, inventory } = serializeMarkdownArtifact({
-    rawMdx: raw,
-    postJson: postJson(raw),
-    html,
-    sourceName: 'all-adapters',
-  });
+  const { markdown, inventory } = exportFixture(raw, html, 'all-adapters');
 
   assert.deepEqual(inventory.components, Object.keys(COMPONENT_ADAPTERS).sort());
   for (const expected of [
@@ -404,13 +398,14 @@ import fixtureImage from '../../assets/posts/fixture.png';
     '![Fixture image](https://gu-log.vercel.app/_astro/fixture.hash.png)',
     '[![Fixture video](https://example.com/poster.jpg)](https://example.com/video.mp4)',
     '**Before:** old',
+    '> **Knows `coyote time`?** Tap to jump.',
     '[Artifact title](https://gu-log.vercel.app/artifacts/demo/)',
   ]) {
     assert.ok(markdown.includes(expected), `missing projection: ${expected}`);
   }
   assert.doesNotMatch(
     markdown,
-    /duplicate summary|duplicate explanation|hidden expand|hidden close|duplicate\.png|hidden CTA/
+    /duplicate summary|duplicate explanation|hidden expand|hidden close|duplicate\.png|hidden CTA|hidden on/
   );
 });
 
@@ -423,14 +418,10 @@ test('status marker and banner must agree, including English inherited status', 
     data-replacement-ticket-id="GP-1000"
     data-replacement-url="${replacement}"
   >Deprecated</div>`;
-  const good = serializeMarkdownArtifact({
-    rawMdx: raw,
-    postJson: postJson(raw, {
-      slug: 'en-fixture',
-      url: '/en/posts/en-fixture',
-      lang: 'en',
-    }),
-    html: pageHtml('<p>A retired body.</p>', {
+  const enJson = postJson(raw, { slug: 'en-fixture', url: '/en/posts/en-fixture', lang: 'en' });
+  const good = exportFixture(
+    raw,
+    pageHtml('<p>A retired body.</p>', {
       slug: 'en-fixture',
       lang: 'en',
       status: 'deprecated',
@@ -438,36 +429,31 @@ test('status marker and banner must agree, including English inherited status', 
       replacementUrl: replacement,
       banner: goodBanner,
     }),
-    sourceName: 'en-fixture',
-  });
+    'en-fixture',
+    enJson
+  );
   assert.equal(good.metadata.status, 'deprecated');
   assert.equal(good.metadata.replacementUrl, replacement);
   assert.match(good.markdown, /> \*\*Status: deprecated\.\*\*/);
 
   const retiredBanner =
     '<div data-post-status-banner data-status="retired" data-replacement-ticket-id="" data-replacement-url="">Retired</div>';
-  const retired = serializeMarkdownArtifact({
-    rawMdx: raw,
-    postJson: postJson(raw),
-    html: pageHtml('<p>A retired body.</p>', {
+  const retired = exportFixture(
+    raw,
+    pageHtml('<p>A retired body.</p>', {
       status: 'retired',
       banner: retiredBanner,
     }),
-    sourceName: 'retired-fixture',
-  });
+    'retired-fixture'
+  );
   assert.equal(retired.metadata.status, 'retired');
   assert.equal(retired.metadata.replacementUrl, null);
 
   assert.throws(
     () =>
-      serializeMarkdownArtifact({
-        rawMdx: raw,
-        postJson: postJson(raw, {
-          slug: 'en-fixture',
-          url: '/en/posts/en-fixture',
-          lang: 'en',
-        }),
-        html: pageHtml('<p>A retired body.</p>', {
+      exportFixture(
+        raw,
+        pageHtml('<p>A retired body.</p>', {
           slug: 'en-fixture',
           lang: 'en',
           status: 'deprecated',
@@ -475,18 +461,13 @@ test('status marker and banner must agree, including English inherited status', 
           replacementUrl: replacement,
           banner: goodBanner.replace('data-status="deprecated"', 'data-status="retired"'),
         }),
-        sourceName: 'en-fixture',
-      }),
+        'en-fixture',
+        enJson
+      ),
     /status marker and visible banner disagree/
   );
   assert.throws(
-    () =>
-      serializeMarkdownArtifact({
-        rawMdx: raw,
-        postJson: postJson(raw),
-        html: pageHtml('<p>A body.</p>', { status: '' }),
-        sourceName: 'missing-status',
-      }),
+    () => exportFixture(raw, pageHtml('<p>A body.</p>', { status: '' }), 'missing-status'),
     /status marker is invalid/
   );
 });
@@ -583,12 +564,7 @@ function tombstoneOf(ticketId, lang) {
 
 test('taken-down posts export tombstone Markdown built from copy and frontmatter only', () => {
   const raw = takenDownRaw();
-  const result = serializeMarkdownArtifact({
-    rawMdx: raw,
-    postJson: takenDownJson(raw),
-    html: tombstoneHtml(),
-    sourceName: 'tombstone-fixture',
-  });
+  const result = exportFixture(raw, tombstoneHtml(), 'tombstone-fixture', takenDownJson(raw));
   const { copy, owner, epitaph, dates, rest } = tombstoneOf('GP-273', 'zh-tw');
 
   assert.equal(result.metadata.status, 'taken-down');
@@ -629,12 +605,12 @@ test('taken-down posts export tombstone Markdown built from copy and frontmatter
 
 test('English MP tombstone uses the source label and a domain-only byline without author', () => {
   const raw = takenDownRaw({ ticketId: 'MP-114', lang: 'en', author: '' });
-  const result = serializeMarkdownArtifact({
-    rawMdx: raw,
-    postJson: takenDownJson(raw, { slug: 'en-fixture', url: '/en/posts/en-fixture' }),
-    html: tombstoneHtml({ slug: 'en-fixture', lang: 'en', series: 'MP' }),
-    sourceName: 'en-mp-tombstone',
-  });
+  const result = exportFixture(
+    raw,
+    tombstoneHtml({ slug: 'en-fixture', lang: 'en', series: 'MP' }),
+    'en-mp-tombstone',
+    takenDownJson(raw, { slug: 'en-fixture', url: '/en/posts/en-fixture' })
+  );
   const { copy, owner, epitaph, dates, rest } = tombstoneOf('MP-114', 'en');
   const lines = result.markdown.split('\n');
   assert.match(result.markdown, /> \*\*Status: taken-down\.\*\*/);
@@ -666,12 +642,7 @@ test('taken-down export fails closed when frontmatter, marker and tombstone disa
   );
   assert.throws(() => {
     const liveRaw = rawPost('\nLive body.\n');
-    serializeMarkdownArtifact({
-      rawMdx: liveRaw,
-      postJson: postJson(liveRaw),
-      html: tombstoneHtml(),
-      sourceName: 'marker-only',
-    });
+    exportFixture(liveRaw, tombstoneHtml(), 'marker-only');
   }, /taken-down status disagrees/);
   assert.throws(() => run({ html: tombstoneHtml({ tombstones: 0 }) }), /exactly one tombstone/);
   assert.throws(() => run({ html: tombstoneHtml({ tombstones: 2 }) }), /exactly one tombstone/);
@@ -714,13 +685,7 @@ test('taken-down export fails closed when frontmatter, marker and tombstone disa
 
   const leftover = `${raw}\nLeftover translation.\n`;
   assert.throws(
-    () =>
-      serializeMarkdownArtifact({
-        rawMdx: leftover,
-        postJson: takenDownJson(leftover),
-        html: tombstoneHtml(),
-        sourceName: 'leftover-body',
-      }),
+    () => exportFixture(leftover, tombstoneHtml(), 'leftover-body', takenDownJson(leftover)),
     /raw MDX body must be empty/
   );
 });
@@ -740,12 +705,7 @@ test('rendered links fail closed on unsafe URL protocols', () => {
   const raw = rawPost('\n[unsafe](javascript:alert(1))\n');
   assert.throws(
     () =>
-      serializeMarkdownArtifact({
-        rawMdx: raw,
-        postJson: postJson(raw),
-        html: pageHtml('<p><a href="javascript:alert(1)">unsafe</a></p>'),
-        sourceName: 'unsafe-url',
-      }),
+      exportFixture(raw, pageHtml('<p><a href="javascript:alert(1)">unsafe</a></p>'), 'unsafe-url'),
     /unsupported protocol/
   );
 });
@@ -754,38 +714,36 @@ test('source, rendered, and replacement URLs reject control characters before pa
   const raw = rawPost('\nA body.\n');
   assert.throws(
     () =>
-      serializeMarkdownArtifact({
-        rawMdx: raw,
-        postJson: postJson(raw, { sourceUrl: 'https://example.com/a\nb' }),
-        html: pageHtml('<p>A body.</p>'),
-        sourceName: 'source-control-url',
-      }),
+      exportFixture(
+        raw,
+        pageHtml('<p>A body.</p>'),
+        'source-control-url',
+        postJson(raw, { sourceUrl: 'https://example.com/a\nb' })
+      ),
     /source URL contains a control character/
   );
   assert.throws(
     () =>
-      serializeMarkdownArtifact({
-        rawMdx: raw,
-        postJson: postJson(raw),
-        html: pageHtml('<p><a href="https://example.com/a&#x9;b">unsafe</a></p>'),
-        sourceName: 'rendered-control-url',
-      }),
+      exportFixture(
+        raw,
+        pageHtml('<p><a href="https://example.com/a&#x9;b">unsafe</a></p>'),
+        'rendered-control-url'
+      ),
     /rendered link href contains a control character/
   );
   assert.throws(
     () =>
-      serializeMarkdownArtifact({
-        rawMdx: raw,
-        postJson: postJson(raw),
-        html: pageHtml('<p>A body.</p>', {
+      exportFixture(
+        raw,
+        pageHtml('<p>A body.</p>', {
           status: 'deprecated',
           replacementTicketId: 'GP-1000',
           replacementUrl: 'https://gu-log.vercel.app/posts/a\nb',
           banner:
             '<div data-post-status-banner data-status="deprecated" data-replacement-ticket-id="GP-1000" data-replacement-url="https://gu-log.vercel.app/posts/a&#xA;b">Deprecated</div>',
         }),
-        sourceName: 'replacement-control-url',
-      }),
+        'replacement-control-url'
+      ),
     /article replacement URL contains a control character/
   );
 });

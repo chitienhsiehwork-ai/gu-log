@@ -16,6 +16,11 @@
       "owner": "ShroomDog",
       "reason": "Inline post videos must remain playable, lazy-loading, accessible, and free of mobile horizontal overflow; checked on a dedicated noindex fixture page because no public post embeds a video after the GP takedown."
     },
+    "tests/feel-diff.spec.ts": {
+      "class": "blocking",
+      "owner": "ShroomDog",
+      "reason": "Lv-20's FeelDiff demos must keep their before/after switch working on touch screens: optimistic UI registers at once, graceful degradation keeps the game playable, and the canvas demos run without errors or mobile overflow."
+    },
     "tests/post-code-blocks.spec.ts": {
       "class": "blocking",
       "owner": "ShroomDog",

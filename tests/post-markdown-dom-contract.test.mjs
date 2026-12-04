@@ -154,6 +154,18 @@ const FIXTURES = {
         <div class="diff-body">New</div>
       </div>
     </div>`,
+  'feel-diff': `
+    <figure class="feel-diff" data-markdown-adapter="feel-diff" data-scenario="coyote"
+      data-lang="zh" data-astro-cid-fixture>
+      <figcaption class="feel-diff-head">
+        <span class="feel-diff-title">Knows <code>coyote time</code>?</span>
+        <button type="button" class="feel-diff-switch" role="switch" aria-checked="false">
+          <span class="feel-diff-off">No</span><span class="feel-diff-on">Yes</span>
+        </button>
+      </figcaption>
+      <canvas class="feel-diff-canvas" tabindex="0" aria-label="Tap" data-start="Start"></canvas>
+      <p class="feel-diff-hint">Tap to jump.</p>
+    </figure>`,
 };
 
 for (const [adapter, markup] of Object.entries(FIXTURES)) {
@@ -293,5 +305,15 @@ test('structured adapter nodes reject unregistered visible direct text', () => {
   assert.throws(
     () => assertRenderedAdapterDomContract(root, { sourceName: 'toggle-wrapper-review.html' }),
     /unknown direct text "WRAPPER TEXT WOULD BE LOST"/
+  );
+});
+
+test('feel-diff accepts the button panel in place of the canvas, and its controls stay opaque', () => {
+  const panel = FIXTURES['feel-diff'].replace(
+    /<canvas[^>]*><\/canvas>/,
+    '<div class="feel-diff-panel"><button data-act="send">Send</button><ol></ol></div>'
+  );
+  assert.doesNotThrow(() =>
+    assertRenderedAdapterDomContract(fixture(panel), { sourceName: 'feel-diff-panel.html' })
   );
 });

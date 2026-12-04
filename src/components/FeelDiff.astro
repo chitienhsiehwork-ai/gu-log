@@ -1,0 +1,616 @@
+---
+/**
+ * FeelDiff — 「Agent 懂不懂這個詞」的前後對照小互動。開關一切，同一個畫面換成有沒有做到這個詞。
+ *
+ * Usage in .mdx:
+ *   <FeelDiff scenario="coyote" />
+ *
+ * scenario：coyote（coyote time）、stomp（hitstop + impact frame）、
+ * submit（optimistic UI）、offline（graceful degradation）。
+ * 中英文案都在下面的 COPY；英文版看網址有沒有 /en/。
+ */
+
+type Scenario = 'coyote' | 'stomp' | 'submit' | 'offline';
+
+interface Props {
+  scenario: Scenario;
+}
+
+const { scenario } = Astro.props;
+const en = Astro.url.pathname.startsWith('/en/');
+
+const COPY = {
+  zh: {
+    ask: 'Agent 懂不懂',
+    off: '不懂',
+    on: '懂了',
+    canvas: '點一下開始',
+    hint: {
+      coyote: '點畫面跳。在平台邊緣晚一點點才按，再切開關比比看。',
+      stomp: '點畫面跳，踩在怪物頭上。切開關比比看手感。',
+      submit: '按送出，感覺一下要等多久。等不及可以多按幾下。',
+      offline: '先拔網路，再按開始遊戲。',
+    },
+    send: '送出分數',
+    reset: '重來',
+    net: ['拔掉網路', '接回網路'],
+    play: '開始遊戲',
+  },
+  en: {
+    ask: 'Does the Agent know',
+    off: 'No',
+    on: 'Yes',
+    canvas: 'Tap to start',
+    hint: {
+      coyote: 'Tap to jump. Press a hair late at the edge, then flip the switch and compare.',
+      stomp: 'Tap to jump and land on the monsters. Flip the switch to compare.',
+      submit: 'Hit submit and feel the wait. Impatient? Tap it a few more times.',
+      offline: 'Pull the network first, then hit Start game.',
+    },
+    send: 'Submit score',
+    reset: 'Reset',
+    net: ['Pull the network', 'Plug it back in'],
+    play: 'Start game',
+  },
+} as const;
+
+const TERMS: Record<Scenario, string> = {
+  coyote: 'coyote time',
+  stomp: 'hitstop',
+  submit: 'optimistic UI',
+  offline: 'graceful degradation',
+};
+
+const t = en ? COPY.en : COPY.zh;
+const canvasScene = scenario === 'coyote' || scenario === 'stomp';
+---
+
+<figure
+  class="feel-diff"
+  data-markdown-adapter="feel-diff"
+  data-scenario={scenario}
+  data-lang={en ? 'en' : 'zh'}
+>
+  <figcaption class="feel-diff-head">
+    <span class="feel-diff-title">{t.ask} <code>{TERMS[scenario]}</code>{en ? '?' : '？'}</span>
+    <button type="button" class="feel-diff-switch" role="switch" aria-checked="false">
+      <span class="feel-diff-off">{t.off}</span><span class="feel-diff-on">{t.on}</span>
+    </button>
+  </figcaption>
+  {
+    canvasScene ? (
+      <canvas
+        class="feel-diff-canvas"
+        tabindex="0"
+        aria-label={t.hint[scenario]}
+        data-start={t.canvas}
+      />
+    ) : scenario === 'submit' ? (
+      <div class="feel-diff-panel">
+        <div class="feel-diff-row">
+          <button type="button" class="feel-diff-btn" data-act="send">
+            {t.send}
+          </button>
+          <button type="button" class="feel-diff-btn feel-diff-quiet" data-act="reset">
+            {t.reset}
+          </button>
+        </div>
+        <p class="feel-diff-status" aria-live="polite" />
+        <ol class="feel-diff-board" />
+      </div>
+    ) : (
+      <div class="feel-diff-panel">
+        <div class="feel-diff-row">
+          <button type="button" class="feel-diff-btn" data-act="net" data-labels={t.net.join('|')}>
+            {t.net[0]}
+          </button>
+        </div>
+        <div class="feel-diff-screen">
+          <button type="button" class="feel-diff-btn" data-act="play">
+            {t.play}
+          </button>
+          <p class="feel-diff-status" aria-live="polite" />
+          <p class="feel-diff-board" />
+        </div>
+      </div>
+    )
+  }
+  <p class="feel-diff-hint">{t.hint[scenario]}</p>
+</figure>
+
+<script>
+  // 所有 FeelDiff 共用這一份。畫面不在視窗內就停，讀者點了才開始跑。
+  const ZH = {
+    late: (ms: number, ok: boolean) => `晚了 ${ms} 毫秒，${ok ? '還是跳起來了' : '按了沒反應'}`,
+    fell: '掉下去了',
+    stomped: (n: number) => `踩扁 ${n} 隻`,
+    bump: '撞到了',
+    wait: '……',
+    sent: '已登記！',
+    confirmed: '已登記！伺服器也確認了',
+    me: 'Mogu',
+    others: ['阿栗 412', '婆婆 377', '村長 251'],
+    down: '排行榜暫停中。分數先存在本機，網路回來再補送',
+    playing: '遊戲開始了，照樣可以玩',
+    crash: 'Error: Failed to fetch leaderboard',
+  };
+  const EN: typeof ZH = {
+    late: (ms, ok) => `${ms} ms late, ${ok ? 'still jumped' : 'nothing happened'}`,
+    fell: 'Fell in',
+    stomped: (n) => `Stomped ${n}`,
+    bump: 'Bumped',
+    wait: '…',
+    sent: 'Registered!',
+    confirmed: 'Registered! The server confirmed too',
+    me: 'Mogu',
+    others: ['Chestnut 412', 'Granny 377', 'Chief 251'],
+    down: 'Leaderboard paused. Scores are saved locally and sent when the network is back',
+    playing: 'Game started. Still playable',
+    crash: 'Error: Failed to fetch leaderboard',
+  };
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function setup(root: HTMLElement) {
+    const L = root.dataset.lang === 'en' ? EN : ZH;
+    const sw = root.querySelector<HTMLButtonElement>('.feel-diff-switch')!;
+    let on = false;
+    const listeners: Array<() => void> = [];
+    sw.addEventListener('click', () => {
+      on = !on;
+      sw.setAttribute('aria-checked', String(on));
+      listeners.forEach((f) => f());
+    });
+    const isOn = () => on;
+    const scenario = root.dataset.scenario;
+    if (scenario === 'coyote' || scenario === 'stomp') game(root, L, isOn, scenario === 'stomp');
+    else if (scenario === 'submit') submit(root, L, isOn, listeners);
+    else offline(root, L, isOn, listeners);
+  }
+
+  function submit(
+    root: HTMLElement,
+    L: typeof ZH,
+    isOn: () => boolean,
+    listeners: Array<() => void>
+  ) {
+    const status = root.querySelector('.feel-diff-status')!;
+    const board = root.querySelector('.feel-diff-board')!;
+    const send = root.querySelector<HTMLButtonElement>('[data-act="send"]')!;
+    let timers: number[] = [];
+    const reset = () => {
+      timers.forEach(clearTimeout);
+      timers = [];
+      status.textContent = '';
+      board.replaceChildren(
+        ...L.others.map((s) => Object.assign(document.createElement('li'), { textContent: s }))
+      );
+      send.disabled = false;
+    };
+    const add = () =>
+      board.prepend(
+        Object.assign(document.createElement('li'), {
+          textContent: `${L.me} 518`,
+          className: 'feel-diff-mine',
+        })
+      );
+    send.addEventListener('click', () => {
+      if (isOn()) {
+        send.disabled = true;
+        status.textContent = L.sent;
+        add();
+        timers.push(window.setTimeout(() => (status.textContent = L.confirmed), 1100));
+      } else {
+        timers.push(window.setTimeout(() => ((status.textContent = L.sent), add()), 1100));
+      }
+    });
+    root.querySelector('[data-act="reset"]')!.addEventListener('click', reset);
+    listeners.push(reset);
+    reset();
+  }
+
+  function offline(
+    root: HTMLElement,
+    L: typeof ZH,
+    isOn: () => boolean,
+    listeners: Array<() => void>
+  ) {
+    const net = root.querySelector<HTMLButtonElement>('[data-act="net"]')!;
+    const screen = root.querySelector<HTMLElement>('.feel-diff-screen')!;
+    const status = root.querySelector('.feel-diff-status')!;
+    const board = root.querySelector('.feel-diff-board')!;
+    const labels = net.dataset.labels!.split('|');
+    let down = false;
+    let played = false;
+    const render = () => {
+      net.textContent = labels[down ? 1 : 0];
+      const crashed = down && !isOn();
+      screen.classList.toggle('feel-diff-crashed', crashed);
+      status.textContent = crashed ? L.crash : played ? L.playing : '';
+      board.textContent = crashed ? '' : down ? L.down : L.others.join(' · ');
+    };
+    net.addEventListener('click', () => ((down = !down), (played = false), render()));
+    root
+      .querySelector('[data-act="play"]')!
+      .addEventListener('click', () => ((played = true), render()));
+    listeners.push(() => ((played = false), render()));
+    render();
+  }
+
+  function game(root: HTMLElement, L: typeof ZH, isOn: () => boolean, stomp: boolean) {
+    const cv = root.querySelector<HTMLCanvasElement>('.feel-diff-canvas')!;
+    const ctx = cv.getContext('2d')!;
+    const H = 150;
+    const GROUND = 112;
+    const SPEED = 0.12;
+    const GRAVITY = 0.002;
+    const JUMP = -0.5;
+    const COYOTE = 100;
+    let W = 320;
+    let colors: Record<string, string> = {};
+    let started = false;
+    let visible = false;
+    let raf = 0;
+    let last = 0;
+    let clock = 0;
+    let cam = 0;
+    let y = GROUND;
+    let vy = 0;
+    let grounded = true;
+    let leftAt = -1;
+    let jumped = false;
+    let freezeUntil = 0;
+    let flashUntil = 0;
+    let flashes: number[] = [];
+    let msg = '';
+    let msgAt = -9999;
+    let count = 0;
+    let enemies: Array<{ x: number; hit: boolean }> = [];
+    let nextSpawn = 600;
+
+    const readColors = () => {
+      const s = getComputedStyle(root);
+      const v = (n: string) => s.getPropertyValue(n).trim();
+      colors = {
+        bg: v('--color-bg'),
+        text: v('--color-text'),
+        muted: v('--color-text-muted'),
+        accent: v('--color-accent'),
+        hero: v('--color-mogu-orange'),
+        font: getComputedStyle(document.body).fontFamily,
+      };
+    };
+    // 跳台：平台長度輪流，平台之間的洞固定 40px，站在邊緣起跳剛好跳得過。
+    const LENS = [150, 110, 170, 120];
+    const GAP = 40;
+    const platformAt = (x: number) => {
+      if (stomp) return true;
+      let start = 0;
+      for (let i = 0; start < x + 1000; i++) {
+        const len = LENS[i % LENS.length];
+        if (x >= start && x <= start + len) return true;
+        start += len + GAP;
+      }
+      return false;
+    };
+    const nextPlatform = (x: number) => {
+      let start = 0;
+      for (let i = 0; ; i++) {
+        if (start > x) return start;
+        start += LENS[i % LENS.length] + GAP;
+      }
+    };
+    const heroX = () => cam + W * 0.3;
+    const say = (s: string) => ((msg = s), (msgAt = clock));
+
+    const jump = () => {
+      if (!started) {
+        started = true;
+        loop();
+        return;
+      }
+      if (clock < freezeUntil) return;
+      if (grounded) {
+        vy = JUMP;
+        grounded = false;
+        jumped = true;
+        return;
+      }
+      if (jumped || leftAt < 0) return;
+      const late = Math.round(clock - leftAt);
+      if (late > 250) return;
+      const ok = isOn() && late <= COYOTE;
+      say(L.late(late, ok));
+      if (ok) {
+        vy = JUMP;
+        jumped = true;
+      }
+    };
+
+    const update = (dt: number) => {
+      if (clock < freezeUntil) return;
+      cam += SPEED * dt;
+      const prevY = y;
+      if (!grounded) {
+        vy += GRAVITY * dt;
+        y += vy * dt;
+      }
+      const x = heroX();
+      if (grounded && !platformAt(x)) {
+        grounded = false;
+        vy = 0;
+        leftAt = clock;
+        jumped = false;
+      }
+      if (!grounded && vy > 0 && prevY <= GROUND && y >= GROUND && platformAt(x)) {
+        y = GROUND;
+        vy = 0;
+        grounded = true;
+        leftAt = -1;
+        jumped = false;
+      }
+      if (y > H + 30) {
+        say(L.fell);
+        cam = nextPlatform(x) + 12 - W * 0.3;
+        y = GROUND;
+        vy = 0;
+        grounded = true;
+        leftAt = -1;
+      }
+      if (!stomp) return;
+      if (clock > nextSpawn) {
+        enemies.push({ x: cam + W + 20, hit: false });
+        nextSpawn = clock + 1100 + Math.random() * 700;
+      }
+      enemies = enemies.filter((e) => e.x > cam - 30);
+      for (const e of enemies) {
+        e.x -= 0.04 * dt;
+        if (e.hit || Math.abs(e.x - x) > 16) continue;
+        if (vy > 0 && y > GROUND - 22) {
+          e.hit = true;
+          count++;
+          vy = -0.35;
+          if (isOn()) {
+            freezeUntil = clock + 100;
+            flashes = flashes.filter((t) => clock - t < 1000);
+            if (flashes.length < 3) {
+              flashes.push(clock);
+              flashUntil = clock + 50;
+            }
+          }
+        } else if (y > GROUND - 14) {
+          e.hit = true;
+          say(L.bump);
+        }
+      }
+      enemies = enemies.filter((e) => !e.hit || e.x > cam + W);
+    };
+
+    const draw = () => {
+      const flash = clock < flashUntil && !reduceMotion.matches;
+      const ink = flash ? colors.bg : colors.text;
+      ctx.fillStyle = flash ? colors.text : colors.bg;
+      ctx.fillRect(0, 0, W, H);
+      const x = heroX() - cam;
+      // 主角：刺蝟身體加一頂香菇帽
+      ctx.fillStyle = flash ? ink : colors.hero;
+      ctx.beginPath();
+      ctx.arc(x, y - 9, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = flash ? ink : colors.accent;
+      ctx.beginPath();
+      ctx.arc(x, y - 15, 9, Math.PI, 0);
+      ctx.fill();
+      // 平台畫在主角前面，掉進洞裡才看得出來是掉下去
+      ctx.fillStyle = flash ? ink : colors.muted;
+      let start = 0;
+      for (let i = 0; start < cam + W; i++) {
+        const len = stomp ? 1e6 : LENS[i % LENS.length];
+        if (start + len > cam) ctx.fillRect(start - cam, GROUND, len, H - GROUND);
+        start += len + GAP;
+      }
+      ctx.fillStyle = ink;
+      for (const e of enemies) {
+        if (e.hit) continue;
+        ctx.beginPath();
+        ctx.arc(e.x - cam, GROUND - 7, 8, Math.PI, 0);
+        ctx.fillRect(e.x - cam - 8, GROUND - 7, 16, 7);
+        ctx.fill();
+      }
+      ctx.fillStyle = ink;
+      ctx.font = `13px ${colors.font}`;
+      if (stomp) ctx.fillText(L.stomped(count), 10, 20);
+      if (clock - msgAt < 1400) {
+        ctx.textAlign = 'center';
+        ctx.fillText(msg, W / 2, stomp ? 44 : 22);
+        ctx.textAlign = 'start';
+      }
+      if (!started) {
+        ctx.textAlign = 'center';
+        ctx.fillText(cv.dataset.start!, W / 2, 60);
+        ctx.textAlign = 'start';
+      }
+      root.classList.toggle('feel-diff-hit', clock < freezeUntil && reduceMotion.matches);
+    };
+
+    const loop = () => {
+      cancelAnimationFrame(raf);
+      last = performance.now();
+      const tick = (now: number) => {
+        const dt = Math.min(now - last, 50);
+        last = now;
+        clock += dt;
+        update(dt);
+        draw();
+        if (started && visible) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    };
+
+    const resize = () => {
+      W = cv.clientWidth || 320;
+      const dpr = window.devicePixelRatio || 1;
+      cv.width = W * dpr;
+      cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    };
+    readColors();
+    new ResizeObserver(resize).observe(cv);
+    new MutationObserver(() => (readColors(), draw())).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && started) loop();
+    }).observe(cv);
+    cv.addEventListener('pointerdown', (e) => {
+      if (e.isPrimary) jump();
+    });
+    cv.addEventListener('keydown', (e) => {
+      if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'Enter') {
+        e.preventDefault();
+        jump();
+      }
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('.feel-diff').forEach(setup);
+</script>
+
+<style>
+  .feel-diff {
+    margin: 1.5rem 0;
+    padding: 0.9rem 1rem;
+    border: 2px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+  }
+  .feel-diff.feel-diff-hit {
+    border-color: var(--color-accent);
+  }
+  .feel-diff-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    color: var(--color-text);
+    font-weight: 600;
+  }
+  .feel-diff-title code {
+    white-space: nowrap;
+  }
+  .feel-diff-switch {
+    flex: none;
+    display: inline-flex;
+    padding: 3px;
+    border: 2px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .feel-diff-switch span {
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+  }
+  .feel-diff-switch[aria-checked='false'] .feel-diff-off,
+  .feel-diff-switch[aria-checked='true'] .feel-diff-on {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .feel-diff-canvas {
+    display: block;
+    width: 100%;
+    height: 150px;
+    border-radius: 8px;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .feel-diff-panel {
+    padding: 0.75rem;
+    border-radius: 8px;
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .feel-diff-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .feel-diff-btn {
+    padding: 0.45rem 0.9rem;
+    border: 2px solid var(--color-accent);
+    border-radius: 8px;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .feel-diff-btn:active:not(:disabled) {
+    filter: brightness(0.9);
+  }
+  .feel-diff-btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .feel-diff-quiet {
+    background: transparent;
+    color: var(--color-text);
+    border-color: var(--color-border);
+  }
+  .feel-diff-status {
+    min-height: 1.5em;
+    margin: 0.6rem 0 0.3rem;
+    font-weight: 600;
+  }
+  .feel-diff-board {
+    margin: 0;
+    padding-left: 1.4rem;
+    color: var(--color-text-muted);
+  }
+  p.feel-diff-board {
+    padding-left: 0;
+  }
+  .feel-diff-mine {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+  .feel-diff-screen {
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    min-height: 7rem;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+  }
+  /* 沒做 graceful degradation：遊戲整塊不見，只剩一行錯誤訊息 */
+  .feel-diff-screen.feel-diff-crashed {
+    color: var(--color-status-danger);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+  .feel-diff-crashed .feel-diff-btn {
+    visibility: hidden;
+  }
+  .feel-diff-hint {
+    margin: 0.6rem 0 0;
+    color: var(--color-surface-meta);
+    font-size: 0.9rem;
+  }
+</style>
