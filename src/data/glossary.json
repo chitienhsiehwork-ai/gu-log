@@ -1206,5 +1206,26 @@
     "category": "models",
     "enDefinition": "A language model whose training data, training code, intermediate checkpoints, and training logs are all public, which makes it one of the few truly fully open models. Most models sold as open source only release their weights (open weights): you get the finished model, not how it was trained.",
     "enMoguNote": "Most open models hand you a cake and keep the recipe. Olmo hands you the cake, the recipe, the ingredient list, and photos of every half-baked stage. Its selling point is not raw strength (the main sizes are 7B and 32B); it is transparency. If you want to study what later training actually does to a model, it is close to the only option."
+  },
+  {
+    "term": "Vercel Functions",
+    "en": "Vercel Functions",
+    "definition": "Vercel 上只在伺服器跑的後端程式。每支 Function 對應一個網址（例如 /api/data），有人來敲才開始處理，回一份結果就收工；沒人來的時候，Vercel 會把它整個關掉。程式碼和它用到的鑰匙（環境變數）都留在伺服器，不會送到讀者的瀏覽器。以前叫 Serverless Functions，其他雲端也有同類服務，例如 AWS Lambda、Cloudflare Workers。",
+    "moguNote": "像店裡櫃台後面的店員：客人說要什麼，店員進後場、從保險箱拿鑰匙去倉庫辦好，只把結果交回櫃台，客人從頭到尾看不到鑰匙。叫 serverless 不是真的沒有伺服器，是開店、關店、要排幾個店員，都不用自己管。",
+    "aliases": [
+      "Vercel Function",
+      "Serverless Functions",
+      "Serverless Function"
+    ],
+    "related": [],
+    "definedIn": [
+      {
+        "slug": "lv-21-20261208-gu-meal-web-anatomy"
+      }
+    ],
+    "category": "tools",
+    "url": "https://vercel.com/docs/functions",
+    "enDefinition": "Back-end code that runs only on Vercel's servers. Each Function answers at one URL (for example /api/data): it starts working when a request comes in, sends back one response, and Vercel shuts it down entirely when no requests arrive. The code and the keys it uses (environment variables) stay on the server and never reach the reader's browser. Formerly called Serverless Functions; other clouds offer the same kind of service, such as AWS Lambda and Cloudflare Workers.",
+    "enMoguNote": "Think of the clerk behind a shop counter: the customer asks, the clerk takes the key from the safe in the back, runs the errand, and hands only the result over the counter. The customer never sees the key. Serverless does not mean there is no server. It means opening the shop, closing it, and deciding how many clerks are on shift is not your job."
   }
 ]

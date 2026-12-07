@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WebLab from '../../components/WebLab.astro';
+---
+
+<BaseLayout
+  title="WebLab Fixture"
+  description="Test fixture for the WebLab demos"
+  robots="noindex, nofollow"
+>
+  <article class="fixture-article post-content" aria-labelledby="fixture-title">
+    <h1 id="fixture-title">WebLab Fixture</h1>
+    <p>
+      這頁是測試用 fixture：CSS
+      滑桿和五段路線動畫各放一份，確認它們在手機和電腦上都能操作、不撐破版面。
+    </p>
+
+    <WebLab scenario="css" />
+    <WebLab scenario="open" />
+    <WebLab scenario="read" />
+    <WebLab scenario="write" />
+    <WebLab scenario="claude" />
+    <WebLab scenario="deploy" />
+  </article>
+</BaseLayout>
+
+<style>
+  .fixture-article {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 2rem 0;
+  }
+</style>

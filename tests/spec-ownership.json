@@ -21,6 +21,11 @@
       "owner": "ShroomDog",
       "reason": "Lv-20's FeelDiff demos must keep their before/after switch working on touch screens: optimistic UI registers at once, graceful degradation keeps the game playable, and the canvas demos run without errors or mobile overflow."
     },
+    "tests/web-lab.spec.ts": {
+      "class": "blocking",
+      "owner": "ShroomDog",
+      "reason": "The WebLab demos (CSS slider and the gu-meal request routes) must keep working on touch screens: the slider restyles one rule at a time, play runs to the last step, the token's speech label never jumps during a glide and never covers box text on a 390px phone, with no errors or mobile overflow. Checked on a noindex fixture page so the test does not depend on a post slug."
+    },
     "tests/post-code-blocks.spec.ts": {
       "class": "blocking",
       "owner": "ShroomDog",

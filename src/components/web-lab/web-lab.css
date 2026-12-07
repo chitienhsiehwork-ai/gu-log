@@ -1,0 +1,381 @@
+/* WebLab：全部掛在 .web-lab 底下。路線圖的 SVG 是瀏覽器端畫的，Astro 的 scoped style
+   碰不到，所以這份是全域 CSS。顏色只讀主題變數，切 Dracula／Solarized 不用重畫。 */
+.web-lab {
+  container-type: inline-size;
+  margin: 1.5rem 0;
+  padding: 0.9rem 1rem 1rem;
+  border: 2px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+/* 手機上路線圖要盡量寬，外框左右留窄一點。 */
+@media (max-width: 480px) {
+  .web-lab {
+    padding-inline: 0.6rem;
+  }
+}
+.web-lab-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 0.75rem;
+  margin-bottom: 0.6rem;
+}
+.web-lab-title {
+  font-weight: 700;
+}
+.web-lab-hint {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+.web-lab button {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 0.9rem;
+  border: 2px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.web-lab button:hover:not(:disabled) {
+  border-color: var(--color-accent);
+}
+.web-lab button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.web-lab button:focus-visible,
+.web-lab input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 路線圖 ---------- */
+.web-lab-stage {
+  position: relative;
+  height: 360px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--color-bg);
+}
+.web-lab-stage svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.web-lab-stage text {
+  font-family: var(--font-sans);
+}
+.web-lab-prog {
+  height: 3px;
+  margin-top: 0.5rem;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--color-border);
+  visibility: hidden;
+}
+.web-lab-prog.is-on {
+  visibility: visible;
+}
+.web-lab-prog i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--color-analogy-accent);
+}
+.web-lab-cap {
+  margin: 0.45rem 0 0.6rem;
+  line-height: 1.6;
+}
+.web-lab-cap strong {
+  display: block;
+}
+.web-lab-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.web-lab .web-lab-play {
+  min-width: 5.5em;
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 700;
+}
+.web-lab-count {
+  display: none;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+.web-lab-dots {
+  display: flex;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+.web-lab .web-lab-dots button {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  font-size: 0.8rem;
+}
+.web-lab .web-lab-dots button[aria-current='step'] {
+  border-color: var(--color-analogy-accent);
+  background: var(--color-analogy-accent);
+  color: var(--color-bg);
+  font-weight: 700;
+}
+.wl-edge {
+  fill: none;
+  stroke: var(--color-toc-rail);
+  stroke-width: 1.5;
+}
+.wl-region rect {
+  fill: var(--color-badge-lv-bg);
+  stroke: var(--color-badge-lv);
+  stroke-dasharray: 5 6;
+}
+.wl-region text {
+  fill: var(--color-badge-lv);
+  font-size: 13px;
+  font-weight: 700;
+}
+.wl-node rect {
+  fill: var(--color-bg-muted);
+  stroke: var(--color-border);
+  stroke-width: 1.2;
+}
+.wl-node.is-lit rect {
+  fill: var(--color-surface);
+  stroke: var(--wl-c);
+  stroke-width: 2.5;
+}
+.wl-node text {
+  paint-order: stroke;
+  stroke: var(--color-bg-muted);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.wl-node.is-lit text {
+  stroke: var(--color-surface);
+}
+.wl-node .wl-n1 {
+  fill: var(--color-text);
+  font-weight: 700;
+}
+.wl-node .wl-n2 {
+  fill: var(--color-text-muted);
+  font-family: var(--font-mono);
+}
+.wl-node.is-vault .wl-n2 {
+  fill: var(--color-analogy-accent);
+}
+.wl-trail {
+  fill: none;
+  stroke: var(--wl-c);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.wl-tok circle {
+  fill: var(--wl-c);
+}
+.wl-tok .wl-halo {
+  opacity: 0.22;
+}
+.wl-ring {
+  fill: none;
+  stroke: var(--color-analogy-accent);
+  animation: wl-ring 1.5s ease-out infinite;
+}
+@keyframes wl-ring {
+  from {
+    stroke-opacity: 0.9;
+    stroke-width: 2;
+  }
+  to {
+    stroke-opacity: 0;
+    stroke-width: 16;
+  }
+}
+.wl-lab rect {
+  fill: var(--color-bg);
+  fill-opacity: 0.95;
+  stroke: var(--wl-c);
+  stroke-width: 1.5;
+}
+.wl-lab text {
+  fill: var(--color-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ---------- CSS 滑桿 ---------- */
+.web-lab-css {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.6rem 0.8rem;
+}
+.web-lab-browser {
+  display: flex;
+  flex-direction: column;
+  height: 300px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: #fff;
+}
+.web-lab-chrome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-bottom: 1px solid #d4d4d8;
+  background: #e9e9ec;
+}
+.web-lab-chrome i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+.web-lab-chrome i:nth-child(2) {
+  background: #febc2e;
+}
+.web-lab-chrome i:nth-child(3) {
+  background: #28c840;
+}
+.web-lab-chrome span {
+  flex: 1;
+  margin-left: 6px;
+  overflow: hidden;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: #fff;
+  color: #555;
+  font:
+    12px/1.5 system-ui,
+    sans-serif;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.web-lab-view {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 14px 12px;
+  background: #fff;
+  transition: background 0.3s;
+}
+.web-lab-view.is-grey {
+  background: #f2f2f5;
+}
+.web-lab-host {
+  all: initial;
+  display: block;
+}
+.web-lab-code {
+  position: relative;
+  height: 300px;
+  overflow-y: auto;
+  padding: 6px 0;
+  border-radius: 10px;
+  background: var(--color-bg);
+  font: 12px/1.5 var(--font-mono);
+}
+.web-lab-rule {
+  padding: 5px 12px;
+  border-left: 3px solid transparent;
+  opacity: 0.35;
+  transition:
+    opacity 0.25s,
+    background 0.25s;
+}
+.web-lab .web-lab-rule pre {
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.web-lab-rule.is-on,
+.web-lab-none {
+  opacity: 1;
+}
+.web-lab-rule.is-new {
+  border-left-color: var(--color-status-info);
+  background: var(--color-accent-faint-bg);
+}
+.web-lab-none.is-gone {
+  display: none;
+}
+.web-lab-why {
+  color: var(--color-text-muted);
+  font: 0.8rem/1.4 var(--font-sans);
+}
+.web-lab-rule.is-on .web-lab-why {
+  color: var(--color-status-info);
+}
+.web-lab-say {
+  grid-column: 1 / -1;
+  margin: 0.2rem 0 0;
+  line-height: 1.6;
+}
+.web-lab-cbar {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  align-items: center;
+}
+.web-lab-cbar input {
+  width: 100%;
+  height: 40px;
+  accent-color: var(--color-accent);
+}
+
+@container (max-width: 520px) {
+  .web-lab-stage {
+    height: 470px;
+  }
+  .web-lab-dots {
+    display: none;
+  }
+  .web-lab-count {
+    display: inline;
+  }
+  .web-lab-css {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .web-lab-browser {
+    height: 250px;
+  }
+  .web-lab-code {
+    height: auto;
+    overflow: visible;
+  }
+  .web-lab-rule:not(.is-new):not(.web-lab-none) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .web-lab *,
+  .wl-ring {
+    animation: none !important;
+    transition: none !important;
+  }
+  .web-lab-prog {
+    display: none;
+  }
+}

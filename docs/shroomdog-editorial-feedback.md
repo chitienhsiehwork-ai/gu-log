@@ -792,3 +792,31 @@ Sprin asked whether Tribunal v7 FreshEyes covers “length should be just right,
 - 情境：ShroomDog 圈出兩段覺得有洞見的內容：清單的順序從遊戲手感、介面設計、並行與分散式系統一路走到邏輯課（「像從遊戲工作室出發，一路走到資工系的期末考考場」）；Vibe Coding 那段的「一句『怪怪的』，Agent 可以有一百種解讀」。緊接著的「牆上這十二個詞，是把感覺直接變成規格的捷徑」則被標成「感覺堆砌了辭藻又三小都沒講，浪費讀者時間」。
 - 修法：保留圈起來的兩段，刪掉那句總結。
 - Reusable lesson：有洞見的句子都講出一個具體的觀察或後果（順序怎麼排、一句話能被讀成一百種）。在後面補一句漂亮的總結，只是把前面講過的事換個比喻再說一次，讀者拿不到新東西，還會把前面的洞見稀釋掉。
+
+## 2026-12-08 — 拆開 gu-meal 的 Lv 教學：技術名詞留英文、講出真的網址、抽象的地方給例子
+
+這篇的前身是一頁互動教學（CSS 滑桿＋gu-meal 的五張路線圖）。ShroomDog 讀完在頁面上留了幾則意見，搬上 gu-log 時一起照改。
+
+### Feedback: 「let's use english term for 函式 here, so if one day i need to open vercel, i can read the docs」
+
+- 情境：頁面原本只寫「函式」「環境變數」「靜態檔案」。讀者懂了概念，真的打開 Vercel 後台或文件時，卻對不上畫面上的 Functions、Environment Variables。
+- 修法：用 Vercel 文件上的名字當主詞，中文放旁邊解釋：Vercel Functions（以前叫 Serverless Functions）、環境變數（`Environment Variables`）、靜態檔案（`static files`）、`Deployment Protection`、`build`。Vercel Functions 收進術語表，別名掛上舊名。
+- Reusable lesson：教的東西讀者之後要自己去查、去點的時候，名詞要跟官方文件和後台畫面一致。中文解釋負責讓人懂，英文名負責讓人找得到，兩個都要給。
+
+### Feedback: 「也就是 /api/data? 這裡講 endpoint 名好像比較好懂」
+
+- 情境：路線圖寫「頁面去問 Function」，沒說問的是哪個網址。
+- 修法：寫出真的網址 `/api/data`、`/api/write`，第一次出現時解釋 endpoint 是「後端開給人敲的網址」。
+- Reusable lesson：有具體名字（網址、檔名、指令）就直接講出來。抽象的「某個 Function」讀者記不住，`/api/data` 一看就知道是同一個東西，之後在程式或文件裡也認得出來。
+
+### Feedback: 「舉個例吧 例如多算了什麼的平均之類的？」
+
+- 情境：改程式上線那條路只寫「Claude 改了頁面的程式」，讀者想像不出改了什麼。
+- 修法：換成一個 gu-meal 本來就有的功能：「調整頁面上『最近 7 天的平均鈉』怎麼算」。查過程式碼確認這個功能存在，例子才不會變成假的新功能。
+- Reusable lesson：「改了程式」「做了調整」這種句子，補一個讀者看得到的具體例子。例子要挑真的存在、讀者在畫面上認得出來的東西。
+
+### Feedback: 動畫上的標籤「跳來跳去」、路線「被擋住了，差評」
+
+- 情境：會動的路線圖上，講話的標籤每一格都重新找位置，所以一直跳；路線畫在方塊底下，被方塊蓋住。
+- 修法：每一步只挑一次標籤的位置，之後跟著那顆小點一起移動；路線畫在方塊上面、方塊的字底下。搬上 gu-log 時加了 e2e 測試，鎖住「標籤移動時不跳」和「標籤不蓋到圖上的字」。
+- Reusable lesson：互動元件的版面問題，ShroomDog 會在手機上一眼看到。會動的東西要穩，讀者的眼睛才跟得上；修好的版面問題要用測試鎖住，不然下次改版又會回來。

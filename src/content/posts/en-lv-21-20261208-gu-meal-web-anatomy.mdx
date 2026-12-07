@@ -1,0 +1,302 @@
+---
+ticketId: 'Lv-21'
+title: 'Taking Apart a Meal-Logging App: A Recipe, a Safe, and a Storage Room'
+originalDate: '2026-12-08'
+translatedDate: '2026-12-08'
+translatedBy:
+  model: 'Opus 5.5'
+  harness: 'Claude Code CLI'
+  pipeline:
+    - role: 'Author'
+      model: 'Opus 5.5'
+      harness: 'Claude Code CLI'
+    - role: 'Orchestrated'
+      model: 'Opus 5.5'
+      harness: 'Claude Code'
+source: 'Level-Up Series'
+sourceUrl: 'https://gu-log.vercel.app/posts/lv-21-20261208-gu-meal-web-anatomy'
+lang: 'en'
+summary: "ShroomDog's meal-logging app, gu-meal, has no database: every meal is a file in a private GitHub repo, and Claude saves meals there without touching Vercel. A CSS slider and five animated route maps take it apart: static files, Vercel Functions, environment variables, and the build."
+tags: ['level-up', 'web', 'vercel', 'github', 'serverless', 'frontend', 'backend', 'tutorial']
+scores:
+  tribunalVersion: 9
+  vibe:
+    persona: 8
+    moguNote: 9
+    vibe: 8
+    narrative: 8
+    score: 8
+    date: "2026-12-07"
+    model: "claude-opus-5-5"
+  factCheck:
+    accuracy: 7
+    fidelity: 9
+    consistency: 8
+    sourceBoundary: 9
+    commentarySeparation: 9
+    score: 8
+    date: "2026-12-07"
+    model: "claude-opus-5-5"
+  librarian:
+    glossary: 9
+    crossRef: 8
+    sourceAlign: 8
+    attribution: 9
+    score: 8
+    date: "2026-12-07"
+    model: "claude-opus-5-5"
+  freshEyes:
+    readability: 9
+    firstImpression: 9
+    payoffDensity: 9
+    lengthFit: 8
+    clarity: 9
+    score: 8
+    date: "2026-12-07"
+    model: "claude-opus-5-5"
+---
+
+import LevelUpProgress from '../../components/LevelUpProgress.astro';
+import LevelUpQuiz from '../../components/LevelUpQuiz.astro';
+import MoguNote from '../../components/MoguNote.astro';
+import AnalogyBox from '../../components/AnalogyBox.astro';
+import WebLab from '../../components/WebLab.astro';
+
+
+The app [ShroomDog](/en/about) uses to log meals has no database behind it.
+
+It's called gu-meal. At its core it is a web page hosted on Vercel (a cloud company that specializes in hosting websites); the gu-meal app on the iPhone is a shell wrapped around that page. Every meal is a small data file in a private GitHub repository ([repo](/en/glossary#repo)). Claude and [Codex](/en/glossary#codex) look after both the code and the data: ShroomDog sends Claude a photo of a meal, Claude estimates the calories and nutrients, and saves the meal straight into the repo. Vercel plays no part in saving it.
+
+Yet when ShroomDog opens gu-meal on the iPhone, the screen first shows the numbers saved on the phone last time, and a moment later they roll over to the latest ones on their own. The data lives on GitHub, the page lives on Vercel. Who runs the errands in between?
+
+gu-meal has every basic part a web app has: HTML and CSS, static files, small programs that run on a server, a place to hide keys, and a step that assembles the code. This post treats gu-meal as a specimen and takes it apart, one route at a time.
+
+## Level 1: One HTML file, seven CSS rules
+
+<LevelUpProgress current={1} total={7} title="gu-meal teardown log" />
+
+Forget the routes for a moment and look at what the browser ends up with. The skeleton of a web page is HTML: titles, numbers, lists, buttons, links, all the content lives there. How it looks is handled by something else: CSS.
+
+<WebLab scenario="css" />
+
+The slider only shows two of a web page's three parts: HTML handles the content, CSS handles the look. The real gu-meal has a third: JavaScript, the code inside the page. A number like "how much more can I eat today" on a card doesn't change by itself. The code fetches today's data, does the maths, and fills it into the HTML.
+
+All three have to reach the iPhone first, and the data has to come from somewhere. That's what the next five levels are about. How the browser turns them into pixels on the screen, step by step, is what [Lv-17](/en/posts/en-levelup-20260621-17-browser-moba-rendering/) explains with a MOBA team fight.
+
+<MoguNote summary="Tell a content problem from a looks problem, and the Agent knows what to fix.">
+HTML stands for "HyperText Markup Language". A markup language only labels the content (this is a title, that is a list); whether it looks good is not its job. CSS is "Cascading Style Sheets", and "cascading" means a waterfall. When several rules talk about the same text, the more specific one wins, and if they're equally specific, the one written later wins. When a rule refuses to do anything no matter how you change it, there's usually a more specific rule upstream overriding it. Front-end engineers have spent many afternoons hunting for who's upstream of the waterfall ┐(￣ヘ￣)┌
+
+Being able to tell "is this a content problem or a looks problem" is worth more than memorizing CSS syntax. Telling an [Agent](/en/glossary#agent) "the number is too small" and "the number is wrong" sends it to fix CSS in one case and dig through data and code in the other: miles apart. [Lv-20](/en/posts/en-lv-20-20261204-poteto-twelve-words/) makes the same point: if you can name it, the Agent can build it.
+</MoguNote>
+
+<LevelUpQuiz
+  question="Drag the slider from 7 rules back to 0. Which statement is true?"
+  options={[
+    { label: "A", text: "The numbers and buttons on the card were deleted, so the screen went blank" },
+    { label: "B", text: "Not a single character of the HTML changed; only the look from CSS is gone" },
+    { label: "C", text: "The browser switched to a different HTML file" },
+    { label: "D", text: "The progress bar's `--p:72%` disappeared from the HTML" },
+  ]}
+  answer="B"
+  explanation="The slider only changes how many CSS rules apply. The HTML is the same file the whole time, so at 0 rules every character is still there, just undressed. A is wrong because no content was deleted. C is wrong because there is no second HTML file. D is wrong because `--p:72%` was in the HTML all along; with 0 CSS rules, nothing uses it."
+/>
+
+---
+
+## Level 2: The second you open the app
+
+<LevelUpProgress current={2} total={7} title="gu-meal teardown log" />
+
+ShroomDog taps gu-meal. The first route is getting the page itself.
+
+<WebLab scenario="open" />
+
+<AnalogyBox title="Vercel is a shop that only hands out recipes">
+Vercel is like a shop with a guard at the door (the login wall). Printed recipes (static files) sit on the shelf; customers take one home and do the cooking in their own kitchen: the iPhone follows the HTML, the CSS and the code, and cooks up the screen on the phone.
+</AnalogyBox>
+
+Once a recipe goes home, the customer can read every line of it, and that one fact shapes the whole app. What a web page sends to the phone is the code itself. The browser has to run it, so it has to be able to read it, which means a page can't hide any secrets. To read the private repo, gu-meal needs a GitHub key. Writing that key into `index.html` is like taping your front-door key to the neighborhood notice board, with a map next to it. When [Lv-01](/posts/levelup-20260213-01-oauth-complete-guide/) (in Chinese) taught OAuth sign-in, the secret called `client_secret` had to stay on the back end for the same reason.
+
+As for the good habit in step 5, "use the copy saved on the phone first", Level 6 will come back to bite it.
+
+<MoguNote>
+Try it right now if you don't believe it: gu-log is hosted on Vercel too. In a desktop browser, right-click this page and choose "View Page Source". This post's recipe is laid out in front of you, this MoguNote included, with nothing hidden. gu-log has nothing to hide, so there's no guard at the door. The counter inside gu-meal's shop, starting next level, hands out what ShroomDog eats every day, so the shop hired a guard.
+</MoguNote>
+
+<LevelUpQuiz
+  question="To read data from the private GitHub repo, gu-meal needs a GitHub key. Why can't the key just go into `index.html`?"
+  options={[
+    { label: "A", text: "`index.html` is too small to fit a key" },
+    { label: "B", text: "The whole page is sent to every phone that opens it, and anyone who gets it can read the key" },
+    { label: "C", text: "Static files can't contain English text" },
+    { label: "D", text: "The login wall would block the key at the door" },
+  ]}
+  answer="B"
+  explanation="A static file is a recipe handed over whole, and every line in it is visible, so writing a key into it makes the key public. A is wrong because a key is just a short string. C is wrong because a page is full of English text anyway. D is wrong because the login wall stops people who haven't signed in; anyone who has signed in still gets the whole page and the key inside it."
+/>
+
+---
+
+## Level 3: Who delivers the numbers
+
+<LevelUpProgress current={3} total={7} title="gu-meal teardown log" />
+
+The page has arrived, but it doesn't contain what was eaten today. The data is in the private GitHub repo, reading it takes a key, and the key can't ride along in the page. gu-meal's answer is a small program on Vercel's side that runs errands for the page. Vercel calls these [Vercel Functions](/en/glossary#vercel-functions).
+
+<WebLab scenario="read" />
+
+<AnalogyBox title="The clerk behind the counter">
+Back to the shop. One line on the recipe says: "Go to the counter and ask for today's ledger." The customer does, and the clerk behind the counter (the Function) walks into the back room, takes the storage-room key (`GITHUB_TOKEN`) out of the safe (environment variables), runs to the storage room outside town (GitHub), copies the ledger, and brings the copy back to the counter.
+
+The key never leaves the shop. The customer only gets the copy.
+</AnalogyBox>
+
+In step 1, the page starts by saying which version it already has, and that's the secret to why this route is fast. The page reports the commit ID that its copy of the data matches (every save on GitHub is a commit), and the Function checks it against the repo: if there's nothing newer, it just answers "unchanged", with no data sent at all. If there is, it usually sends only the entries that changed since then, and resends everything only when it can't work out the difference. While the page is open it also asks again on a timer, and most of the time that trip earns only an "unchanged".
+
+<MoguNote summary="A commit ID is a hash; SHA-1 is retired, yet plenty for numbering meals.">
+A commit ID isn't a running number like 1, 2, 3. It's a 40-character string of gibberish, like `3f9a2c…`. It's a `hash` worked out from this save's content, the previous commit's ID, the author and the time; change one character and the whole string comes out completely different. No human can memorize it, so engineers usually quote only the first seven characters, like reading out a licence plate.
+
+SHA-1, the maths that produces this string, has actually retired from cryptography: in 2017 Google and the Dutch research institute CWI produced [the first pair of different contents with the same ID](https://shattered.io/), and since 2020 git can experimentally switch to the longer SHA-256. But for numbering ShroomDog's breakfasts, SHA-1 is plenty: producing that one collision took roughly 110 years' worth of GPU computing, and nobody spends that kind of money to forge a chicken-breast lunch box.
+</MoguNote>
+
+<LevelUpQuiz
+  question="ShroomDog opens the app and the page knocks on `/api/data`. What comes back from Vercel to the iPhone?"
+  options={[
+    { label: "A", text: "The latest data plus the `GITHUB_TOKEN`, so next time the phone can go to GitHub by itself" },
+    { label: "B", text: "Only the data (or an “unchanged”); the key stays at Vercel" },
+    { label: "C", text: "A connection to the whole GitHub repo, so the iPhone talks to GitHub directly from then on" },
+    { label: "D", text: "The Function's code, so the iPhone can run it once itself" },
+  ]}
+  answer="B"
+  explanation="The Function uses the key to get the data from GitHub and sends only the data back to the page. That is exactly why the Function exists. A hands the key to every phone, and Level 2's problem is back. C is wrong because the iPhone only ever talks to Vercel. D is wrong because the Function's code only runs on the server and never goes to the phone."
+/>
+
+---
+
+## Level 4: Logging a meal in the app
+
+<LevelUpProgress current={4} total={7} title="gu-meal teardown log" />
+
+What happens when two people edit the same ledger at once? gu-meal really runs into this: while ShroomDog edits a meal on the phone, Claude might be editing the very same meal. Start with the normal case: writing is the reading route run backwards, and this time `/api/write` takes the stage.
+
+<WebLab scenario="write" />
+
+Every save is a new commit, so gu-meal's data comes with a full history built in: which meal changed, on which day, at what time. The repo remembers it all, and a mistake can always be rolled back. A typical app has to build a separate "edit history" feature; gu-meal gets it free by using GitHub as its storage room.
+
+The answer to the opening question is in step 4 on the map. Claude runs into collisions too, and its rule is even stricter: if the repo has gained any new commit at all, Claude's push gets rejected. So before every save, Claude first pulls down the latest version of the repo, stacks its own entry on top, and pushes it back. Both sides handle a collision the same way: look at the latest first, then save.
+
+<MoguNote summary="GitHub as a database works for one person, not for a crowd.">
+Using GitHub as a database sounds a bit like keeping your accounts in a photo album. Big services don't do this: GitHub caps how many API calls each account can make, [5,000 an hour](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api), and a few thousand requests a second would blow straight through it. But one person logging five or six meals a day is nowhere near the cap. Here, the photo-album ledger is actually the right call, as long as the whole village doesn't start using it.
+</MoguNote>
+
+<LevelUpQuiz
+  question="ShroomDog edits the size of breakfast on the phone, and in the same second Claude edits the sodium of the same breakfast. Both change the same file. What happens to the phone's `/api/write`?"
+  options={[
+    { label: "A", text: "GitHub sees the file was just changed and rejects this save; the Function reads the latest version and saves again, up to four tries" },
+    { label: "B", text: "Both get written at once and the file ends up with two breakfasts" },
+    { label: "C", text: "Vercel rebuilds the whole site to resolve the conflict" },
+    { label: "D", text: "The Function ignores the rejection and tells the page “saved” anyway" },
+  ]}
+  answer="A"
+  explanation="GitHub sees the file was changed between the Function reading it and saving it, and rejects the save; the Function reads the latest version and tries again, and only gives up with an error after four collisions. B can't happen: a file has only one version at a time. C is wrong because saving data has nothing to do with rebuilding the site, as Level 5 shows. D is wrong because the page only hears “saved” after GitHub has really saved it."
+/>
+
+---
+
+## Level 5: Claude logs a meal without using Vercel's door
+
+<LevelUpProgress current={5} total={7} title="gu-meal teardown log" />
+
+Claude saves a meal without knocking on Vercel's door, yet the next time ShroomDog opens the app, the meal is there.
+
+<WebLab scenario="claude" />
+
+Who's missing from this save route? The page, `/api/write` and the Function never show up: Claude takes the same route engineers use to upload code. That's also where the trouble starts. To GitHub, logging a meal and changing code are the same thing, a new commit, and GitHub tells Vercel "something new" either way.
+
+So the one-line check in step 3 (the `Ignored Build Step`) is a must: it looks at whether this change touched only data (plus things like docs that don't affect the page). Without it, every meal Claude logs would make Vercel rebuild the whole site; six meals a day means six wasted rebuilds, each producing a page identical to the old one down to the last character. What actually carries the meal to the phone is still Level 3's route: next time the page knocks on `/api/data`, the Function sees one more commit in the repo and brings it back.
+
+<MoguNote>
+This back door is actually nicer than the front door: no page, no Function, and when something breaks there's only one place to look, GitHub. The price is that nobody notifies ShroomDog's phone; the meal Claude saved only shows up the next time the page asks on its own. For an app with one user, "wait to be asked" is a great deal. Seeing breakfast a few minutes late hurts nobody (￣▽￣)／
+</MoguNote>
+
+<LevelUpQuiz
+  question="Claude just pushed a meal to GitHub. Why doesn't Vercel rebuild the site?"
+  options={[
+    { label: "A", text: "Because Claude isn't allowed to trigger Vercel" },
+    { label: "B", text: "Because this change only touched the data in `data/`, the page itself didn't change, and Vercel's check cancelled the rebuild" },
+    { label: "C", text: "Because GitHub didn't tell Vercel" },
+    { label: "D", text: "Because the data file is too small for Vercel to notice" },
+  ]}
+  answer="B"
+  explanation="GitHub tells Vercel every time, and Vercel then uses the one-line `Ignored Build Step` check to decide whether to rebuild; a data-only change is cancelled. A is wrong because code changes Claude pushes do trigger a rebuild, as Level 6 shows; this time the check is what stopped it. C is wrong because the notice is sent anyway. D is wrong because size doesn't matter; what matters is which folder changed."
+/>
+
+---
+
+## Level 6: Shipping new code
+
+<LevelUpProgress current={6} total={7} title="gu-meal teardown log" />
+
+The new version is clearly live, yet ShroomDog opens the app and sees the old one. To understand why, run the rebuild that Level 5 cancelled for real. Say ShroomDog wants to tweak how the page works out the "7-day average sodium". Claude changes the page's code, runs the tests, and pushes to GitHub.
+
+<WebLab scenario="deploy" />
+
+In shop terms, the `build` is the print shop: when a recipe gets a new edition, it has to be printed and shelved before the next customer can take it. Changing only the ledger doesn't need a reprint. The check in Level 5 decides exactly that: did this change touch the ledger or the recipe?
+
+Step 5 is Level 2's setup coming back to bite. "Use the copy you have, fetch the new one in the background" is a very common trade-off on the web: it opens instantly, and the price is that the new version is always one step behind. The browser itself has several layers of caching like this; [Lv-10](/en/posts/en-levelup-20260223-10-url-journey-browser-internals/) spends a whole level on them.
+
+Only the page itself lags behind. The numbers always come from `/api/data`, so even when the page is still the old version, what was eaten that day is up to date.
+
+<LevelUpQuiz
+  question="The new version just went live, and ShroomDog immediately opens the gu-meal app. What shows up?"
+  options={[
+    { label: "A", text: "The new version right away, since Vercel already has it on the shelf" },
+    { label: "B", text: "Still the old version; this time the app saves the new one, and it appears on the next open" },
+    { label: "C", text: "A blank screen until the `build` runs again" },
+    { label: "D", text: "The new page, but with old data" },
+  ]}
+  answer="B"
+  explanation="To open fast, the app first uses the copy of the page saved on the phone and fetches the new version in the meantime, so the new version appears one open later. A ignores the saved copy the app uses first. C is wrong because the `build` has already finished. D mixes up the page and the data: the data always comes fresh from `/api/data`, whichever version the page is."
+/>
+
+---
+
+## Boss level: Add a new feature to gu-meal
+
+<LevelUpProgress current={7} total={7} title="gu-meal teardown log" />
+
+Across the five routes, gu-meal sticks to three rules:
+
+1. **The whole page is in the user's hands.** Static files are recipes handed to every customer, and every line on them is visible.
+2. **Keys never leave the server.** Anything that needs a key is done by a Function on Vercel's side; the key sits in environment variables, and only the result goes back to the page.
+3. **Data and code travel separately.** Logging a meal is just one more commit and needs no rebuild; only code changes need a `build`.
+
+Say ShroomDog wants to add a button to gu-meal: take a photo of a meal and send it to an AI service that estimates the calories. That AI service charges per call and needs a paid API key.
+
+<LevelUpQuiz
+  question="Where should this paid API key live, and who should call the AI service?"
+  options={[
+    { label: "A", text: "Write the key into `index.html` and let the page call the AI service directly; it's the simplest" },
+    { label: "B", text: "Store the key as a data file in the GitHub repo; the page reads it through `/api/data` and then makes the call" },
+    { label: "C", text: "Put the key in Vercel's environment variables and add a new Function (say `/api/estimate`) that calls the AI; the page only sends the photo and gets the result" },
+    { label: "D", text: "Assemble the key into the page during the `build`, so it's not in the repo" },
+  ]}
+  answer="C"
+  explanation="This is exactly the `/api/data` pattern: the key stays on the server, the Function runs the errand, and the page only gets the result. A prints the key on everyone's recipe, so anyone can run up ShroomDog's bill. B sends the key into the page through `/api/data`, which ends just like A, plus an extra copy sits in the repo. D is the sneakiest: what the `build` assembles is exactly the page that gets sent to phones, so the key still goes out with the recipe."
+/>
+
+What happens with option A is covered in [Lv-02](/posts/levelup-20260213-02-opensource-ai-collaboration/) (in Chinese): when the browser carries the key and calls the AI directly, the key is right there in the developer tools' `Network` tab.
+
+<LevelUpQuiz
+  question="In one commit, Claude edits a meal in `data/` and also fixes one line of the page's code. What happens after it's pushed to GitHub?"
+  options={[
+    { label: "A", text: "Only one line of code changed, so Vercel skips the `build`" },
+    { label: "B", text: "It touched `data/`, so Vercel only updates the data and doesn't rebuild the site" },
+    { label: "C", text: "Code changed, so Vercel runs the `build` as usual; the app still shows the old version on the next open, and switches to the new one the time after" },
+    { label: "D", text: "The commit mixes two kinds of change, so GitHub rejects it" },
+  ]}
+  answer="C"
+  explanation="Vercel's check only cancels a rebuild when everything changed is on its allow list (data, docs and the like). Page code isn't on the list, so changing even one line still triggers a `build`, and the app switches over one open later, by Level 6's rules. The meal comes back as usual through `/api/data` on the next open. A and B both get the check's condition backwards. D is wrong because GitHub doesn't care what a commit mixes together."
+/>
+
+These traps aren't unique to gu-meal. In [MP-235](/en/posts/en-mp-235-20260403-type-karpathy-code-ikea/), [Karpathy](/en/glossary#andrej-karpathy) deployed MenuGen (snap a photo of a menu, get a picture generated for every dish) to Vercel, and the site just wouldn't work. Karpathy asked Claude, asked ChatGPT, read the docs and searched for an hour before realizing the API keys were still sitting in the local `.env.local` and hadn't gone along, and had to be added one by one as environment variables in the Vercel project settings. The GitHub repo was private, yet Vercel deployed the unfinished project to a public, easy-to-guess URL. The first is a safe that never got moved into the shop; the second is a door that has no guard yet.

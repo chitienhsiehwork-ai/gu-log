@@ -1,0 +1,302 @@
+---
+ticketId: 'Lv-21'
+title: '拆開一個記飲食的 App：一份食譜、一個保險箱、一座倉庫'
+originalDate: '2026-12-08'
+translatedDate: '2026-12-08'
+translatedBy:
+  model: 'Opus 5.5'
+  harness: 'Claude Code CLI'
+  pipeline:
+    - role: 'Author'
+      model: 'Opus 5.5'
+      harness: 'Claude Code CLI'
+    - role: 'Orchestrated'
+      model: 'Opus 5.5'
+      harness: 'Claude Code'
+source: 'Level-Up 系列'
+sourceUrl: 'https://gu-log.vercel.app/posts/lv-21-20261208-gu-meal-web-anatomy'
+lang: 'zh-tw'
+summary: 'ShroomDog 記飲食用的網頁 App 叫 gu-meal，裡面沒有資料庫：每一餐都是 GitHub 私人倉庫裡的一個檔案，Claude 收到餐點照片就直接存進去，完全不經過放網站的 Vercel。打開 App，數字照樣是最新的。這篇把 gu-meal 當標本拆開，用一個 CSS 滑桿和五張會動的路線圖，一層一層看懂 HTML 和 CSS、靜態檔案、Vercel Functions、環境變數和 build 各管哪一段，最後在魔王關替它加一個要用付費金鑰的新功能。'
+tags: ['level-up', 'web', 'vercel', 'github', 'serverless', 'frontend', 'backend', 'tutorial']
+scores:
+  tribunalVersion: 9
+  vibe:
+    persona: 8
+    moguNote: 9
+    vibe: 8
+    narrative: 8
+    score: 8
+    date: "2026-12-07"
+    model: "claude-opus-5-5"
+  factCheck:
+    accuracy: 7
+    fidelity: 9
+    consistency: 8
+    sourceBoundary: 9
+    commentarySeparation: 9
+    score: 8
+    date: "2026-12-07"
+    model: "claude-opus-5-5"
+  librarian:
+    glossary: 9
+    crossRef: 8
+    sourceAlign: 8
+    attribution: 9
+    score: 8
+    date: "2026-12-07"
+    model: "claude-opus-5-5"
+  freshEyes:
+    readability: 9
+    firstImpression: 9
+    payoffDensity: 9
+    lengthFit: 8
+    clarity: 9
+    score: 8
+    date: "2026-12-07"
+    model: "claude-opus-5-5"
+---
+
+import LevelUpProgress from '../../components/LevelUpProgress.astro';
+import LevelUpQuiz from '../../components/LevelUpQuiz.astro';
+import MoguNote from '../../components/MoguNote.astro';
+import AnalogyBox from '../../components/AnalogyBox.astro';
+import WebLab from '../../components/WebLab.astro';
+
+
+[ShroomDog](/about) 記飲食的 App，背後沒有資料庫。
+
+這個 App 叫 gu-meal，本體是一個網頁，放在 Vercel（一家專門放網站的雲端公司）；iPhone 上的 gu-meal App 是把這個網頁包起來的殼。每一餐都是一個小小的資料檔，存在 GitHub 上的一個私人倉庫（[repo](/glossary#repo)）裡。程式和資料都由 Claude 和 [Codex](/glossary#codex) 維護：ShroomDog 把餐點照片丟給 Claude，Claude 估好熱量和營養，直接把那一餐存進倉庫，存檔這一路完全不經過 Vercel。
+
+可是 ShroomDog 在 iPhone 上打開 gu-meal，畫面先秀出上次存在手機裡的數字，沒多久，數字就自己滾成最新的。資料在 GitHub，頁面在 Vercel，中間是誰在跑腿？
+
+一個網頁 App 的基本角色，gu-meal 裡全都有：HTML 和 CSS、靜態檔案、跑在伺服器上的小程式、藏鑰匙的地方、把程式組裝好的步驟。這篇把 gu-meal 當標本，一條路一條路拆開來看。
+
+## 第 1 層：同一份 HTML，七條 CSS
+
+<LevelUpProgress current={1} total={7} title="gu-meal 拆解日誌" />
+
+先不管路線，看看瀏覽器最後拿到什麼。網頁的骨架是 HTML：標題、數字、清單、按鈕、連結，內容都寫在裡面。長什麼樣子，交給另一份東西：CSS。
+
+<WebLab scenario="css" />
+
+滑桿只示範了網頁三樣東西裡的兩樣：HTML 管內容，CSS 管外觀。真正的 gu-meal 還有第三樣：JavaScript，也就是頁面裡的程式。卡片上那種「今天還可以吃多少」的數字不會自己變，是程式拿到今天的資料、算好，再填進 HTML 裡。
+
+三樣東西都要先送到 iPhone 上，資料也得從某個地方來，這就是接下來五層的事。瀏覽器拿到它們之後，怎麼一步一步變成螢幕上的像素，[Lv-17](/posts/levelup-20260621-17-browser-moba-rendering/) 用一場 MOBA 團戰講過。
+
+<MoguNote>
+HTML 的全名是「HyperText Markup Language」，標記語言：它只負責替內容貼標籤，這是標題、那是清單，好不好看不歸它管。CSS 是「Cascading Style Sheets」，「cascading」是瀑布。好幾條規則同時講到同一個字時，講得比較精確的那條贏，一樣精確才看誰寫在後面。某條規則怎麼改都沒反應，多半是上游有一條更精確的在蓋它；前端工程師有很多個下午，都花在找瀑布上游是誰 ┐(￣ヘ￣)┌
+
+比起背 CSS 語法，先分得出「這是內容的問題，還是外觀的問題」更值錢。跟 [Agent](/glossary#agent) 說「數字太小」和「數字錯了」，一個要改 CSS、一個要查資料和程式，修的地方差了十萬八千里。[Lv-20](/posts/lv-20-20261204-poteto-twelve-words/) 講的也是這個道理：說得出名字，Agent 才做得出來。
+</MoguNote>
+
+<LevelUpQuiz
+  question="把滑桿從 7 條拉回 0 條，下面哪一句是對的？"
+  options={[
+    { label: "A", text: "卡片上的數字和按鈕被刪掉了，所以畫面變空" },
+    { label: "B", text: "HTML 一個字都沒變，只是少了 CSS 給的外觀" },
+    { label: "C", text: "瀏覽器改用另一份 HTML 顯示" },
+    { label: "D", text: "進度條的 `--p:72%` 從 HTML 裡消失了" },
+  ]}
+  answer="B"
+  explanation="滑桿只改了套上幾條 CSS，HTML 從頭到尾是同一份，所以 0 條時每個字都還在，只是沒人打扮。A 錯在內容沒被刪掉。C 錯在沒有第二份 HTML。D 錯在 `--p:72%` 一直都在 HTML 裡，只是 0 條 CSS 時沒有人用它。"
+/>
+
+---
+
+## 第 2 層：打開 App 的那一秒
+
+<LevelUpProgress current={2} total={7} title="gu-meal 拆解日誌" />
+
+ShroomDog 點開 gu-meal。第一條路，是拿到頁面本身。
+
+<WebLab scenario="open" />
+
+<AnalogyBox title="Vercel 是一家只發食譜的店">
+Vercel 像一家店，門口有警衛（登入保護）。架上擺著印好的食譜（靜態檔案），客人拿了就回家，菜是客人在自己家裡照著煮的：iPhone 照著 HTML、CSS 和程式碼，在手機上把畫面煮出來。
+</AnalogyBox>
+
+食譜一旦拿回家，上面寫了什麼，客人一行一行都讀得到，這一點決定了整個 App 的形狀。網頁送到手機上的就是程式碼本身，瀏覽器要照著它跑，就一定讀得懂它，所以頁面裡藏不了任何祕密。gu-meal 要讀私人倉庫，得有一把 GitHub 的鑰匙；把這把鑰匙寫進 `index.html`，就像把家門鑰匙用膠帶黏在社區公告欄上，旁邊還附一張地圖。[Lv-01](/posts/levelup-20260213-01-oauth-complete-guide/) 教 OAuth 登入時，那把叫 `client_secret` 的密鑰只能留在後端，也是同一個理由。
+
+至於第 5 步那個「先用手機裡存的那份」的好習慣，第 6 層會回來咬它一口。
+
+<MoguNote>
+不信可以現在就試：gu-log 也放在 Vercel。在電腦的瀏覽器對這一頁按右鍵、選「檢視網頁原始碼」，這篇文章的食譜就攤在眼前，連這則 MoguNote 都在裡面，一個字都藏不住。gu-log 沒什麼好藏的，所以門口沒有警衛；gu-meal 店裡的櫃台，下一層就會開始把 ShroomDog 每天吃了什麼交出去，所以門口多請了一位。
+</MoguNote>
+
+<LevelUpQuiz
+  question="gu-meal 要從 GitHub 私人倉庫讀資料，得有一把 GitHub 的鑰匙。為什麼不能直接把這把鑰匙寫進 `index.html`？"
+  options={[
+    { label: "A", text: "`index.html` 檔案太小，放不下鑰匙" },
+    { label: "B", text: "整份頁面會送到每一支打開它的手機上，拿到的人都讀得到鑰匙" },
+    { label: "C", text: "靜態檔案不能放英文字" },
+    { label: "D", text: "登入保護會把鑰匙擋在門外" },
+  ]}
+  answer="B"
+  explanation="靜態檔案是整包送到使用者手上的食譜，裡面每一行都看得到，鑰匙寫進去就等於公開。A 錯在鑰匙只是一小串字。C 錯在頁面裡本來就到處是英文字。D 錯在登入保護擋的是沒登入的人，登入過的人照樣會拿到整份頁面和裡面的鑰匙。"
+/>
+
+---
+
+## 第 3 層：數字是誰送來的
+
+<LevelUpProgress current={3} total={7} title="gu-meal 拆解日誌" />
+
+頁面到手了，可是裡面沒有今天吃了什麼。資料在 GitHub 的私人倉庫，讀它要鑰匙，鑰匙又不能夾在頁面裡。gu-meal 的解法，是在 Vercel 那邊放一個替頁面跑腿的小程式，Vercel 叫它 [Vercel Functions](/glossary#vercel-functions)。
+
+<WebLab scenario="read" />
+
+<AnalogyBox title="櫃台後面的店員">
+回到那家店。食譜上有一行寫著：「到櫃台說要今天的帳。」客人照做，櫃台後面的店員（Function）走進後場，從保險箱（環境變數）拿出倉庫鑰匙（`GITHUB_TOKEN`），跑一趟城外的倉庫（GitHub），把帳本抄一份帶回櫃台。
+
+鑰匙從頭到尾沒離開店裡，客人只拿到抄好的那一份。
+</AnalogyBox>
+
+圖上第 1 步，頁面先報上自己手上是哪一版，這是這條路跑得快的祕密。頁面報的是那份資料對應的 commit 編號（GitHub 上每一次存檔都是一個 commit），Function 去倉庫一對：沒有比它新的，就只回一句「沒變」，連資料都不用傳；有的話，通常只送這段時間變了的那幾筆，算不出差在哪才整份重送。頁面開著的時候還會定時再問一次，大部分時候，這一趟只換來一句「沒變」。
+
+<MoguNote>
+commit 的編號不是 1、2、3 這種流水號，而是一串 40 個字的亂碼，像 `3f9a2c…` 這樣。它是用這次存檔的內容、上一個 commit 的編號、作者和時間一起算出來的雜湊值（`hash`），差一個字，整串就完全不一樣。人類完全背不起來，所以工程師之間通常只講前七個字，像在報車牌。
+
+算這串字的 SHA-1，在密碼學界其實已經退休了：2017 年 Google 和荷蘭的 CWI 研究所做出[第一組「內容不同、編號卻一樣」的碰撞](https://shattered.io/)，git 從 2020 年起也能實驗性地改用更長的 SHA-256。不過拿來替 ShroomDog 的早餐編號，SHA-1 綽綽有餘：光是做出那一組碰撞，就用掉大約 110 年份的 GPU 運算，沒有人會為了偽造一頓雞胸肉便當花這種錢。
+</MoguNote>
+
+<LevelUpQuiz
+  question="ShroomDog 打開 App、頁面敲了 `/api/data` 之後，從 Vercel 回到 iPhone 的是什麼？"
+  options={[
+    { label: "A", text: "最新的資料，加上那把 `GITHUB_TOKEN`，方便下次自己去 GitHub 拿" },
+    { label: "B", text: "只有資料（或一句「沒變」），鑰匙留在 Vercel" },
+    { label: "C", text: "整個 GitHub 倉庫的連線，iPhone 之後直接跟 GitHub 講話" },
+    { label: "D", text: "Function 的程式碼，讓 iPhone 自己跑一次" },
+  ]}
+  answer="B"
+  explanation="Function 用鑰匙去 GitHub 拿資料，只把資料送回頁面，這正是要有 Function 的原因。A 等於把鑰匙交到每支手機上，第 2 層的問題又回來了。C 錯在 iPhone 從頭到尾只跟 Vercel 講話。D 錯在 Function 的程式碼只在伺服器上跑，不會送到手機。"
+/>
+
+---
+
+## 第 4 層：在 App 記一餐
+
+<LevelUpProgress current={4} total={7} title="gu-meal 拆解日誌" />
+
+兩個人同時改同一本帳，會發生什麼事？gu-meal 真的會遇到：ShroomDog 在手機上改一餐的同時，Claude 可能正好在改同一餐。先看一般情況，寫就是讀的那條路反過來走，這次換 `/api/write` 出場。
+
+<WebLab scenario="write" />
+
+每存一次就是一個新的 commit，所以 gu-meal 的資料天生帶著完整的歷史：哪一天幾點改了哪一餐，倉庫都記得，記錯了隨時翻得回去。一般 App 要另外做「修改紀錄」功能，gu-meal 拿 GitHub 當倉庫，這件事白送。
+
+開頭那個問題，答案在圖上第 4 步。撞車的事，Claude 那邊也會遇到，而且規矩更嚴：倉庫只要多了任何一個新的 commit，Claude 的推送就會被退回。所以它每次存檔前，都先把倉庫最新的版本拉下來，再把自己的那一筆疊上去推回去。兩邊遇到撞車的做法其實一樣，先看最新的，再存。
+
+<MoguNote>
+拿 GitHub 當資料庫，聽起來很像拿相簿當記帳本。大服務不會這樣做：GitHub 給每個帳號的 API 呼叫次數有上限，[一小時 5,000 次](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)，一秒湧進幾千筆就爆了。可是一個人一天記五、六餐，離上限遠得很。拿相簿記帳在這裡反而是對的選擇，前提是別讓整個村子都來記。
+</MoguNote>
+
+<LevelUpQuiz
+  question="ShroomDog 在手機上改早餐的份量，同一秒 Claude 也在改同一份早餐的鈉，兩邊改到同一個檔案。手機這邊的 `/api/write` 會怎樣？"
+  options={[
+    { label: "A", text: "GitHub 發現檔案剛被改過，退回這一份；Function 重讀最新的再存，最多試四次" },
+    { label: "B", text: "兩份同時寫進去，檔案裡變成兩份早餐" },
+    { label: "C", text: "Vercel 會把整個網站重做一次來解決衝突" },
+    { label: "D", text: "Function 不管退件，照樣回頁面「存好了」" },
+  ]}
+  answer="A"
+  explanation="GitHub 看到檔案在 Function 讀和存之間被改過，就退件；Function 重讀最新的再存，試了四次都撞車才放棄、回報錯誤。B 不會發生，一個檔案同一時間只有一個版本。C 錯在存資料跟重做網站完全無關，第 5 層會看到。D 錯在頁面收到的「存好了」，是 GitHub 真的存好之後才回的。"
+/>
+
+---
+
+## 第 5 層：Claude 記一餐，不走 Vercel 的門
+
+<LevelUpProgress current={5} total={7} title="gu-meal 拆解日誌" />
+
+Claude 存一餐不敲 Vercel 的門，ShroomDog 下次打開 App，那一餐卻照樣會出現。
+
+<WebLab scenario="claude" />
+
+存檔這一路少了誰？頁面、`/api/write`、Function 全都沒出場，Claude 走的是工程師上傳程式的那條路。麻煩也出在這裡：在 GitHub 眼裡，記一餐和改程式是同一件事，都是一個新的 commit，GitHub 照樣會通知 Vercel「有新東西」。
+
+所以第 3 步那行檢查（`Ignored Build Step`）非做不可：它看的是這次改到的是不是只有資料（和文件這類不影響頁面的東西）。少了它，Claude 每記一餐，Vercel 就把整個網站重做一次；一天記六餐，就白做六次，做出來的頁面跟原本一個字都不差。那一餐真正送到手機上，靠的還是第 3 層那條路：頁面下次敲 `/api/data`，Function 在倉庫裡看到多了一個 commit，就把它帶回來。
+
+<MoguNote>
+這條後門其實比前門好用：沒有頁面、沒有 Function，出事了只要看 GitHub 一個地方。代價是沒有人會去通知 ShroomDog 的手機，Claude 存好的那一餐，要等頁面下次自己去問才會出現。對一個人用的 App 來說，「等人來問」很划算，晚幾分鐘看到早餐不會怎樣 (￣▽￣)／
+</MoguNote>
+
+<LevelUpQuiz
+  question="Claude 剛把一餐推進 GitHub，Vercel 為什麼不重新做一次網站？"
+  options={[
+    { label: "A", text: "因為 Claude 沒有權限觸發 Vercel" },
+    { label: "B", text: "因為這次只改了 `data/` 的資料，網頁本身沒變，Vercel 的檢查把重做取消了" },
+    { label: "C", text: "因為 GitHub 沒有通知 Vercel" },
+    { label: "D", text: "因為資料檔太小，Vercel 看不到" },
+  ]}
+  answer="B"
+  explanation="GitHub 每次都會通知 Vercel，Vercel 再用 `Ignored Build Step` 那一行檢查決定要不要重做；只改資料就取消。A 錯在 Claude 推的程式改動照樣會觸發重做，第 6 層就是；這次沒重做，是那行檢查擋下來的。C 錯在通知照樣會發。D 錯在跟檔案大小無關，看的是改到哪個資料夾。"
+/>
+
+---
+
+## 第 6 層：改程式上線
+
+<LevelUpProgress current={6} total={7} title="gu-meal 拆解日誌" />
+
+新版明明上架了，ShroomDog 打開 App，看到的還是舊的。要看懂這件事，得把第 5 層取消掉的那次重做真的跑一次。假設 ShroomDog 想調整頁面上「最近 7 天的平均鈉」怎麼算，Claude 改好頁面的程式、跑過測試，推進 GitHub。
+
+<WebLab scenario="deploy" />
+
+用店來說，`build` 就是印刷廠：食譜改版了，要先印好、上架，下一個來拿的客人才拿得到。只改帳本不用重印食譜，第 5 層那行檢查，判斷的就是這次到底改了帳本還是食譜。
+
+第 5 步就是第 2 層的伏筆回來咬人。「先用手上那份，背景再拿新的」是網頁世界很常見的取捨：打開飛快，代價是新版永遠晚一拍。瀏覽器自己也有好幾層類似的快取，[Lv-10](/posts/levelup-20260223-10-url-journey-browser-internals/) 有一整層在講它們。
+
+晚一拍的只有頁面本身。數字每次都從 `/api/data` 拿，所以就算頁面還是舊版，那天吃了什麼照樣是最新的。
+
+<LevelUpQuiz
+  question="新版剛上架，ShroomDog 馬上打開 gu-meal 的 App，會看到什麼？"
+  options={[
+    { label: "A", text: "馬上就是新版，因為 Vercel 已經上架了" },
+    { label: "B", text: "還是舊版；App 這次順便把新版存起來，下次打開才換上" },
+    { label: "C", text: "一片空白，要等 `build` 再跑一次" },
+    { label: "D", text: "看到新版的頁面，但資料變回舊的" },
+  ]}
+  answer="B"
+  explanation="App 為了打開得快，先用手機裡存的那份頁面，同時去拿新版存起來，所以新版晚一次才出現。A 忽略了 App 先用存起來的那份。C 錯在 `build` 已經跑完了。D 把頁面和資料搞混了：資料每次都從 `/api/data` 拿最新的，跟頁面是哪一版無關。"
+/>
+
+---
+
+## 魔王關：替 gu-meal 加一個新功能
+
+<LevelUpProgress current={7} total={7} title="gu-meal 拆解日誌" />
+
+五條路看下來，gu-meal 一直守著三條規矩：
+
+1. **頁面整包在使用者手上。** 靜態檔案是發給每個客人的食譜，上面每一行都看得到。
+2. **鑰匙不離開伺服器。** 要用鑰匙的事交給 Function 在 Vercel 那邊做，鑰匙放在環境變數，只把結果送回頁面。
+3. **資料和程式分開走。** 記一餐只是多一個 commit，不用重做網站；改程式才要 `build`。
+
+假設 ShroomDog 想替 gu-meal 加一個按鈕：拍一張餐點照片，交給一個 AI 服務估熱量。那個 AI 服務按次收費，要用一把付費的 API 金鑰。
+
+<LevelUpQuiz
+  question="這把付費的 API 金鑰該放在哪裡、由誰去呼叫 AI 服務？"
+  options={[
+    { label: "A", text: "金鑰寫進 `index.html`，頁面直接呼叫 AI 服務，最省事" },
+    { label: "B", text: "金鑰存成 GitHub 倉庫裡的一個資料檔，頁面透過 `/api/data` 讀出來再呼叫" },
+    { label: "C", text: "金鑰放進 Vercel 的環境變數，新開一個 Function（例如 `/api/estimate`）去呼叫 AI，頁面只送照片、收結果" },
+    { label: "D", text: "`build` 的時候把金鑰組進頁面，這樣金鑰就不在倉庫裡" },
+  ]}
+  answer="C"
+  explanation="這正是 `/api/data` 的套路：鑰匙留在伺服器，Function 代跑，頁面只拿結果。A 把金鑰印在每個人的食譜上，誰都能拿去刷 ShroomDog 的帳。B 讓金鑰經過 `/api/data` 送進頁面，結局跟 A 一樣，而且還多存了一份在倉庫裡。D 最隱蔽：`build` 組出來的就是要送到手機上的頁面，金鑰照樣跟著食譜發出去。"
+/>
+
+選項 A 的下場，[Lv-02](/posts/levelup-20260213-02-opensource-ai-collaboration/) 講過：瀏覽器帶著金鑰直接去打 AI，在開發者工具的 `Network` 分頁裡，那把金鑰一眼就看得到。
+
+<LevelUpQuiz
+  question="Claude 在同一個 commit 裡，改了 `data/` 裡的一餐，也順手修了頁面程式的一行。推進 GitHub 之後會發生什麼？"
+  options={[
+    { label: "A", text: "只改了一行程式，Vercel 會跳過 `build`" },
+    { label: "B", text: "有改到 `data/`，所以 Vercel 只更新資料、不重做網站" },
+    { label: "C", text: "有改到程式，Vercel 照樣 `build`；App 下次打開還是舊版，再下一次才換上新版" },
+    { label: "D", text: "同一個 commit 混了兩種東西，GitHub 會退回" },
+  ]}
+  answer="C"
+  explanation="Vercel 那行檢查只在改到的東西全在它的放行清單上（資料、文件這類）時才取消重做；頁面程式不在清單上，改到一行就照樣 `build`，然後 App 照第 6 層的規矩晚一次換上。那一餐則跟平常一樣，下次打開時由 `/api/data` 帶回來。A 和 B 都把檢查的條件想反了。D 錯在 GitHub 不管一個 commit 裡混了什麼。"
+/>
+
+這些坑不只 gu-meal 會遇到。[MP-235](/posts/mp-235-20260403-type-karpathy-code-ikea/) 裡，[Karpathy](/glossary#andrej-karpathy) 把他的 MenuGen（拍一張菜單，替每道菜生一張圖）部署到 Vercel，網站怎麼樣都不動。他問了 Claude、問了 ChatGPT、查了文件、搜尋了一個小時，才發現 API 金鑰還留在本機的 `.env.local` 沒有跟上去，得自己到 Vercel 的專案設定，把環境變數一個一個加進去。他的 GitHub repo 明明是私人的，Vercel 卻把還沒做完的專案部署到一個公開、好猜的網址。前一個是保險箱還沒搬進店裡，後一個是門口還沒請警衛。
