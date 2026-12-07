@@ -259,9 +259,9 @@ export function setupRouteLab(root: HTMLElement) {
       const tw = Math.min(w, Math.max(...ui.nodes[id].map((s) => textWidth(s, f1))) + 10);
       return [x + w / 2 - tw / 2 - 3, y + h / 2 - f1 - 9, tw + 6, f1 + f2 + 22];
     });
-    // 「Vercel 伺服器」是一直都在的小字，被蓋到比被擋到邊上更明顯，所以算三倍。
+    // 「Vercel 伺服器」是一直都在的小字，被蓋到很顯眼，所以重重扣分。
     const region = regionWords();
-    words.push(region, region, region);
+    for (let i = 0; i < 20; i++) words.push(region);
     const boxes = ROUTE_NODES.map(box);
     const line: Pt[] = [];
     for (let t = 0; t <= 1.0001; t += 0.04) line.push(along(path, t).cur);
