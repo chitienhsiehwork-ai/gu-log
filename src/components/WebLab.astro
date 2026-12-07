@@ -1,0 +1,130 @@
+---
+/**
+ * WebLab — 文章裡的「網頁拆解實驗室」。兩種玩法：
+ *   <WebLab scenario="css" />：七條 CSS 一條一條加在同一份 HTML 上，看外觀怎麼變。
+ *   <WebLab scenario="read" />：iPhone、Vercel、GitHub 之間的路線動畫，一次一個情境
+ *     （open / read / write / claude / deploy）。
+ * 文案在 ./web-lab/copy-*.ts，畫面上的字跟著網址選中文或英文（/en/ 開頭是英文）。
+ * 每個情境的文字也畫進一份藏起來的清單，給 Markdown 匯出和瀏覽器端的程式讀。
+ */
+import { splitInlineCode } from '../lib/inline-code';
+import { CARD_BAR_PERCENT, CSS_RULES, ROUTE_SCENARIOS, webLabCopy } from './web-lab/copy';
+import type { RouteStep, WebLabScenario } from './web-lab/copy';
+import { webLabUi } from './web-lab/ui';
+import './web-lab/web-lab.css';
+
+interface Props {
+  scenario: WebLabScenario;
+}
+
+const { scenario } = Astro.props;
+if (scenario !== 'css' && !(ROUTE_SCENARIOS as readonly string[]).includes(scenario)) {
+  throw new Error(`WebLab: unknown scenario "${scenario}"`);
+}
+const lang = Astro.url.pathname.startsWith('/en/') ? 'en' : 'zh';
+const copy = webLabCopy(lang);
+const ui = webLabUi(lang);
+const css = copy.css;
+const route = scenario === 'css' ? null : copy.route[scenario];
+const head = route ?? css;
+const items: Array<Partial<RouteStep> & { lead: string; body: string }> = route
+  ? route.steps.map((step) => ({ ...step, lead: step.tok, body: step.text }))
+  : css.say.map(([lead, body]) => ({ lead, body }));
+const cardData = JSON.stringify({ ...css.card, percent: CARD_BAR_PERCENT });
+---
+
+<figure class="web-lab" data-markdown-adapter="web-lab" data-scenario={scenario} data-lang={lang}>
+  <figcaption class="web-lab-head">
+    <span class="web-lab-title">{head.title}</span><span class="web-lab-hint">{head.hint}</span>
+  </figcaption>
+  {
+    route ? (
+      <div class="web-lab-route">
+        <div class="web-lab-stage" role="img" aria-label={ui.stageLabel} />
+        <div class="web-lab-prog" aria-hidden="true">
+          <i />
+        </div>
+        <p class="web-lab-cap" aria-live="polite" />
+        <div class="web-lab-ctl">
+          <button type="button" class="web-lab-prev" aria-label={ui.prev} disabled>
+            ‹
+          </button>
+          <button type="button" class="web-lab-play">
+            {ui.play}
+          </button>
+          <button type="button" class="web-lab-next" aria-label={ui.next}>
+            ›
+          </button>
+          <span class="web-lab-count" />
+          <span class="web-lab-dots" role="group" aria-label={ui.stepsLabel} />
+        </div>
+      </div>
+    ) : (
+      <div class="web-lab-css">
+        <div class="web-lab-browser" role="group" aria-label={css.browserLabel}>
+          <div class="web-lab-chrome" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <span>{css.url}</span>
+          </div>
+          <div class="web-lab-view">
+            <div class="web-lab-host" data-card={cardData} inert />
+          </div>
+        </div>
+        <div class="web-lab-code" role="group" aria-label={css.codeLabel}>
+          <div class="web-lab-rule web-lab-none">
+            <div class="web-lab-why">{css.none}</div>
+          </div>
+          {CSS_RULES.map((rule, index) => (
+            <div class="web-lab-rule" data-i={index}>
+              <div class="web-lab-why">
+                {index + 1}. {css.why[index]}
+              </div>
+              <pre>{rule}</pre>
+            </div>
+          ))}
+        </div>
+        <p class="web-lab-say" aria-live="polite" />
+        <div class="web-lab-cbar">
+          <button type="button" class="web-lab-prev" aria-label={css.fewer} disabled>
+            ‹
+          </button>
+          <input
+            type="range"
+            min="0"
+            max={CSS_RULES.length}
+            value="0"
+            step="1"
+            aria-label={css.sliderLabel}
+          />
+          <button type="button" class="web-lab-next" aria-label={css.more}>
+            ›
+          </button>
+        </div>
+      </div>
+    )
+  }
+  <ol class="web-lab-text" hidden>
+    {
+      items.map((item) => (
+        <li data-edges={item.edges} data-pulse={item.pulse} data-color={item.color}>
+          <strong>{item.lead}</strong>{' '}
+          {splitInlineCode(item.body).map((part) =>
+            part.code ? <code>{part.text}</code> : part.text
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</figure>
+
+<script>
+  import { setupCssLab } from './web-lab/css-lab-client';
+  import { setupRouteLab } from './web-lab/route-lab-client';
+
+  document.querySelectorAll<HTMLElement>('.web-lab').forEach((root) => {
+    if (root.dataset.scenario === 'css') setupCssLab(root);
+    else setupRouteLab(root);
+  });
+</script>

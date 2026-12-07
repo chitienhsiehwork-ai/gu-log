@@ -166,6 +166,17 @@ const FIXTURES = {
       <canvas class="feel-diff-canvas" tabindex="0" aria-label="Tap" data-start="Start"></canvas>
       <p class="feel-diff-hint">Tap to jump.</p>
     </figure>`,
+  'web-lab': `
+    <figure class="web-lab" data-markdown-adapter="web-lab" data-scenario="read" data-lang="zh">
+      <figcaption class="web-lab-head">
+        <span class="web-lab-title">Read</span><span class="web-lab-hint">Press play</span>
+      </figcaption>
+      <div class="web-lab-route"><div class="web-lab-stage"></div><button>Play</button></div>
+      <ol class="web-lab-text" hidden>
+        <li data-edges="phone-gate -gate-fn" data-color="blue"><strong>Page</strong> Knock <code>/api/data</code>.</li>
+        <li data-pulse="fn" data-color="gold"><strong>Function</strong> Wakes up.</li>
+      </ol>
+    </figure>`,
 };
 
 for (const [adapter, markup] of Object.entries(FIXTURES)) {
@@ -315,5 +326,26 @@ test('feel-diff accepts the button panel in place of the canvas, and its control
   );
   assert.doesNotThrow(() =>
     assertRenderedAdapterDomContract(fixture(panel), { sourceName: 'feel-diff-panel.html' })
+  );
+});
+
+test('web-lab draws the body its scenario asks for, and its step list stays plain text', () => {
+  const css = FIXTURES['web-lab']
+    .replace('data-scenario="read"', 'data-scenario="css"')
+    .replace('class="web-lab-route"', 'class="web-lab-css"');
+  assert.doesNotThrow(() =>
+    assertRenderedAdapterDomContract(fixture(css), { sourceName: 'web-lab-css.html' })
+  );
+
+  const mismatch = FIXTURES['web-lab'].replace('data-scenario="read"', 'data-scenario="css"');
+  assert.throws(
+    () => assertRenderedAdapterDomContract(fixture(mismatch), { sourceName: 'web-lab-mix.html' }),
+    /web-lab body disagrees with data-scenario/
+  );
+
+  const link = FIXTURES['web-lab'].replace('Wakes up.', '<a href="/x">Wakes</a> up.');
+  assert.throws(
+    () => assertRenderedAdapterDomContract(fixture(link), { sourceName: 'web-lab-link.html' }),
+    /unknown direct child <a>/
   );
 });

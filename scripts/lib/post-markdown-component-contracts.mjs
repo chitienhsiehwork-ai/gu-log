@@ -13,6 +13,7 @@ export const COMPONENT_ADAPTERS = Object.freeze({
   PostVideo: 'post-video',
   DiffBlock: 'diff-block',
   FeelDiff: 'feel-diff',
+  WebLab: 'web-lab',
 });
 
 export const COMPONENT_PROP_CONTRACTS = Object.freeze({
@@ -88,6 +89,11 @@ export const COMPONENT_PROP_CONTRACTS = Object.freeze({
     children: 'forbidden',
   },
   FeelDiff: {
+    props: { scenario: 'string' },
+    required: ['scenario'],
+    children: 'forbidden',
+  },
+  WebLab: {
     props: { scenario: 'string' },
     required: ['scenario'],
     children: 'forbidden',

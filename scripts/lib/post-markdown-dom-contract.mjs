@@ -13,6 +13,7 @@ import {
   hasIdentity,
   assertNode,
 } from './dom-contract-schema.mjs';
+import { webLabRoot } from './post-markdown-web-lab.mjs';
 
 const plainSpan = node('span');
 const plainStrong = node('strong');
@@ -613,6 +614,7 @@ const ADAPTER_CONTRACTS = Object.freeze({
   'post-video': postVideoRoot,
   'diff-block': diffRoot,
   'feel-diff': feelDiffRoot,
+  'web-lab': webLabRoot,
 });
 
 /**

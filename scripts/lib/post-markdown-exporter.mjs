@@ -11,6 +11,7 @@ import {
   COMPONENT_PROP_CONTRACTS,
 } from './post-markdown-component-contracts.mjs';
 import { assertRenderedAdapterDomContract } from './post-markdown-dom-contract.mjs';
+import { projectWebLab } from './post-markdown-web-lab.mjs';
 import {
   TAKEN_DOWN_STATUS,
   getNeutralSummary,
@@ -607,16 +608,10 @@ function projectChildren(node, context) {
     .join('');
 }
 
-function projectMoguNote(node, context) {
-  const prefix = requiredByClass(node, 'mogu-prefix', 'Mogu prefix', context);
-  const content = requiredByClass(node, 'mogu-note-content', 'Mogu content', context);
-  const body = compactBlocks(projectChildren(content, context));
-  return `${markdownBlockquote(`**${escapeInline(visibleText(prefix))}**\n\n${body}`)}\n\n`;
-}
-
-function projectShroomDogNote(node, context) {
-  const prefix = requiredByClass(node, 'shroomdog-prefix', 'ShroomDog prefix', context);
-  const content = requiredByClass(node, 'shroomdog-note-content', 'ShroomDog content', context);
+// MoguNote 和 ShroomDogNote 長一樣：粗體前綴加內文，投影成同一種引言。
+function projectNote(node, context, kind, label) {
+  const prefix = requiredByClass(node, `${kind}-prefix`, `${label} prefix`, context);
+  const content = requiredByClass(node, `${kind}-note-content`, `${label} content`, context);
   const body = compactBlocks(projectChildren(content, context));
   return `${markdownBlockquote(`**${escapeInline(visibleText(prefix))}**\n\n${body}`)}\n\n`;
 }
@@ -802,8 +797,8 @@ function projectFeelDiff(node, context) {
 }
 
 const RENDERED_ADAPTERS = Object.freeze({
-  'mogu-note': projectMoguNote,
-  'shroomdog-note': projectShroomDogNote,
+  'mogu-note': (node, context) => projectNote(node, context, 'mogu', 'Mogu'),
+  'shroomdog-note': (node, context) => projectNote(node, context, 'shroomdog', 'ShroomDog'),
   toggle: projectToggle,
   'level-up-progress': projectProgress,
   'level-up-quiz': projectQuiz,
@@ -813,6 +808,7 @@ const RENDERED_ADAPTERS = Object.freeze({
   'post-video': projectPostVideo,
   'diff-block': projectDiff,
   'feel-diff': projectFeelDiff,
+  'web-lab': projectWebLab,
 });
 
 function projectList(node, context, ordered) {
