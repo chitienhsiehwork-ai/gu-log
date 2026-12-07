@@ -259,8 +259,9 @@ export function setupRouteLab(root: HTMLElement) {
       const tw = Math.min(w, Math.max(...ui.nodes[id].map((s) => textWidth(s, f1))) + 10);
       return [x + w / 2 - tw / 2 - 3, y + h / 2 - f1 - 9, tw + 6, f1 + f2 + 22];
     });
-    const [rx, ry, rw, rh] = regionLabel();
-    words.push([rx - 6, ry - 3, rw + 12, rh + 6]);
+    // 「Vercel 伺服器」是一直都在的小字，被蓋到比被擋到邊上更明顯，所以算三倍。
+    const region = regionWords();
+    words.push(region, region, region);
     const boxes = ROUTE_NODES.map(box);
     const line: Pt[] = [];
     for (let t = 0; t <= 1.0001; t += 0.04) line.push(along(path, t).cur);
@@ -290,9 +291,13 @@ export function setupRouteLab(root: HTMLElement) {
     let bestScore = Infinity;
     for (const off of offsets) {
       let score = Math.hypot(off[0], off[1]) * 40 * totalWeight;
+      // 舞台邊會把對白框往內推。推的量整段一樣就沒事（框跟著小球平移）；
+      // 推的量一路在變，框就會停在邊上、等小球走遠才跟上，看起來像在晃。
+      const shifts: Pt[] = [];
       for (const [[px, py], weight] of samples) {
         if (score >= bestScore) break;
         const [cx, cy] = clampLabel(px + off[0], py + off[1], lw, lh);
+        shifts.push([cx - px - off[0], cy - py - off[1]]);
         const rect: Box = [cx - lw / 2, cy - lh / 2, lw, lh];
         let cost = words.reduce((sum, b) => sum + overlap(rect, b), 0) * 40;
         cost += boxes.reduce((sum, b) => sum + overlap(rect, b), 0) * 0.5;
@@ -300,6 +305,10 @@ export function setupRouteLab(root: HTMLElement) {
         cost += line.filter(([lx, ly]) => overlap(rect, [lx - 3, ly - 3, 6, 6]) > 0).length * 400;
         score += cost * weight;
       }
+      if (shifts.length < samples.length) continue; // 半路就已經比目前最好的差
+      const spread = (k: 0 | 1) =>
+        Math.max(...shifts.map((p) => p[k])) - Math.min(...shifts.map((p) => p[k]));
+      score += (spread(0) + spread(1)) * 600 * totalWeight;
       if (score < bestScore) {
         bestScore = score;
         best = off;
@@ -314,6 +323,17 @@ export function setupRouteLab(root: HTMLElement) {
     const r = box('region');
     const w = textWidth(ui.region, regionSize()) + 6;
     return [r[0] + 8, wide ? r[1] + 4 : r[1] + r[3] - 24, w, 20];
+  };
+  // 「Vercel 伺服器」實際畫出來佔的位置（量不到就用估的），對白框要避開它。
+  const regionWords = (): Box => {
+    try {
+      const b = svg.querySelector<SVGTextElement>('.wl-region text')?.getBBox();
+      if (b && b.width) return [b.x - 4, b.y - 2, b.width + 8, b.height + 4];
+    } catch {
+      // 還沒排版（例如藏起來的時候）就量不到，改用估的。
+    }
+    const [rx, ry, rw, rh] = regionLabel();
+    return [rx - 6, ry - 3, rw + 12, rh + 6];
   };
   const clampLabel = (x: number, y: number, lw: number, lh: number): Pt => [
     Math.max(lw / 2 + 4, Math.min(W - lw / 2 - 4, x)),

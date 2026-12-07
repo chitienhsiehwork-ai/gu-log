@@ -1,16 +1,9 @@
 import { expect, test } from './fixtures';
-import type { Locator } from '@playwright/test';
 
 // WebLab：CSS 滑桿和五段路線動畫。用不靠文章 slug 的 fixture 頁測，時間用假時鐘推。
 const FIXTURE = '/artifacts/web-lab-fixture/';
 
 test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
-
-const translate = async (el: Locator) => {
-  const value = (await el.getAttribute('transform')) ?? '';
-  const [x, y] = (value.match(/-?[\d.]+/g) ?? []).map(Number);
-  return [x, y];
-};
 
 test.describe('WebLab', () => {
   test.beforeEach(async ({ page }) => {
@@ -77,14 +70,16 @@ test.describe('WebLab', () => {
     const lab = page.locator('.web-lab[data-scenario="claude"]');
     await lab.scrollIntoViewIfNeeded();
     await lab.locator('.web-lab-next').tap();
-    const tok = lab.locator('.wl-tok');
-    const label = lab.locator('.wl-lab');
     const offsets: number[][] = [];
     const tokens: number[][] = [];
     for (let i = 0; i < 4; i++) {
       await page.clock.runFor(180);
-      const [tx, ty] = await translate(tok);
-      const [lx, ly] = await translate(label);
+      // 小球和對白框要在同一個時間點讀，中間不能讓動畫多跑一格。
+      const [[tx, ty], [lx, ly]] = await lab.evaluate((el) =>
+        ['.wl-tok', '.wl-lab'].map((q) =>
+          (el.querySelector(q)?.getAttribute('transform') ?? '').match(/-?[\d.]+/g)!.map(Number)
+        )
+      );
       tokens.push([tx, ty]);
       offsets.push([Math.round(lx - tx), Math.round(ly - ty)]);
     }
