@@ -1,35 +1,23 @@
-# Implementation Understanding Loop
+# 實作前後的理解流程
 
-這是 `level-up` 的 implementation mode 總覽。它把任務切成 pre / during / post 三段，用來暴露 unknowns、保留決策脈絡、確認 user 在 merge/push 前真的理解關鍵改動。
+## 何時使用
 
-## 何時觸發
+- 中大型或不熟悉的任務、多個 agent 接力，或改動資料模型、介面、架構、使用者看得到的行為、共用規則、技能或工作流程時，主動做實作前確認。使用者明確要求計畫、決策檢視、實作說明或測驗時，直接做他要的部分。
+- 小而安全、規格清楚且沒有待決定事項的修補直接做。別為了上課耽誤工作。
+- 合併或推送前，改動資料模型、架構、使用者看得到的行為或共用規則時，主動提議做理解測驗。改動型別、介面、權限、資料遷移或跨 agent 流程，通常也值得提議。使用者若跳過，不改學習紀錄或主題狀態，照一般審查與推送流程繼續。
 
-- 陌生 codebase、陌生技術、長任務、多 agent 接力。
-- 會改 data model、type/API contracts、architecture、user-facing behavior。
-- guardrail / SSOT / prompt / skill / workflow 這類會改變 agent 行為的檔案。
-- user 明確要求 implementation plan、decision review、post-implementation note、merge-readiness quiz。
+## 實作前（preflight）
 
-## 何時不要
+先從需求和現有資料釐清目標與成功標準。只問會改變做法、還沒確認的事。先談設計取捨，再看資料一致性、遷移、權限、故障和復原風險。需要他決定時，依 [決策規則](mcq-and-response.md) 確認。
 
-- typo、純格式化、機械 rename、低風險小 patch。
-- user 已明確要求只做狹窄修補，且沒有架構或使用者可見決策。
-- 已有清楚 spec、diff 很小、review 不需要額外理解材料。
+計畫分清楚已確認的決定、還沒查清的事和各自的影響，再列實作步驟與驗證方式。單純搬檔、改名放最後。
 
-## 共同原則
+## 實作中
 
-- **Decisions-first, mechanics-last**：先放 user 最可能想改或想審的決策，機械性重構沉底。
-- Pre 示例：`Write an implementation plan, but lead with the decisions most likely to change: data model, type/API contracts, and user-facing behavior.`
-- Post 示例：`Write a post-implementation note, but lead with design choices, data model, interfaces, and user-facing behavior; bury mechanical refactoring at the bottom.`
+偏離計畫、做了保守假設，或自行決定了會影響審查的事，就記在既有的 PR、報告或交接裡。長任務或跨 agent 接力才另開筆記。
 
-## 三段如何串起來
+## 實作後（debrief）
 
-- **Pre**：把 unknown unknowns 變成可決策的 known unknowns，產出 decisions-first implementation plan。
-- **During**：如果偏離 plan、做保守假設、或遇到會影響 review 的決策，記在既有 PR body / report / handoff note；長任務或多 agent 接力才開獨立 notes。
-- **Post**：用 during 的決策紀錄加上 diff 當素材，產出 decisions-first 理解報告與 quiz。
+對照需求、實際差異、測試和審查結果，先談實作中記下的決定。說清楚實際選了什麼、理由和代價，讓他有機會重新決定。維持原選擇就是接受這項取捨；推翻就列為待修正，不當作答錯。
 
-## Mode Boundaries
-
-`SKILL.md` 的 Reference Router 直接選擇各 mode；本檔不再路由其他
-reference。口語觸發詞：**preflight** ＝ pre-implementation，**debrief** ＝
-post-implementation。During notes 是一般 implementation 行為，不是純教學；
-只在需要形成 post quiz 素材時拉進來。
+用 [理解測驗](mcq-and-response.md) 或他自己的解釋，確認他能判斷改動是否合理，尤其是相容性、權限、故障或復原風險。能說明關鍵決定與風險或通過測驗，必要的部分就完成了。延伸主題可以等合併或推送後再上。
