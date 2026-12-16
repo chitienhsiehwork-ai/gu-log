@@ -1,4 +1,7 @@
-import { test, expect } from './fixtures';
+// 這組測試只讀 frontmatter 檔案、不開頁面，所以直接用 @playwright/test：
+// tests/fixtures.ts 的 autoTestFixture 會自動要一個 page，等於每個測試都得 launch 瀏覽器，
+// 在沒裝瀏覽器 binary 的沙箱裡 pre-commit 會整批 fail。
+import { test, expect } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
