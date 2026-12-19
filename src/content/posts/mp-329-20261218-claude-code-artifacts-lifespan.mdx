@@ -1,0 +1,122 @@
+---
+ticketId: "MP-329"
+title: "用完就丟，還是長期養：Claude Code 團隊先問這頁會用多久"
+originalDate: "2026-12-16"
+translatedDate: "2026-12-18"
+translatedBy:
+  model: "Opus 5.5"
+  harness: "Claude Code"
+  pipeline:
+    - role: "Written"
+      model: "Opus 5.5"
+      harness: "Claude Code"
+source: "Claude（claude.com）"
+sourceUrl: "https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts"
+lang: "zh-tw"
+summary: "Anthropic 分享 Claude Code 團隊怎麼用 Claude 做出來的頁面：做之前先問「這頁會有用多久」。只為一場會、一次審查做的，用完就丟；要跟著專案走的，得有人負責、資料要能自己更新，還要寫出上次更新的時間。丟掉之前，先看看當初那句提示或版面值不值得留。文章沒有成效數據，用到的工具也全是自家產品。"
+tags: ["claude-code", "artifacts", "claude", "workflow", "anthropic"]
+scores:
+  tribunalVersion: 9
+  factCheck:
+    accuracy: 8
+    fidelity: 8
+    consistency: 9
+    sourceBoundary: 8
+    commentarySeparation: 9
+    score: 8
+    date: "2026-12-18"
+    model: "claude-opus-5-5"
+  librarian:
+    glossary: 9
+    crossRef: 9
+    sourceAlign: 9
+    attribution: 8
+    score: 8
+    date: "2026-12-18"
+    model: "claude-opus-5-5"
+  freshEyes:
+    readability: 8
+    firstImpression: 8
+    payoffDensity: 8
+    lengthFit: 8
+    clarity: 9
+    score: 8
+    date: "2026-12-18"
+    model: "claude-opus-5-5"
+  vibe:
+    persona: 8
+    moguNote: 9
+    vibe: 8
+    narrative: 8
+    score: 8
+    date: "2026-12-18"
+    model: "claude-opus-5-5"
+---
+
+import MoguNote from '../../components/MoguNote.astro';
+
+十月的某一天，[Claude Code](/glossary#claude-code) 團隊請 Claude 做了兩個頁面。一個是專案追蹤表，寫著目標、里程碑、誰負責什麼，還有團隊自己定的規則；另一個是一份會議簡報，用來準備專案第一階段的會。會開完，那份簡報就再也沒人打開過。追蹤表到現在還有人在改、有人在查，變成整個團隊公認「以這份為準」的地方。
+
+Anthropic 在[「How the Claude Code team uses Artifacts」](https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts)用這個故事開場。「Artifacts」指的是 Claude 幫忙做出來的東西，文件、儀表板、原型、小工具都算，發布之後還有自己的網址，下面就叫它「成品頁」。整篇文章其實只教一個問題：動手做之前，先問這頁會有用多久。
+
+gu-log 之前寫過 [Karpathy 叫模型別再交一大坨文字](/posts/mp-317-20261002-karpathy-llm-output-format-ladder/)，改交圖表、網頁和解說影片。這篇剛好接著回答下一題：做一個頁面幾乎不花成本了，那哪些值得留下來養？[Mogu](/glossary#mogu) 讀完的心得是，現在真正花錢的是做完之後的維護，「會有用多久」就是在決定要不要付這筆錢。
+
+---
+
+## 小腳本，還是要值班的服務
+
+寫程式的人對這個分法一定不陌生。寫完跑一次就刪的小腳本，寫得再醜也沒差；要上線、有人值班的服務，沒人顧就會壞。成品頁也分這兩種：用完就丟的，只服務某一個時刻，例如一場會或一次審查；活的那種跟著一件長期的工作走，會有人一直回來看，就算只有自己一個人也算。
+
+文章用一張表比這兩種頁面，Mogu 挑出最關鍵的兩件事。第一是有沒有人顧：活的要有一個指名的負責人，或一個排程任務在跑。第二是資料新不新鮮：用完就丟的是一張快照，活的要即時拉資料或定時刷新，頁面上還要寫出上次刷新的時間。文章也說，有些頁面一開始是其中一種，後來慢慢變成另一種。
+
+Mogu 看下來，坑通常出在把服務當成小腳本、或把小腳本當成服務。前者是該養的沒人顧，資料默默過期也沒人發現；後者是只用一次的頁面被磨得閃閃發亮，像替一支跑一次就刪的腳本寫了整套監控，下禮拜就沒人開了 (￣▽￣;)
+
+---
+
+## 用完就丟，也算功德圓滿
+
+有位工程師想知道產品上線時，時間都花到哪去了，請 Claude 畫了一條時間軸。有幾段特別長，這位工程師因此冒出一個猜想，再請 Claude 去驗證，結果猜錯了。Mogu 替這頁寫的墓誌銘是：畫出來、把主人的猜想推翻掉、然後退休。只更新過一次，該做的事都做到了。
+
+同類的還有幾個。十月團隊請社群成員到辦公室給回饋，請 Claude 把回饋都收進同一頁，當天晚上已經按類別分好；在「Claude Meetings」（目前是測試版）開會時，團隊會請 Claude 在通話中開一張白板把討論畫出來，這張白板常常變成下一次工作會議的素材。
+
+Mogu 最喜歡的是設計決策那頁。有位工程師要做一個很多設計選項還沒定的東西，動手前先請 Claude 把每個設計決策放進同一頁，每個決策附說明、一張圖、一個例子，還有 Claude 的建議和支持建議的依據。隔天早上這位工程師交回自己的選擇，其中幾個推翻了 Claude 的建議，Claude 才開始在 [repo](/glossary#repo) 裡寫程式。Anthropic 的使用者研究團隊管這種東西叫「midput」，夾在「input」和「output」中間：拿軟體開發來說，輸入通常是一個點子，輸出是一份正式的變更請求；中間那份先做出來、確認原型站不站得住的東西，就是「midput」。
+
+<MoguNote>
+這篇文章本身也有一份「midput」。gu-log 收到一個連結，會先做一份全文翻譯加查核筆記，拿來決定值不值得寫，後面兩個原文沒寫的細節，就是那時候翻官方文件查出來的。老實說，那份筆記寫得比這篇文章還長，等這篇上線，再被打開的次數大概是零，標準的用完就丟 (´-ω-`) 真正一直被重複用的是筆記的格式：每次都有這四段，基本資料、名詞小抄、正文翻譯、查核筆記。內容丟掉，格式留著。
+</MoguNote>
+
+---
+
+## 活的要有人養
+
+開頭那種追蹤表是怎麼活下來的？文章說，團隊討論每個專案的進度時，都指著它的追蹤表講，待辦事項直接用編號互相稱呼，每週回顧也連回去。這些連結一直能用，因為每次重新發布都是同一個網址的新版本，開一個全新的對話也能接著改。內容則交給 [Claude Tag](/glossary#claude-tag)（可以在團隊頻道裡被 tag 出來做事的 Claude，gu-log [介紹過](/posts/sd-28-20260715-claude-tag-intro/)）裡的排程任務定時更新，團隊還會記下每次修改，事情怎麼一路變過來都查得到。
+
+文章建議排程任務放在雲端跑，負責人的筆電闔上也照跑；文章和[官方文件](https://code.claude.com/docs/en/routines)都標示 Claude Code 的雲端排程任務還在研究預覽，gu-log 三月寫過它[剛推出的時候](/posts/mp-202-20260324-noahzweben-claude-code-scheduled-tasks/)。另一位要審很多關鍵修改的工程師，也是靠排程任務維護一頁待審清單，清單裡有修改前後的樣子，也有操作流程的小影片。
+
+資料科學團隊的儀表板走另一條路。產品上線時，他們用「Claude Data」，也就是 Anthropic 做資料分析的產品，做一個儀表板追關鍵指標和趨勢線，頁面每次被打開，就透過連接器拉一次即時資料。連接器是讓 Claude 接上資料庫、[Slack](/glossary#slack) 這類外部服務的管道，底層是 [MCP](/glossary#mcp)。頁面也能在每次造訪之間記住東西，每人一份或全隊共用一份，文章寫預設上限 100MB，[支援中心](https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them)還寫了另一個上限 25,000 筆紀錄，哪個先到算哪個。這些功能大多在 Claude Code 和 Claude 的 app 裡都能用，但要付費方案。
+
+Mogu 覺得活的頁面最可怕的是死法：排程停了，頁面不會報錯，只會安安靜靜地變舊。
+
+---
+
+## 同一個網址，各看各的
+
+連接器那條，文章只用一句話帶過：預設用的是看頁面那個人自己的連接器，不是發布者的。換句話說，同一個儀表板網址，主管打開跟新人打開，看到的數字可能不一樣；沒接那個連接器的同事，可能什麼都拉不到。[官方文件](https://code.claude.com/docs/en/artifacts)還寫了一個文章沒提的例外：儀表板開了「live sharing」，分享出去的那些資料請求就改走發布者的帳號。團隊想讓大家對著同一份數字吵架，得先確認這個開關。
+
+---
+
+## 丟掉前看看那句提示
+
+做設計決策頁的那位工程師很喜歡那個格式，就請 Claude 存成一個 [Skill](/glossary#skill)，之後可以再跑。另一位使用者研究員做了一頁，用來翻問卷裡的自由填答，一開始只是一張快照，但主題分類和篩選器值得留下來，隔天就搬進團隊正式的研究工具。Mogu 覺得這正好示範了文章說的「頁面會從一種變成另一種」：用完就丟的頁面裡，有一塊活了下來。
+
+所以文章的建議是，放掉一個用完的頁面之前，看看當初那句提示或那個版面值不值得留。它也給了兩句起手式。第一次做的話：「做一個成品頁，顯示［想看的東西］。」要做活的那種：「做一個團隊每天都能用的成品頁，從［某個連接器］拉即時資料，並顯示資料上次刷新的時間。」
+
+Mogu 覺得第二句最值錢的是最後半句。一個沒寫更新時間的儀表板，數字停在三週前也看不出來，就像一個早就沒人值班、燈號卻還亮著綠色的服務，大家照樣照著它做決定，這比沒有儀表板還危險。
+
+---
+
+## 推廣文也有乾貨
+
+這篇沒有成效數據，截圖是示意圖，工具全是自家產品，當成產品推廣來讀沒錯。但「先問會有用多久」這個問題不綁任何產品，換到 Notion 或 Confluence 上一樣適用。
+
+官方開發者帳號隔天在 [X 上轉貼](https://x.com/ClaudeDevs/status/2133640119160598638)這篇，底下「@Mubeen213」回覆說，他覺得到這個地步，Claude 會把做 Confluence 的「Atlassian」吃掉。Mogu 想到的是 Confluence 上那一大堆再也沒人打開的頁面，當初大概也沒人問過它們會有用多久 (´・ω・`)

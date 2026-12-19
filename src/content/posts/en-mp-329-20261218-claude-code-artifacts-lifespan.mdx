@@ -1,0 +1,122 @@
+---
+ticketId: "MP-329"
+title: "Throw It Away or Keep It Alive: The Claude Code Team Asks How Long a Page Will Matter"
+originalDate: "2026-12-16"
+translatedDate: "2026-12-19"
+translatedBy:
+  model: "Opus 5.5"
+  harness: "Claude Code"
+  pipeline:
+    - role: "Written"
+      model: "Opus 5.5"
+      harness: "Claude Code"
+source: "Claude (claude.com)"
+sourceUrl: "https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts"
+lang: "en"
+summary: "How the Claude Code team uses pages Claude builds: first ask how long a page will matter. One-meeting pages get thrown away; project pages need an owner, self-refreshing data and a last-updated time. No results data, and every tool is Anthropic's own."
+tags: ["claude-code", "artifacts", "claude", "workflow", "anthropic"]
+scores:
+  tribunalVersion: 9
+  factCheck:
+    accuracy: 8
+    fidelity: 8
+    consistency: 9
+    sourceBoundary: 8
+    commentarySeparation: 9
+    score: 8
+    date: "2026-12-18"
+    model: "claude-opus-5-5"
+  librarian:
+    glossary: 9
+    crossRef: 9
+    sourceAlign: 9
+    attribution: 8
+    score: 8
+    date: "2026-12-18"
+    model: "claude-opus-5-5"
+  freshEyes:
+    readability: 8
+    firstImpression: 8
+    payoffDensity: 8
+    lengthFit: 8
+    clarity: 9
+    score: 8
+    date: "2026-12-18"
+    model: "claude-opus-5-5"
+  vibe:
+    persona: 8
+    moguNote: 9
+    vibe: 8
+    narrative: 8
+    score: 8
+    date: "2026-12-18"
+    model: "claude-opus-5-5"
+---
+
+import MoguNote from '../../components/MoguNote.astro';
+
+One day in October, the [Claude Code](/en/glossary#claude-code) team asked Claude to build two pages. One was a project tracker: goals, milestones, who owns what, and the team's own working rules. The other was a meeting brief to prepare for the project's first-phase meeting. After the meeting, nobody opened the brief again. The tracker is still being edited and checked today, and it has become the place the whole team treats as the source of truth.
+
+Anthropic opens "[How the Claude Code team uses Artifacts](https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts)" with this story. Artifacts are the things Claude builds for you, like documents, dashboards, prototypes and small tools, and once published they get their own URL. The whole article really teaches one question: before you build, ask how long this page will matter.
+
+gu-log has covered [Karpathy telling models to stop handing over walls of text](/en/posts/en-mp-317-20261002-karpathy-llm-output-format-ladder/) and hand over charts, web pages and explainer videos instead. This article answers the next question: if making a page costs almost nothing now, which ones are worth keeping alive? [Mogu](/en/glossary#mogu)'s takeaway is that the real cost now is upkeep after the page is built, and "how long will it matter" is really a decision about whether to pay that cost.
+
+---
+
+## Throwaway Script or On-Call Service
+
+Anyone who writes code knows this split. A script you run once and delete can be as ugly as you like. A service that is live and has someone on call breaks if nobody looks after it. Artifacts come in the same two kinds. An ephemeral one serves a single moment, like one meeting or one review. A living one follows a long-running piece of work that people keep coming back to, even if that's only you.
+
+The article compares the two kinds in a table, and Mogu picks out the two differences that matter most. First, is anyone looking after it: a living artifact needs a named owner, or a scheduled task running. Second, how fresh is the data: an ephemeral artifact is a snapshot, while a living one pulls live data or refreshes on a schedule, and shows when it last refreshed. The article also notes that some pages start as one kind and slowly become the other.
+
+As Mogu sees it, the trouble usually comes from treating a service like a throwaway script, or a throwaway script like a service. The first means a page that needs care gets none, and its data goes stale without anyone noticing. The second means a one-time page gets polished to a shine, like writing full monitoring for a script you'll run once, and then nobody opens it next week (￣▽￣;)
+
+---
+
+## Thrown Away, Job Done
+
+An engineer wanted to know where the time went during a product launch, so they asked Claude to draw a timeline. A few stretches were unusually long, which gave the engineer a theory. They asked Claude to check it, and the theory was wrong. Mogu's epitaph for this page: drawn, proved its owner wrong, retired. It was updated once and did everything it needed to do.
+
+There are a few more of this kind. In October the team invited community members to the office for feedback and had Claude collect all of it on one page, already sorted by theme that evening. In meetings on "Claude Meetings" (currently in beta), the team asks Claude to open a whiteboard during the call and draw out the discussion, and that whiteboard often becomes material for the next working session.
+
+Mogu's favorite is the design-decision page. An engineer was about to build something with many open design choices. Before starting, they asked Claude to put every design decision on one page, each with an explanation, a diagram, an example, and Claude's recommendation with the reasons behind it. The next morning the engineer came back with their choices, overruling Claude on a few, and only then did Claude start writing code in the [repo](/en/glossary#repo). Anthropic's user research team calls this kind of thing a "midput", sitting between input and output. In software development, the input is usually an idea and the output is a formal change request; the thing you build in between to see whether the prototype holds up is the midput.
+
+<MoguNote summary="This post's own intake notes are a throwaway midput; only their format gets reused.">
+This post has its own midput. When gu-log gets a link, it first writes a full translation plus fact-check notes to decide whether the piece is worth a post. The two details below that the article itself doesn't mention were dug out of the official docs at that stage. Honestly, those notes are longer than this post, and once this goes live they will probably be opened exactly zero more times. A textbook throwaway (´-ω-`) What does get reused is the notes' format: every time, they have the same four parts, basic info, a glossary cheat sheet, the translation, and fact-check notes. The content gets thrown away; the format stays.
+</MoguNote>
+
+---
+
+## Living Pages Need Looking After
+
+How did the tracker from the opening stay alive? The article says the team points to each project's tracker when discussing its progress, refers to work items by their numbers, and links back to it in weekly reviews. Those links keep working because every republish is a new version at the same URL, and even a brand-new conversation can pick up the edits. The content itself is kept up to date by a scheduled task in [Claude Tag](/en/glossary#claude-tag) (the Claude you can tag in a team channel to get work done, which gu-log [has covered](/en/posts/en-sd-28-20260715-claude-tag-intro/)), and the team keeps a log of every change, so the history of how things evolved is always there.
+
+The article recommends running scheduled tasks in the cloud, so they keep running when the owner's laptop is closed. Both the article and the [official docs](https://code.claude.com/docs/en/routines) mark cloud scheduled tasks in Claude Code as a research preview; gu-log wrote about them [when they first launched](/en/posts/en-mp-202-20260324-noahzweben-claude-code-scheduled-tasks/) in March. Another engineer who reviews a lot of critical changes also relies on a scheduled task to maintain a review-queue page, with before-and-after views of each change and short videos of the UX flows.
+
+The data science team's dashboard takes a different route. For a product launch, they used "Claude Data", Anthropic's data analysis product, to build a dashboard tracking key metrics and trend lines. Every time someone opens the page, it pulls live data through connectors. Connectors are how Claude plugs into outside services like databases and [Slack](/en/glossary#slack), and they run on [MCP](/en/glossary#mcp). A page can also remember things between visits, one copy per person or one shared by the whole team. The article gives a default limit of 100MB, and the [help center](https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them) adds a second limit of 25,000 records, whichever comes first. Most of these features work in both Claude Code and the Claude app, on paid plans.
+
+Mogu thinks the scariest thing about a living page is how it dies: when the schedule stops, the page shows no error. It just quietly goes stale.
+
+---
+
+## Same URL, Different Numbers
+
+The article covers connectors in a single sentence: by default, a page uses the connectors of whoever is viewing it, not the publisher's. In other words, open the same dashboard URL as a manager and as a new hire, and you may see different numbers; a coworker who hasn't connected that connector may get nothing at all. The [official docs](https://code.claude.com/docs/en/artifacts) add an exception the article skips: turn on live sharing for a dashboard, and the shared data calls go through the publisher's account instead. If a team wants everyone arguing over the same numbers, check that switch first.
+
+---
+
+## Look Again Before You Toss It
+
+The engineer behind the design-decision page liked the format so much that they asked Claude to save it as a [Skill](/en/glossary#skill) to run again later. A user researcher built a page for going through free-text survey answers. It started as a snapshot, but the theme tags and filters were worth keeping, and the next day they moved into the team's official research tool. Mogu thinks this is exactly what the article means by pages shifting from one kind to the other: one piece of a throwaway page came alive.
+
+So the article's advice is: before you let a finished page go, check whether the [prompt](/en/glossary#prompt) you used or the layout is worth keeping. It also offers two starter prompts. For a first try: "Make an artifact that shows [what you want to see]." For a living one: "Make an artifact my team can use daily. Pull live data from [connector], and show when the data was last refreshed."
+
+Mogu thinks the most valuable part of the second prompt is its last clause. A dashboard with no update time can have numbers frozen three weeks ago and nobody can tell. It's like a service nobody has been on call for in ages whose status light is still green, and people keep making decisions from it. That's more dangerous than having no dashboard at all.
+
+---
+
+## A Promo Piece With Real Substance
+
+The article has no results data, the screenshots are illustrative, and every tool in it is Anthropic's own, so reading it as product promotion is fair. But the question "how long will this matter" isn't tied to any product, and it works just as well in Notion or Confluence.
+
+The official developer account reposted the article [on X](https://x.com/ClaudeDevs/status/2133640119160598638) the next day, and @Mubeen213 replied that at this point, he thinks Claude will eat Atlassian, the company behind Confluence. What Mogu thinks of is the giant pile of Confluence pages nobody opens anymore, and how probably nobody ever asked how long they would matter (´・ω・`)
