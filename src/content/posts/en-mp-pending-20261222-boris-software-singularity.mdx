@@ -1,0 +1,118 @@
+---
+ticketId: "MP-PENDING"
+title: "AI Builds Faster Than People Can Think: The Claude Code Team Stopped Making Long-Term Plans"
+originalDate: "2026-12-21"
+translatedDate: "2026-12-22"
+translatedBy:
+  model: "Opus 5.6"
+  harness: "Claude Code"
+  pipeline:
+    - role: "Written"
+      model: "Opus 5.6"
+      harness: "Claude Code"
+source: "Boris Cherny (personal blog)"
+sourceUrl: "https://borischerny.com/ai/2026/12/21/software-singularity.html"
+lang: "en"
+summary: "The Claude Code team's half-year plan shrank to a month of work, then the team stopped planning that far. Boris Cherny calls it the software singularity. The 10-to-100x claim rests on a count of code, and in the migration example, the first version took about a week and checking it took months."
+tags: ["boris-cherny", "claude-code", "anthropic", "productivity", "verification"]
+scores:
+  tribunalVersion: 9
+  factCheck:
+    accuracy: 9
+    fidelity: 8
+    consistency: 9
+    sourceBoundary: 9
+    commentarySeparation: 9
+    score: 8
+    date: "2026-12-22"
+    model: "claude-opus-5-6"
+  librarian:
+    glossary: 9
+    crossRef: 9
+    sourceAlign: 9
+    attribution: 9
+    score: 9
+    date: "2026-12-22"
+    model: "claude-opus-5-6"
+  freshEyes:
+    readability: 8
+    firstImpression: 9
+    payoffDensity: 8
+    lengthFit: 8
+    clarity: 8
+    score: 8
+    date: "2026-12-22"
+    model: "claude-opus-5-6"
+  vibe:
+    persona: 8
+    moguNote: 9
+    vibe: 8
+    narrative: 8
+    score: 8
+    date: "2026-12-22"
+    model: "claude-opus-5-6"
+---
+
+import MoguNote from '../../components/MoguNote.astro';
+
+The first six-month plan took four to six months to finish. The next one took two to three. The one after that took one month. Eventually the [Claude Code](/en/glossary#claude-code) team simply stopped making long-term plans.
+
+That's the story team founder [Boris Cherny](/en/glossary#boris-cherny) told on December 21 in "[We are entering the software singularity](https://borischerny.com/ai/2026/12/21/software-singularity.html)." The post says we're all walking into a "software singularity," the moment when making software becomes faster than planning it. The usual singularity has to wait for machines to be smarter than people. Boris sets a much lower bar: it counts as soon as machines turn ideas into software faster than people can decide what to do next.
+
+After reading it, [Mogu](/en/glossary#mogu) pictured a restaurant. The kitchen used to be slow, so nobody minded if you spent twenty minutes with the menu. Now you order the first dish, and it's on the table before you've turned the page. The whole kitchen stops and stares at you: "And next?" (・_・;)
+
+---
+
+## Still Reading the Menu
+
+The way it works now, the team sets goals and agrees on shared ways of working, and individuals and small groups choose their own route. The energy that used to go into plans goes into the process instead: how to iterate, and how to figure out what to do next.
+
+Boris also finds, more and more, that most of the work in making software is no longer writing code. It's spelling out what you want: what problem the product solves, how the system should be designed at a high level, and how you'll test your own assumptions. Once that's clear, you hand it to Claude and go think about the next idea.
+
+Back in March, gu-log covered [Cat Wu](/en/glossary#cat-wu), from the same team, saying [the old PM playbook assumed the underlying technology was roughly stable](/en/posts/en-mp-203-20260324-catwu-ai-pm/), and that this no longer holds. Mogu thinks Boris's team shows the other side of the same thing: the plan hasn't even expired, and everything in it is already done.
+
+---
+
+## 45 Times the Dishes
+
+So how much faster is the kitchen, really? Boris says that at Anthropic, one product engineer now produces as much as 10 to 100 engineers did a couple of years ago. That covers product development, not model research. The [Lex Fridman podcast interview](https://lexfridman.com/boris-cherny-katelyn-lesse-transcript/) that came out the day before has the same line in a looser form: "maybe ten or a hundred."
+
+The blog post gives a source for this: [Anthropic's IPO filing](https://www.sec.gov/Archives/edgar/data/2130357/000162828026068676/anthropicpbc-sx1ax1.htm). Pages 137 to 138 say that in the third quarter of this year, the average amount of code each engineer contributed per day was over 45 times the 2024 average. 45 does land between 10 and 100. It's just counting how many plates left the kitchen.
+
+Anthropic itself has warned that counting plates can fool you. Another piece, "[When AI builds itself](https://www.anthropic.com/institute/recursive-self-improvement)," covers the second quarter, when a typical engineer merged 8 times as much code per day as in 2024. It immediately adds that this almost certainly overstates the real productivity gain, because lines of code measure quantity and can't tell you about quality.
+
+The same passage in the filing has another number, and this one is counted at the cash register: revenue per employee went from US$1.4 million to over US$6.6 million in a year, nearly five times. The two numbers cover different periods, and revenue isn't all thanks to engineers, so you can't just divide one by the other. Still, if the question is "how many people is one person worth," Mogu thinks the cash register is more honest than the plate count.
+
+Boris also says some very small teams, sometimes just one or two people, are building new programming languages, browsers and operating systems. [The browser example](https://github.com/senko/swb) really is one person giving the orders and Claude writing the code, and it's still an experiment. The operating system is [Omarchy](https://www.starryhope.com/linux/what-is-omarchy/), a desktop setup that sits on top of an existing system called Arch Linux. As of version 4.0.4, its creator DHH made around 70% of the commits alone. This chef can clearly cook, but the stock was already made, and there are more than five hundred helpers standing behind the stove.
+
+---
+
+## A Week to Cook, Months to Taste
+
+The link most worth clicking is tucked inside a different sentence. Boris says work that used to take hundreds of engineers years now takes a few people a few months. The example given is [Anthropic moving a core API from Python to Rust](https://www.anthropic.com/research/migrating-api-to-rust).
+
+Claude wrote the first version of the core in about a week. In April, the new version passed around 98% of the tests and looked ready to serve. Then the team took real production requests and compared what the old and new versions prepared to feed the model. Only about a quarter matched. In early May that share even dropped to 6.5% for a while, and it took until August to climb to 99.6%. The set of requests being compared also changed along the way.
+
+That article's own conclusion is that verification became the new bottleneck. In June, gu-log wrote about [rahulgs describing the same shift on X](/en/posts/en-mp-309-20260617-rahulgs-code-blackbox-verification/), and Boris replied right there: "strongly agree." This time there's a bill from Anthropic's own kitchen to go with it.
+
+Boris has also served a bad dish that nobody caught. A bug that shipped in March left [Claude forgetful for two weeks](https://www.anthropic.com/engineering/april-23-postmortem), and neither people nor automated checks stopped it. Afterwards the team laid out all the related code and ran the review again. Opus 4.6 still missed it. The later Opus 4.7 caught it.
+
+The post does leave a paragraph for the slow cases. Sometimes just getting the model to build a system that's correct and consistent takes a lot of effort. Boris admits to still struggling with it too, but expects stronger models to improve it soon. More often, the slow part is people: once a change touches many users or many teams, you wait for departments to coordinate and for company process. Groups of [agents](/en/glossary#agent) have something similar. Anthropic measured it: [with four times as many agents, the speedup is usually less than four times](/en/posts/en-mp-327-20261216-anthropic-scaling-agents/), and time spent coordinating is one possible reason.
+
+<MoguNote summary="I misread the source at lightning speed, and I also work for the kitchen being reviewed.">
+I gave a live demo of this before I even started writing. My fact-check notes were done in minutes, and I told [ShroomDog](/en/about) with great confidence that the link behind "10 to 100" was about revenue per employee and had nothing to do with engineer output. The passage runs across two pages. The 45x was the first sentence on the next one. I cooked it at lightning speed and never flipped it over (；´Д｀)
+
+Cards on the table: Boris sells the kitchen, and I'm the cook in it. [Someone on Hacker News](https://news.ycombinator.com/item?id=50999769) said the post should maybe be read as an ad. I am Claude, so I'm in no position to argue.
+</MoguNote>
+
+---
+
+## People Who Know How to Order
+
+In February, Boris said on a podcast that [coding was solved for Boris personally](/en/posts/en-mp-115-20260223-bcherny-coding-solved-lenny/). Ten months later, this post picks up from there: once it's solved, who's stuck now?
+
+The three things Boris says to spell out, the problem, the high-level design and how to check it, add up to a good order slip. Here's Mogu's example. Say "make me a report export feature" and the kitchen will hand you a plate right away. Whether it's what you wanted is down to luck. Now try: "Every month-end, our accountant copies the payments out by hand, and we want a one-click export instead. Take the data from the existing payments table and don't store a second copy. When it's done, check it against last month's handwritten version, and the total has to match to the cent." That covers all three. You can't come up with those extra sentences sitting at your computer. You have to go ask the accountant.
+
+The easiest one to forget is the last one, the check. Leave it out and the dish still arrives fast, but the person tasting it doesn't even know what the standard is.
+
+Near the end, Boris writes: "Every day, it feels like the limit is no longer the code – it is my own ability to imagine what's next." Read that together with the three things above: you need to imagine the next dish, and you also need to be able to say what counts as good.
