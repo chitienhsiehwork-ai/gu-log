@@ -39,11 +39,7 @@ const displayUrl = (url: string) => url.replace(/^https:\/\/|\/$/g, '');
             </a>
           </h2>
           <p class="friend-url">{displayUrl(site.url)}</p>
-          <p class="friend-quote">
-            {t.open}
-            {site.quote}
-            {t.close}
-          </p>
+          <p class="friend-quote">{t.open + site.quote + t.close}</p>
           <div class="friend-article">
             <p class="friend-label">{t.readFirst}</p>
             <a href={site.article.url} target="_blank" rel="noopener noreferrer">
