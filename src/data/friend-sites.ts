@@ -17,11 +17,11 @@ export const friendSites: FriendSite[] = [
     'zh-tw': {
       name: '圓州率',
       url: 'https://jinzhou.netlify.app/',
-      quote: '這是我立志成為數學家的追夢之旅。',
+      quote: '這是我立志成為數學家的追夢之旅',
       article: {
-        title: '主成分分析 (Principal Component Analysis, PCA)',
+        title: '主成分分析 (PCA)',
         url: 'https://jinzhou.netlify.app/posts/principal-component-analysis/',
-        note: '把很多欄的資料壓成少少幾欄，還要盡量不漏掉資訊。從畢氏定理一步步推導，最後附 R 語言範例。',
+        note: '把很多欄資料壓成少少幾欄，從畢氏定理一步步推導，最後附 R 語言範例。',
       },
     },
     en: {
@@ -29,7 +29,7 @@ export const friendSites: FriendSite[] = [
       url: 'https://jinzhou.netlify.app/en/',
       quote: 'This is my experience of aspiring to become a mathematician, and my journey.',
       article: {
-        title: 'Principal Components Analysis (PCA)',
+        title: 'Principal Components Analysis\u00a0(PCA)',
         url: 'https://jinzhou.netlify.app/en/posts/principal-component-analysis/',
         note: 'How to squeeze many columns of data into a few while losing as little as possible, derived step by step, with an example in R.',
       },

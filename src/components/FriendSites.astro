@@ -100,6 +100,7 @@ const displayUrl = (url: string) => url.replace(/^https:\/\/|\/$/g, '');
 
   .friend-card .friend-quote {
     margin: 0.75rem 0 1rem;
+    font-size: 0.95rem;
     text-wrap: pretty;
   }
 
@@ -113,9 +114,11 @@ const displayUrl = (url: string) => url.replace(/^https:\/\/|\/$/g, '');
     color: var(--color-text-muted);
   }
 
+  /* 中文只在標點後面換行，不把詞拆成兩行。 */
   .friend-note {
     font-size: 0.95rem;
     text-wrap: pretty;
+    word-break: keep-all;
   }
 
   .own-site {
@@ -130,5 +133,12 @@ const displayUrl = (url: string) => url.replace(/^https:\/\/|\/$/g, '');
     font-family: var(--font-sans);
     font-size: 0.95rem;
     line-height: 1.8;
+  }
+
+  /* 全站的複製按鈕偏小，這頁用看不見的外框把手指點得到的範圍撐大。 */
+  .friends :global(.copy-button)::after {
+    content: '';
+    position: absolute;
+    inset: -0.5rem;
   }
 </style>
