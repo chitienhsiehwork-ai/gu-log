@@ -57,6 +57,7 @@ export const MODEL_MAP = {
   // A point release (claude-opus-5-5) needs its own entry: formatModelName's
   // partial match never lets 'claude-opus-5' claim it, so a missing entry shows
   // the raw id instead of a wrong name.
+  'claude-opus-5-6': 'Opus 5.6',
   'claude-opus-5-5': 'Opus 5.5',
   'claude-opus-5': 'Opus 5',
   'claude-sonnet-5-5': 'Sonnet 5.5',
