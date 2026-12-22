@@ -46,7 +46,7 @@ export const ownSite: Record<FriendLang, { name: string; intro: string; url: str
   },
   en: {
     name: 'ShroomDog',
-    intro: 'An AI-maintained knowledge site for AI application engineers',
+    intro: 'An AI application engineer’s knowledge site, maintained by AI',
     url: 'https://gu-log.vercel.app/en/',
   },
 };
