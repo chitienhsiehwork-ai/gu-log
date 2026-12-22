@@ -19,9 +19,9 @@ export const friendSites: FriendSite[] = [
       url: 'https://jinzhou.netlify.app/',
       quote: '這是我立志成為數學家的追夢之旅',
       article: {
-        title: '主成分分析 (PCA)',
-        url: 'https://jinzhou.netlify.app/posts/principal-component-analysis/',
-        note: '把很多欄資料壓成少少幾欄，從畢氏定理一步步推導，最後附 R 語言範例。',
+        title: '2025 年 9 月回顧：職場新鮮人的第一次回顧',
+        url: 'https://jinzhou.netlify.app/posts/review-of-202509/',
+        note: '剛入職時怎麼判斷一句話能不能說：看跟對方多親近，也看事情多敏感。',
       },
     },
     en: {
@@ -29,9 +29,9 @@ export const friendSites: FriendSite[] = [
       url: 'https://jinzhou.netlify.app/en/',
       quote: 'This is my experience of aspiring to become a mathematician, and my journey.',
       article: {
-        title: 'Principal Components Analysis\u00a0(PCA)',
-        url: 'https://jinzhou.netlify.app/en/posts/principal-component-analysis/',
-        note: 'How to squeeze many columns of data into a few while losing as little as possible, derived step by step, with an example in R.',
+        title: 'Proof of Polynomial Differentiation',
+        url: 'https://jinzhou.netlify.app/en/posts/proof-of-polynomial-differentiation/',
+        note: 'A short calculus proof, done again with a dog in place of x so it looks less scary.',
       },
     },
   },

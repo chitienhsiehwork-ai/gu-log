@@ -104,9 +104,12 @@ const displayUrl = (url: string) => url.replace(/^https:\/\/|\/$/g, '');
     text-wrap: pretty;
   }
 
+  /* 標題和附註的中文只在標點後面換行，不把詞拆成兩行；整段太長才硬斷。 */
   .friend-article {
     padding-top: 0.9rem;
     border-top: 1px solid var(--color-divider);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
 
   .friend-label {
@@ -114,11 +117,9 @@ const displayUrl = (url: string) => url.replace(/^https:\/\/|\/$/g, '');
     color: var(--color-text-muted);
   }
 
-  /* 中文只在標點後面換行，不把詞拆成兩行。 */
   .friend-note {
     font-size: 0.95rem;
     text-wrap: pretty;
-    word-break: keep-all;
   }
 
   .own-site {
