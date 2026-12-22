@@ -18,6 +18,7 @@ const PAGES = [
   { name: 'Post (zh-tw)', path: '/posts/mp-25-20260204-cursor-vibe-coding-lies/' },
   { name: 'Mogu Picks listing', path: '/mogu-picks/' },
   { name: 'About', path: '/about/' },
+  { name: 'Friends', path: '/friends/' },
 ];
 
 const THEMES = ['dark', 'light'] as const;

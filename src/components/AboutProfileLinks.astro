@@ -7,6 +7,10 @@ interface Props {
 
 const { lang } = Astro.props;
 const { links } = getAboutProfile(lang);
+const friends = {
+  'zh-tw': { label: '友站連結', href: '/friends' },
+  en: { label: 'Friends', href: '/en/friends' },
+}[lang];
 ---
 
 <ul class="about-links">
@@ -23,6 +27,10 @@ const { links } = getAboutProfile(lang);
       </li>
     ))
   }
+  <li>
+    <a href={friends.href}>{friends.label}</a>
+    <span class="about-link-url">gu-log.vercel.app{friends.href}</span>
+  </li>
 </ul>
 
 <style>

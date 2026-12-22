@@ -1,0 +1,138 @@
+---
+import { friendSites, ownSite } from '../data/friend-sites';
+
+interface Props {
+  lang: 'zh-tw' | 'en';
+}
+
+const { lang } = Astro.props;
+const t = {
+  'zh-tw': {
+    title: '友站連結',
+    readFirst: '推薦先讀',
+    exchange: '交換連結',
+    open: '「',
+    close: '」',
+  },
+  en: {
+    title: 'Friends',
+    readFirst: 'Read this first',
+    exchange: 'Link to us',
+    open: '“',
+    close: '”',
+  },
+}[lang];
+const own = ownSite[lang];
+const displayUrl = (url: string) => url.replace(/^https:\/\/|\/$/g, '');
+---
+
+<article class="friends">
+  <h1>{t.title}</h1>
+
+  <ul class="friend-list">
+    {
+      friendSites.map(({ [lang]: site }) => (
+        <li class="friend-card">
+          <h2>
+            <a href={site.url} target="_blank" rel="noopener noreferrer">
+              {site.name}
+            </a>
+          </h2>
+          <p class="friend-url">{displayUrl(site.url)}</p>
+          <p class="friend-quote">
+            {t.open}
+            {site.quote}
+            {t.close}
+          </p>
+          <div class="friend-article">
+            <p class="friend-label">{t.readFirst}</p>
+            <a href={site.article.url} target="_blank" rel="noopener noreferrer">
+              {site.article.title}
+            </a>
+            <p class="friend-note">{site.article.note}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+
+  <h2>{t.exchange}</h2>
+  <pre class="own-site"><code>{`${own.name}\n${own.intro}\n${own.url}`}</code></pre>
+</article>
+
+<style>
+  .friends {
+    max-width: 600px;
+  }
+
+  .friend-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .friend-card {
+    padding: 1.1rem 1.25rem 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-panel-subtle);
+  }
+
+  .friend-card h2 {
+    margin: 0;
+    font-size: 1.3rem;
+  }
+
+  .friend-card a {
+    display: inline-block;
+    padding: 0.35rem 0;
+    font-weight: 600;
+    text-wrap: pretty;
+  }
+
+  .friend-card p {
+    margin: 0;
+  }
+
+  .friend-url {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .friend-card .friend-quote {
+    margin: 0.75rem 0 1rem;
+    text-wrap: pretty;
+  }
+
+  .friend-article {
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .friend-label {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  .friend-note {
+    font-size: 0.95rem;
+    text-wrap: pretty;
+  }
+
+  .own-site {
+    margin: 0;
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .own-site code {
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+</style>
