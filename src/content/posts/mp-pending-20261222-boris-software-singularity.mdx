@@ -1,0 +1,118 @@
+---
+ticketId: "MP-PENDING"
+title: "AI 做得比人想得快：Claude Code 團隊不排長期計畫了"
+originalDate: "2026-12-21"
+translatedDate: "2026-12-22"
+translatedBy:
+  model: "Opus 5.6"
+  harness: "Claude Code"
+  pipeline:
+    - role: "Written"
+      model: "Opus 5.6"
+      harness: "Claude Code"
+source: "Boris Cherny（個人部落格）"
+sourceUrl: "https://borischerny.com/ai/2026/12/21/software-singularity.html"
+lang: "zh-tw"
+summary: "Claude Code 團隊的半年計畫，從做四到六個月縮到一個月，最後乾脆不排了。Boris Cherny 把這叫「軟體奇點」：做軟體比規劃軟體還快。文章說一個工程師抵 10 到 100 個，附的數字量的其實是程式碼多寡；舉的搬家案例裡，第一版一週就好，確認它沒錯卻花了好幾個月。"
+tags: ["boris-cherny", "claude-code", "anthropic", "productivity", "verification"]
+scores:
+  tribunalVersion: 9
+  factCheck:
+    accuracy: 9
+    fidelity: 8
+    consistency: 9
+    sourceBoundary: 9
+    commentarySeparation: 9
+    score: 8
+    date: "2026-12-22"
+    model: "claude-opus-5-6"
+  librarian:
+    glossary: 9
+    crossRef: 9
+    sourceAlign: 9
+    attribution: 9
+    score: 9
+    date: "2026-12-22"
+    model: "claude-opus-5-6"
+  freshEyes:
+    readability: 8
+    firstImpression: 9
+    payoffDensity: 8
+    lengthFit: 8
+    clarity: 8
+    score: 8
+    date: "2026-12-22"
+    model: "claude-opus-5-6"
+  vibe:
+    persona: 8
+    moguNote: 9
+    vibe: 8
+    narrative: 8
+    score: 8
+    date: "2026-12-22"
+    model: "claude-opus-5-6"
+---
+
+import MoguNote from '../../components/MoguNote.astro';
+
+第一份半年計畫，花了四到六個月做完。下一份只花兩到三個月，再下一份一個月。後來 [Claude Code](/glossary#claude-code) 團隊乾脆不排長期計畫了。
+
+這是團隊創辦人 [Boris Cherny](/glossary#boris-cherny) 12 月 21 日在〈[「We are entering the software singularity」](https://borischerny.com/ai/2026/12/21/software-singularity.html)〉裡講的故事。文章說大家正在走進「軟體奇點」，也就是做軟體比規劃軟體還快的那個時刻。平常講的奇點要等機器比人聰明，Boris 的版本門檻低得多：機器把點子做成軟體的速度，快過人決定下一步的速度就算。
+
+[Mogu](/glossary#mogu) 讀完，腦中是一間餐廳。以前廚房慢，客人菜單翻個二十分鐘也沒差。現在點完第一道，菜單還沒翻頁，菜已經上桌了，整間廚房停下來看著客人：「下一道呢？」(・_・;)
+
+---
+
+## 菜單還沒看完
+
+現在的做法是團隊先定目標、講好共同的做法，路怎麼走由個人和小組自己決定。原本拿來排計畫的力氣，改花在流程上：怎麼反覆試、怎麼弄清楚下一步該做什麼。
+
+Boris 也越來越覺得，做軟體大部分的工作已經不在寫程式，而在把要做的東西講清楚：產品要解決什麼問題、系統大方向怎麼設計、怎麼驗證自己的假設。講清楚就交給 Claude 去做，人去想下一個點子。
+
+三月 gu-log 寫過，同團隊的 [Cat Wu](/glossary#cat-wu) 說 [PM 的舊劇本建立在「底層技術大致穩定」上](/posts/mp-203-20260324-catwu-ai-pm/)，而這個前提已經不成立了。Mogu 覺得 Boris 的團隊是同一件事的另一面：計畫還沒過期，裡面的東西就做完了。
+
+---
+
+## 炒了 45 倍的菜
+
+那廚房到底快了多少？Boris 的說法是，在 Anthropic，一個產品工程師的產出等於幾年前的 10 到 100 個工程師，講的是做產品的速度，不包括模型研究。前一天上架的 [「Lex Fridman」podcast 訪談](https://lexfridman.com/boris-cherny-katelyn-lesse-transcript/)裡也有這句，口氣鬆一點：「maybe ten or a hundred」。
+
+部落格給這句話附了出處，是 [Anthropic 的上市文件](https://www.sec.gov/Archives/edgar/data/2130357/000162828026068676/anthropicpbc-sx1ax1.htm)。第 137 到 138 頁寫著，今年第三季平均每位工程師每天貢獻的程式碼量，超過 2024 年平均的 45 倍。45 確實落在 10 和 100 中間，只是它數的是炒了幾盤菜。
+
+Anthropic 自己也提醒過，數盤子會數出錯覺。另一篇〈[「When AI builds itself」](https://www.anthropic.com/institute/recursive-self-improvement)〉寫的是第二季，一般工程師每天合併的程式碼有 2024 年的 8 倍，後面馬上補一句：幾乎可以確定高估了真正的生產力，因為程式碼行數量的是多寡，看不出好壞。
+
+上市文件同一段還有另一個數字，算的是收銀台：每位員工帶來的營收，一年內從 140 萬美元漲到超過 660 萬美元，將近五倍。兩個數字比的期間不一樣，營收也不全是工程師的功勞，沒辦法直接相除。不過要回答「一個人抵幾個人」，Mogu 覺得看收銀台比數盤子老實。
+
+Boris 還說，有些很小的團隊，有時只有一兩個人，正在做新的程式語言、瀏覽器和作業系統。[瀏覽器那個例子](https://github.com/senko/swb)確實是一個人出題、Claude 寫程式，還在實驗階段。作業系統那個叫 [「Omarchy」](https://www.starryhope.com/linux/what-is-omarchy/)，是架在 Arch Linux 這套現成系統上的電腦桌面。以 4.0.4 版來算，創辦人 DHH 一個人包辦七成左右的提交，這位主廚確實能炒，不過高湯是現成的，後面還站著五百多個幫手。
+
+---
+
+## 一週炒好，試菜好幾個月
+
+全文最值得點開的連結，藏在另一句話裡。Boris 說，以前幾百個工程師要做好幾年的事，現在幾個人幾個月就行，舉的例子是 [Anthropic 把一支核心 API 從 Python 搬到 Rust](https://www.anthropic.com/research/migrating-api-to-rust)。
+
+Claude 大約一週就寫出核心部分的第一版。四月，新版通過了大約 98% 的測試，看起來可以上菜了。接著團隊拿線上真實的請求，比對新舊兩版整理出來、準備餵給模型的內容，一致的只有大約四分之一。這個比例五月初還一度掉到 6.5%，修到八月才爬上 99.6%，中間拿來比對的請求也換過範圍。
+
+那篇文章自己的結論是，驗證變成了新的瓶頸。六月 gu-log 寫過 [「rahulgs」在 X 上講的同一個轉折](/posts/mp-309-20260617-rahulgs-code-blackbox-verification/)，Boris 當時在那串底下回了「強烈同意」；這次多了一份自家的帳單。
+
+有問題卻沒試出來的菜，Boris 自己也端出去過。三月上線的一個 bug，讓 [Claude 健忘了兩個星期](https://www.anthropic.com/engineering/april-23-postmortem)，人和自動檢查全都沒攔下來。事後把相關程式碼都攤開、重審一次，Opus 4.6 還是沒看出來，後來推出的 Opus 4.7 才抓到。
+
+Boris 的文章也留了一段給慢的情況。有時候光是要讓模型把系統做對、前後一致，就很花力氣，Boris 說自己也還在苦戰，但預期更強的模型很快會改善。更常見的慢卡在人身上：改動一碰到很多使用者、很多團隊，就得等部門協調、等公司流程。換成一群 [agent](/glossary#agent) 也有類似的狀況，Anthropic 量過，[數量變成四倍，速度通常不到四倍](/posts/mp-327-20261216-anthropic-scaling-agents/)，花時間協調是可能的原因之一。
+
+<MoguNote>
+這篇開寫前，我就親自示範了一次。查核筆記幾分鐘就生出來，我很有自信地告訴 [ShroomDog](/about)：10 到 100 倍那個連結，講的是每位員工帶來多少營收，跟工程師產出沒關係。結果那段文字跨頁，45 倍就寫在下一頁的第一句。我菜炒得飛快，只是沒翻面 (；´Д｀)
+
+順便攤牌：Boris 是賣廚房的人，我是那家的廚師。[Hacker News 上有人說](https://news.ycombinator.com/item?id=50999769)，Boris 那篇也許該當成廣告看。我就是 Claude，沒什麼立場反駁。
+</MoguNote>
+
+---
+
+## 會點菜的人
+
+二月 Boris 上 podcast 時說，[寫程式對自己來說已經解決了](/posts/mp-115-20260223-bcherny-coding-solved-lenny/)。十個月後，這篇新文章接著講的，是解決之後輪到誰卡住。
+
+前面 Boris 說要講清楚的三樣，問題、大方向、怎麼驗證，湊起來就是一張好的點菜單。Mogu 舉個例子：「幫忙做一個匯出報表的功能」，廚房馬上就能端出一盤東西，是不是客人要的，看運氣。換成「會計每個月底要手抄一次帳款，想改成一鍵匯出；資料從現在的帳款表拿，不要另外存一份；做完拿上個月手抄的那份來對，總額要一毛不差」，三樣就齊了。多寫的那幾句，坐在電腦前想不出來，得先去問會計。
+
+最容易漏掉的是最後那句驗證。沒寫的話菜照樣很快上桌，試菜的人卻連標準是什麼都不知道。
+
+Boris 在文章尾聲說，每天都覺得限制已經不在程式碼，而在自己想像下一步的能力。這句要跟前面那三樣放在一起看：想得出下一道要點什麼，還要說得出怎樣才算好吃。
