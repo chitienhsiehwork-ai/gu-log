@@ -104,10 +104,14 @@ const displayUrl = (url: string) => url.replace(/^https:\/\/|\/$/g, '');
     text-wrap: pretty;
   }
 
-  /* 標題和附註的中文只在標點後面換行，不把詞拆成兩行；整段太長才硬斷。 */
   .friend-article {
     padding-top: 0.9rem;
     border-top: 1px solid var(--color-divider);
+  }
+
+  /* 標題和附註的中文只在標點後面換行，不把詞拆成兩行；整段太長才硬斷。
+     global.css 直接在 p 上設了 word-break，只寫在外層會被它蓋掉。 */
+  .friend-article > * {
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
