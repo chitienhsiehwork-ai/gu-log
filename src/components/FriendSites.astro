@@ -24,6 +24,10 @@ const t = {
 }[lang];
 const own = ownSite[lang];
 const displayUrl = (url: string) => url.replace(/^https:\/\/|\/$/g, '');
+// 中文標題和附註只在全形標點後面換行：切成小段，每段在樣式裡是一塊不拆開的 inline-block。
+// 不用 word-break: keep-all，因為 iPhone 的 Safari 在 keep-all 底下不在全形標點後面斷行，
+// 只剩空格能斷，標題會斷成「2025 年 9／月回顧…」。英文沒有全形標點，整句就是一段。
+const split = (text: string) => text.split(/(?<=[，、：；。！？])/u).filter(Boolean);
 ---
 
 <article class="friends">
@@ -43,9 +47,15 @@ const displayUrl = (url: string) => url.replace(/^https:\/\/|\/$/g, '');
           <div class="friend-article">
             <p class="friend-label">{t.readFirst}</p>
             <a href={site.article.url} target="_blank" rel="noopener noreferrer">
-              {site.article.title}
+              {split(site.article.title).map((part) => (
+                <span class="phrase">{part}</span>
+              ))}
             </a>
-            <p class="friend-note">{site.article.note}</p>
+            <p class="friend-note">
+              {split(site.article.note).map((part) => (
+                <span class="phrase">{part}</span>
+              ))}
+            </p>
           </div>
         </li>
       ))
@@ -109,11 +119,14 @@ const displayUrl = (url: string) => url.replace(/^https:\/\/|\/$/g, '');
     border-top: 1px solid var(--color-divider);
   }
 
-  /* 標題和附註的中文只在標點後面換行，不把詞拆成兩行；整段太長才硬斷。
-     global.css 直接在 p 上設了 word-break，只寫在外層會被它蓋掉。 */
-  .friend-article > * {
-    word-break: keep-all;
-    overflow-wrap: anywhere;
+  /* 標題和附註的每一小段（見上面的 split）整塊換行；比一行還長的小段才在裡面斷。 */
+  .phrase {
+    display: inline-block;
+  }
+
+  /* 底線不會傳進 inline-block，滑鼠移上去時要自己補。 */
+  .friend-card a:hover .phrase {
+    text-decoration: underline;
   }
 
   .friend-label {
