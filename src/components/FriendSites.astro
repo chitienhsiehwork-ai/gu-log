@@ -47,10 +47,14 @@ const split = (text: string) => text.split(/(?<=[，、：；。！？])/u).filt
           <div class="friend-article">
             <p class="friend-label">{t.readFirst}</p>
             <a href={site.article.url} target="_blank" rel="noopener noreferrer">
-              {split(site.article.title).map((part) => <span class="phrase">{part}</span>)}
+              {split(site.article.title).map((part) => (
+                <span class="phrase">{part}</span>
+              ))}
             </a>
             <p class="friend-note">
-              {split(site.article.note).map((part) => <span class="phrase">{part}</span>)}
+              {split(site.article.note).map((part) => (
+                <span class="phrase">{part}</span>
+              ))}
             </p>
           </div>
         </li>
