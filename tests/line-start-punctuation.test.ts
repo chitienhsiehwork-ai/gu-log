@@ -71,6 +71,12 @@ describe('友站介紹句用引言線標示，不包引號', () => {
     expect(component).toMatch(/<blockquote class="friend-quote">\s*<p>\{site\.quote\}<\/p>/);
   });
 
+  // 中文字型沒有真正的斜體，全站引言的 italic 套在這句上只是瀏覽器把字硬推歪。
+  it('介紹句是正的字，不沿用全站引言的斜體', () => {
+    const component = readFileSync(join(root, 'src/components/FriendSites.astro'), 'utf8');
+    expect(component).toMatch(/\.friend-card \.friend-quote \{[^}]*font-style: normal;/);
+  });
+
   it('每個友站的介紹句都不是引號或括號開頭', () => {
     const quotes = friendSites.flatMap((site) => [site['zh-tw'].quote, site.en.quote]);
     expect(quotes.length).toBeGreaterThan(0);

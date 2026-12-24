@@ -106,11 +106,13 @@ const split = (text: string) => text.split(/(?<=[，、：；。！？])/u).filt
     overflow-wrap: anywhere;
   }
 
-  /* 對方的自我介紹用全站的引言樣式（左邊一條線）標示，不加引號：
-     全形「的左半格是空白，放在行首會讓第一個字比其他行往右縮半個字。 */
+  /* 對方的自我介紹用全站的引言樣式（左邊一條線、淡一點的顏色）標示，不加引號：
+     全形「的左半格是空白，放在行首會讓第一個字比其他行往右縮半個字。
+     字維持正的：中文字型沒有真正的斜體，全站引言的 italic 在這裡只是瀏覽器把字硬推歪。 */
   .friend-card .friend-quote {
     margin: 0.75rem 0 1rem;
     font-size: 0.95rem;
+    font-style: normal;
     text-wrap: pretty;
   }
 
