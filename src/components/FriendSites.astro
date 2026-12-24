@@ -9,12 +9,12 @@ const { lang } = Astro.props;
 const t = {
   'zh-tw': {
     title: '友站連結',
-    readFirst: '推薦先讀',
+    articleLabel: '我喜歡這篇',
     exchange: '交換連結',
   },
   en: {
     title: 'Friends',
-    readFirst: 'Read this first',
+    articleLabel: 'Read this first',
     exchange: 'Link to us',
   },
 }[lang];
@@ -43,7 +43,7 @@ const split = (text: string) => text.split(/(?<=[，、：；。！？])/u).filt
             <p>{site.quote}</p>
           </blockquote>
           <div class="friend-article">
-            <p class="friend-label">{t.readFirst}</p>
+            <p class="friend-label">{t.articleLabel}</p>
             <a href={site.article.url} target="_blank" rel="noopener noreferrer">
               {split(site.article.title).map((part) => (
                 <span class="phrase">{part}</span>
