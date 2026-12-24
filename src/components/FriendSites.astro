@@ -11,15 +11,11 @@ const t = {
     title: '友站連結',
     readFirst: '推薦先讀',
     exchange: '交換連結',
-    open: '「',
-    close: '」',
   },
   en: {
     title: 'Friends',
     readFirst: 'Read this first',
     exchange: 'Link to us',
-    open: '“',
-    close: '”',
   },
 }[lang];
 const own = ownSite[lang];
@@ -43,7 +39,9 @@ const split = (text: string) => text.split(/(?<=[，、：；。！？])/u).filt
             </a>
           </h2>
           <p class="friend-url">{displayUrl(site.url)}</p>
-          <p class="friend-quote">{t.open + site.quote + t.close}</p>
+          <blockquote class="friend-quote">
+            <p>{site.quote}</p>
+          </blockquote>
           <div class="friend-article">
             <p class="friend-label">{t.readFirst}</p>
             <a href={site.article.url} target="_blank" rel="noopener noreferrer">
@@ -108,6 +106,8 @@ const split = (text: string) => text.split(/(?<=[，、：；。！？])/u).filt
     overflow-wrap: anywhere;
   }
 
+  /* 對方的自我介紹用全站的引言樣式（左邊一條線）標示，不加引號：
+     全形「的左半格是空白，放在行首會讓第一個字比其他行往右縮半個字。 */
   .friend-card .friend-quote {
     margin: 0.75rem 0 1rem;
     font-size: 0.95rem;
