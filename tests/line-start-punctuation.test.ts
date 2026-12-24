@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { friendSites } from '../src/data/friend-sites';
 
 // `hanging-punctuation` 只有 Safari 支援。設成 first／last 之後，段落或清單項目開頭的
 // 「、『、（、《、" 會被推到文字欄左邊外面（結尾的 」 則掉到右邊外面），那一行就不跟其他行
@@ -57,5 +58,22 @@ describe('行首標點不外凸（Safari hanging-punctuation）', () => {
       'hanging-punctuation 只有 Safari 支援，會讓開頭是引號或括號的那一行凸出文字欄、不跟其他行切齊。' +
         '要處理行首標點的留白，請改用不會把字推出欄外的作法。'
     ).toEqual([]);
+  });
+});
+
+// 全形「『（《 的左半格是空白：就算不外凸，放在行首也會讓第一個字比其他行往右縮半個字。
+// 友站頁的介紹句已經用引言線（blockquote）標示是引用，所以句子本身不再包引號。
+describe('友站介紹句用引言線標示，不包引號', () => {
+  const openingPunctuation = /^[「『（《〈【〔“‘"'([]/u;
+
+  it('元件用 blockquote 顯示介紹句，前後不補引號', () => {
+    const component = readFileSync(join(root, 'src/components/FriendSites.astro'), 'utf8');
+    expect(component).toMatch(/<blockquote class="friend-quote">\s*<p>\{site\.quote\}<\/p>/);
+  });
+
+  it('每個友站的介紹句都不是引號或括號開頭', () => {
+    const quotes = friendSites.flatMap((site) => [site['zh-tw'].quote, site.en.quote]);
+    expect(quotes.length).toBeGreaterThan(0);
+    expect(quotes.filter((quote) => openingPunctuation.test(quote.trim()))).toEqual([]);
   });
 });
