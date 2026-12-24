@@ -1,0 +1,56 @@
+# 暫時的 QA workflow：合併前刪除。
+# 沙盒裡不能開瀏覽器，所以借 CI 用 WebKit（iPhone 模擬）看友站頁的引言（正的字）和新標籤、按複製按鈕、拍截圖，
+# 再把輸出存回這條 branch 的 tmp-qa/。
+name: tmp friends quote QA
+
+on:
+  push:
+    branches: ['claude/project-thread-tf462v']
+    paths-ignore: ['tmp-qa/**']
+
+permissions:
+  contents: write
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-pnpm
+      - name: Install CJK fonts
+        run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+      - name: Install WebKit + Chromium
+        run: pnpm exec playwright install --with-deps webkit chromium
+      - name: Build
+        env:
+          POST_VERSIONS_ALLOW_SHALLOW: '1'
+        run: pnpm run build
+      - name: Run the regression test
+        run: |
+          mkdir -p "tmp-qa/${GITHUB_SHA::8}"
+          set +e
+          pnpm exec vitest run tests/line-start-punctuation.test.ts > "tmp-qa/${GITHUB_SHA::8}/vitest.txt" 2>&1
+          echo "exit=$?" >> "tmp-qa/${GITHUB_SHA::8}/vitest.txt"
+          tail -30 "tmp-qa/${GITHUB_SHA::8}/vitest.txt"
+      - name: Format check
+        run: |
+          set +e
+          pnpm exec prettier --check src/components/FriendSites.astro tests/line-start-punctuation.test.ts > "tmp-qa/${GITHUB_SHA::8}/prettier.txt" 2>&1
+          echo "exit=$?" >> "tmp-qa/${GITHUB_SHA::8}/prettier.txt"
+          cat "tmp-qa/${GITHUB_SHA::8}/prettier.txt"
+      - name: Measure and screenshot
+        env:
+          ASTRO_PREVIEW_BACKGROUND: '0'
+        run: |
+          pnpm exec astro preview --host 127.0.0.1 --port 4321 > /tmp/preview.log 2>&1 &
+          for i in $(seq 1 90); do
+            curl -sf http://127.0.0.1:4321/ > /dev/null && break
+            sleep 1
+          done
+          QA_OUT="tmp-qa/${GITHUB_SHA::8}" node scripts/tmp-friends-quote-qa.mjs
+      - name: Save output back to the branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: QA_OUT="tmp-qa/${GITHUB_SHA::8}" node scripts/tmp-push-qa.mjs
