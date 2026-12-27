@@ -104,6 +104,9 @@ func TestCheckLoadsSourceURLFrontmatterAndBlocksYouTubeAliases(t *testing.T) {
 	if err := os.WriteFile(scriptPath, scriptRaw, 0o644); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.Symlink(filepath.Join(repoRoot, "scripts", "lib"), filepath.Join(fixtureRoot, "scripts", "lib")); err != nil {
+		t.Fatal(err)
+	}
 	scriptPath, err = filepath.EvalSymlinks(scriptPath)
 	if err != nil {
 		t.Fatal(err)
@@ -178,6 +181,9 @@ func TestCheckTakenDownSourceBySeries(t *testing.T) {
 		}
 	}
 	if err := os.WriteFile(scriptPath, script, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(repoRoot, "scripts", "lib"), filepath.Join(root, "scripts", "lib")); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.Symlink(filepath.Join(repoRoot, "node_modules"), filepath.Join(root, "node_modules")); err != nil {

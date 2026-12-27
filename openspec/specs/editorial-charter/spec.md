@@ -408,9 +408,9 @@ pre-commit 與 CI SHALL 使用同一支檢查腳本，檢查 `src/content/posts/
 - **AND** SHALL NOT 依來源或推測直接復原任何字形
 - **AND** 最終內容檢查 SHALL 阻止未核准字形進站
 
-### Requirement: 沒有來源作者同意的整篇翻譯 MUST NOT 公開
+### Requirement: 整篇翻譯 MUST 取得來源作者同意才能公開
 
-整篇翻譯不分系列，SHALL 只在取得來源作者同意後公開。整篇翻譯指以譯文身份呈現、承諾完整覆蓋、來源順序與原作者語氣的文章；close form 的 MP 不做這些承諾，不算整篇翻譯，升格成 GP 也一樣。沒有同意紀錄的既有 GP 翻譯 SHALL 依 `post-takedown` 下架成墓碑頁；自寫示範文 GP-1 SHALL NOT 下架。
+各系列整篇翻譯 SHALL 先取得原作者同意才可公開。整篇翻譯以譯文呈現，承諾保留全文、順序和作者語氣。close form 的 MP 沒有這些承諾，升格 GP 也不算翻譯。未獲同意的既有 GP 翻譯依 `post-takedown` 下架，獲准撤除告示後仍須封鎖來源。
 
 #### Scenario: 沒有同意紀錄的整篇翻譯
 
@@ -418,10 +418,10 @@ pre-commit 與 CI SHALL 使用同一支檢查腳本，檢查 `src/content/posts/
 - **THEN** 它 SHALL NOT 公開
 - **AND** 既有的 GP 翻譯 SHALL 以墓碑頁下架
 
-#### Scenario: 示範文 GP-1 照舊公開
+#### Scenario: 自寫評論不屬於整篇翻譯
 
-- **WHEN** 讀者開啟 GP-1 的繁中或英文網址
-- **THEN** 頁面 SHALL 顯示全文，SHALL NOT 是墓碑頁
+- **WHEN** 文章以作者自己的聲音解說研究、附來源，不承諾翻譯全文
+- **THEN** 本要求 SHALL NOT 依票號或引用來源而擋下它
 
 #### Scenario: close form 不算整篇翻譯
 

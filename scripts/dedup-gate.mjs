@@ -2,13 +2,6 @@
 /**
  * dedup-gate.mjs — Unified Dedup Gate for gu-log
  *
- * Single entry point for all article dedup checks.
- *
- * 3 layers:
- *   Layer 1: URL match (normalized + tweet/YouTube ID extraction + alias map)
- *   Layer 2: Topic similarity (compound tokens, cross-series Jaccard)
- *   Layer 3: Intra-queue pairwise comparison (--queue flag)
- *
  * CLI:
  *   node scripts/dedup-gate.mjs --url URL --title TITLE [--tags t1,t2] [--series GP|MP|SD|Lv]
  *   node scripts/dedup-gate.mjs --queue '{"url":...}' '{"url":...}'   (batch mode)
@@ -20,14 +13,6 @@
  *   WARN: Similar to MP-238 (score: 0.24)
  *   PASS
  *
- * Taken-down posts (openspec: post-takedown) are blocked sources, not live
- * articles: Layer 1 still matches their URL / tweet / YouTube identity and
- * blocks with "Source blocked", while Layer 2 never compares against them
- * because their content is gone. A taken-down source stays blocked for every
- * candidate series, with no exception; --series is still validated but does
- * not change the Layer 1 verdict. This file stays self-contained (the
- * gp-pipeline Go tests run a lone copy of it), so the status is read inline.
- *
  * Exit codes:
  *   0 = PASS or WARN (pipeline may continue)
  *   1 = BLOCK (pipeline must stop)
@@ -35,8 +20,12 @@
 
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath, pathToFileURL } from 'url';
+import { fileURLToPath } from 'url';
 import matter from 'gray-matter';
+import {
+  blocklistPathForPosts,
+  readTakedownSourceBlocklist,
+} from './lib/takedown-source-blocklist.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const POSTS_DIR = path.join(__dirname, '..', 'src', 'content', 'posts');
@@ -333,7 +322,8 @@ function loadPublishedArticles(postsDir = POSTS_DIR) {
     });
   }
 
-  return articles;
+  const blocklist = readTakedownSourceBlocklist(blocklistPathForPosts(postsDir));
+  return blocklist ? [...articles, ...blocklist] : articles;
 }
 
 // ─── Layer 1: URL match ───────────────────────────────────────────────────────
@@ -390,7 +380,8 @@ function layer1Block(matches) {
 /** The stdout line for a Layer 1 hit; a taken-down match is a blocked source. */
 function formatLayer1Block({ article, reason }) {
   if (article.takenDown) {
-    return `BLOCK: Source blocked — ${article.ticketId} was taken down (${reason}): ${article.title}`;
+    const suffix = article.title ? `: ${article.title}` : '';
+    return `BLOCK: Source blocked — ${article.ticketId} was taken down (${reason})${suffix}`;
   }
   return `BLOCK: Duplicate of ${article.ticketId} (${reason}): ${article.title}`;
 }
@@ -621,7 +612,9 @@ function main() {
 }
 
 // Only run as CLI entry point (not when imported as a module)
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+const invokedScript = process.argv[1] ? fs.realpathSync(process.argv[1]) : null;
+const moduleScript = fs.realpathSync(fileURLToPath(import.meta.url));
+if (invokedScript === moduleScript) {
   try {
     main();
   } catch (err) {

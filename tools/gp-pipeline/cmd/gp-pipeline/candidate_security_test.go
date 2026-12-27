@@ -269,6 +269,9 @@ func installRealDedupFixture(t *testing.T, repo string, withDuplicate bool) {
 		t.Fatal(err)
 	}
 	mustWrite(t, filepath.Join(repo, "scripts", "dedup-gate.mjs"), string(script))
+	if err := os.Symlink(filepath.Join(realRepo, "scripts", "lib"), filepath.Join(repo, "scripts", "lib")); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.Symlink(filepath.Join(realRepo, "node_modules"), filepath.Join(repo, "node_modules")); err != nil {
 		t.Fatal(err)
 	}

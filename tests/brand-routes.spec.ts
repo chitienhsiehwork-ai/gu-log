@@ -36,26 +36,39 @@ test.describe('Mogu / GP / MP breaking route contract', () => {
     }
   });
 
-  test('GIVEN a migrated post WHEN old and new slugs are requested THEN only GP resolves', async ({
+  test('GIVEN formal GP-1 WHEN the new slug and retired slugs are requested THEN only the new slug resolves', async ({
     request,
   }) => {
-    const canonical = '/posts/gp-1-20260128-demo';
-    const retired = '/posts/sp-1-20260128-demo';
+    const canonical = [
+      '/posts/gp-1-20260128-technical-writing',
+      '/en/posts/en-gp-1-20260128-technical-writing',
+    ];
+    const retired = [
+      '/posts/gp-1-20260128-demo',
+      '/en/posts/en-gp-1-20260128-demo',
+      '/posts/sp-1-20260128-demo',
+      '/en/posts/en-sp-1-20260128-demo',
+      '/posts/gp-2-20260129-claude-code-vs-codex',
+      '/en/posts/en-gp-2-20260129-claude-code-vs-codex',
+    ];
 
-    expect((await request.get(canonical)).status()).toBe(200);
-    const retiredResponse = await request.get(retired, { maxRedirects: 0 });
-    expect(retiredResponse.status()).toBe(404);
-    expect(retiredResponse.headers().location).toBeUndefined();
+    for (const route of canonical) {
+      expect((await request.get(route)).status(), route).toBe(200);
+    }
+    for (const route of retired) {
+      const retiredResponse = await request.get(route, { maxRedirects: 0 });
+      expect(retiredResponse.status(), route).toBe(404);
+      expect(retiredResponse.headers().location, route).toBeUndefined();
+    }
   });
 
-  test('GIVEN migrated companion artifacts WHEN requested THEN old SP paths stay retired', async ({
+  test('GIVEN retired GP companion artifacts WHEN requested THEN all three artifact families stay unavailable', async ({
     request,
   }) => {
-    expect((await request.get('/artifacts/gp-194-html-loop/')).status()).toBe(200);
-    expect((await request.get('/artifacts/gp-245-trim-noop/')).status()).toBe(200);
-    expect((await request.get('/artifacts/gp-251-unknowns/index.html')).status()).toBe(200);
-
     for (const route of [
+      '/artifacts/gp-194-html-loop/',
+      '/artifacts/gp-245-trim-noop/',
+      '/artifacts/gp-251-unknowns/index.html',
       '/artifacts/sp-194-html-loop/',
       '/artifacts/sp-245-trim-noop/',
       '/artifacts/sp-251-unknowns/index.html',

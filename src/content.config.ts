@@ -219,10 +219,10 @@ const postsCollection = defineCollection({
         .optional(),
     })
     .superRefine((data, ctx) => {
-      if (data.status === 'deprecated' && !data.deprecatedBy) {
+      if (data.status === 'deprecated' && !data.deprecatedBy && !data.deprecatedReason?.trim()) {
         ctx.addIssue({
           code: 'custom',
-          message: 'deprecatedBy is required when status is deprecated',
+          message: 'deprecated posts need a replacement or a reason',
           path: ['deprecatedBy'],
         });
       }

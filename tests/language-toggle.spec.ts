@@ -13,10 +13,10 @@ const CASES: ReadonlyArray<readonly [page: string, expected: string]> = [
     '/en/posts/en-mp-87-20260216-anthropic-pentagon-claude-military',
     '/posts/mp-87-20260216-anthropic-pentagon-claude-military',
   ],
-  // 沒有對應頁：下架文章（takedown ratchet 擋住同來源的新文章）、只有中文的頁面、404
-  ['/posts/gp-275-20260817-article-qwen-3-8-27b', '/en'],
+  ['/posts/gp-1-20260128-technical-writing', '/en/posts/en-gp-1-20260128-technical-writing'],
+  // 沒有對應頁：只有中文的頁面、404
   ['/reading-tracker', '/en'],
-  ['/artifacts/gp-194-html-loop', '/en'],
+  ['/artifacts/levelup-components-fixture', '/en'],
   ['/briefs/2026-02-28-patrol-05', '/en'],
   ['/404', '/en'],
   // 兩邊都有的標籤

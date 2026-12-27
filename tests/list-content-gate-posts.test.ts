@@ -274,6 +274,13 @@ describe('list-content-gate-posts reader-revision exemption', () => {
   const withFrontmatter = (extra: string, marker = 'legacy') =>
     post('MP-5', marker).replace('\n---\n\n', `\n${extra}---\n\n`);
 
+  it('allows closing a series gap only when the post is otherwise unchanged', () => {
+    const chapter = (n: number) => withFrontmatter('series:\n  name: Guide\n  order: ' + n + '\n');
+    expect(runEdit(chapter(10), chapter(2))).toEqual([]);
+    expect(runEdit(chapter(10), chapter(2) + 'more prose')).toEqual(['FILE']);
+    expect(runEdit(chapter(10), chapter(2).replace('Guide', 'Another'))).toEqual(['FILE']);
+  });
+
   it('skips a Tribunal publisher PR that only writes back scores', () => {
     expect(runEdit(post('MP-5', 'legacy'), withFrontmatter(SCORES))).toEqual([]);
   });
@@ -453,6 +460,79 @@ describe('list-content-gate-posts link-only proof', () => {
       expect(runGate(repo)).toEqual([file]);
     } finally {
       fs.rmSync(repo, { recursive: true, force: true });
+    }
+  });
+
+  it('exempts only a pure recommendation removed with its taken-down GP target', () => {
+    const repo = makeRepo();
+
+    try {
+      const file = 'src/content/posts/mp-4-legacy.mdx';
+      const target = 'src/content/posts/gp-47-old.mdx';
+      writeGlossary(repo, []);
+      fs.writeFileSync(path.join(repo, target), postWithStatus('GP-47', 'withdrawn', 'taken-down'));
+      fs.writeFileSync(
+        path.join(repo, file),
+        post('MP-4', 'legacy', '\n- [GP-47: 舊文章](/posts/gp-47-old/)\n')
+      );
+      git(repo, ['add', '.']);
+      git(repo, ['commit', '-qm', 'seed withdrawn target']);
+      git(repo, ['branch', 'base']);
+
+      fs.rmSync(path.join(repo, target));
+      fs.writeFileSync(path.join(repo, file), post('MP-4', 'legacy', '\n'));
+      git(repo, ['add', '-A']);
+      git(repo, ['commit', '-qm', 'remove withdrawn recommendation']);
+
+      expect(runGate(repo)).toEqual([]);
+    } finally {
+      fs.rmSync(repo, { recursive: true, force: true });
+    }
+  });
+
+  it('still gates a removed link when the target remains or the line has extra prose', () => {
+    const cases = [
+      {
+        name: 'target remains',
+        removeTarget: false,
+        after: '\n',
+      },
+      {
+        name: 'list item carries an explanation',
+        removeTarget: true,
+        after: '\n',
+        before: '\n- [GP-47: 舊文章](/posts/gp-47-old/) — 說明不能一起刪\n',
+      },
+    ];
+
+    for (const scenario of cases) {
+      const repo = makeRepo();
+
+      try {
+        const file = 'src/content/posts/mp-4-legacy.mdx';
+        const target = 'src/content/posts/gp-47-old.mdx';
+        writeGlossary(repo, []);
+        fs.writeFileSync(
+          path.join(repo, target),
+          postWithStatus('GP-47', 'withdrawn', 'taken-down')
+        );
+        fs.writeFileSync(
+          path.join(repo, file),
+          post('MP-4', 'legacy', scenario.before ?? '\n- [GP-47: 舊文章](/posts/gp-47-old/)\n')
+        );
+        git(repo, ['add', '.']);
+        git(repo, ['commit', '-qm', `seed ${scenario.name}`]);
+        git(repo, ['branch', 'base']);
+
+        if (scenario.removeTarget) fs.rmSync(path.join(repo, target));
+        fs.writeFileSync(path.join(repo, file), post('MP-4', 'legacy', scenario.after));
+        git(repo, ['add', '-A']);
+        git(repo, ['commit', '-qm', `attempt ${scenario.name}`]);
+
+        expect(runGate(repo), scenario.name).toEqual([file]);
+      } finally {
+        fs.rmSync(repo, { recursive: true, force: true });
+      }
     }
   });
 });

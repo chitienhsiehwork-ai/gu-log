@@ -26,7 +26,7 @@ describe('sitemap pages', () => {
   it('drops taken-down posts and keeps reader pages', () => {
     expect(inSitemap(`${SITE}/posts/taken-down-demo/`)).toBe(false);
     expect(inSitemap(`${SITE}/posts/live-post/`)).toBe(true);
-    expect(inSitemap(`${SITE}/artifacts/gp-194-html-loop/`)).toBe(true);
+    expect(inSitemap(`${SITE}/artifacts/public-example/`)).toBe(true);
     expect(inSitemap(`${SITE}/artifacts/`)).toBe(true);
   });
 });

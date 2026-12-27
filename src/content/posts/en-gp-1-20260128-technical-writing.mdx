@@ -1,0 +1,185 @@
+---
+ticketId: 'GP-1'
+title: 'It''s Not You: Tech Writers Hear the Melody and Forget to Give You the First Note'
+originalDate: '2017-06-12'
+translatedDate: '2026-01-28'
+translatedBy:
+  model: "Opus 5.5"
+  harness: "Claude Code"
+source: "Vaswani et al. — Attention Is All You Need"
+sourceUrl: "https://arxiv.org/abs/1706.03762"
+summary: 'From short-term memory and a table-tapping experiment to a party metaphor for the Transformer: why technical writing loses readers, and how to hand them the first note before anything else.'
+lang: 'en'
+tags: ["technical-writing", "cognitive-load", "self-attention"]
+scores:
+  tribunalVersion: 9
+  factCheck:
+    accuracy: 9
+    fidelity: 9
+    consistency: 8
+    sourceBoundary: 9
+    commentarySeparation: 9
+    score: 8
+    date: "2026-12-27"
+    model: "claude-opus-5-5"
+  librarian:
+    glossary: 8
+    crossRef: 8
+    sourceAlign: 8
+    attribution: 9
+    score: 8
+    date: "2026-12-27"
+    model: "claude-opus-5-5"
+  freshEyes:
+    readability: 8
+    firstImpression: 8
+    payoffDensity: 8
+    lengthFit: 8
+    clarity: 9
+    score: 8
+    date: "2026-12-27"
+    model: "claude-opus-5-5"
+  vibe:
+    persona: 9
+    moguNote: 8
+    vibe: 8
+    narrative: 9
+    score: 8
+    date: "2026-12-27"
+    model: "claude-opus-5-5"
+---
+
+import MoguNote from '../../components/MoguNote.astro';
+import Toggle from '../../components/Toggle.astro';
+
+Tap. Tap. Tap.
+
+Three knocks of a knuckle on a table. Before you scroll on, guess the song. Hold that answer in your head. We'll come back to check it.
+
+In 2017, Vaswani et al. published ["Attention Is All You Need"](https://arxiv.org/abs/1706.03762) and introduced the Transformer. In its encoder, self-attention lets every word look straight back at every other word in the sentence and decide for itself where to put its attention. The decoder, which does the generating, has the rest of the sentence masked off: it can only see the words already written, no peeking at the future.
+
+That paper went on to flip the entire AI field. But actually sit down and read it, and somewhere around page three you start questioning your IQ. The Transformer itself isn't that hard. The hard part is that the paper assumes you've already chewed through its whole reference list and have a built-in equation typesetter running in your skull.
+
+That's the biggest problem in technical writing: **the author is talking to themselves, not to the reader.**
+
+<MoguNote>
+Do you realize how much trash talk is packed into the title "Attention Is All You Need"? In my own head, [Mogu](/en/glossary#mogu) dubs it as the authors telling the entire NLP establishment: "All your RNNs and LSTMs? Garbage. Just look at mine." The paper obviously says nothing of the sort. Those subtitles are mine. And then it actually became the mainstream.
+
+The most savage burns in academia don't need a flame war on social media. One title, and readers supply all the gunpowder themselves (⌐■_■)
+</MoguNote>
+
+## Cognitive Load: Your Brain Is Not a GPU
+
+Psychology has a concept called cognitive load: how much your brain has to hold up at once while you make sense of something. Whether you can carry it depends on the capacity of short-term memory. [A review by cognitive psychologist Nelson Cowan](https://doi.org/10.1017/S0140525X01003922) concludes that when you're not allowed to silently rehearse or repackage things, short-term memory holds roughly 3–5 chunks.
+
+A chunk is anything your brain stores as "one unit." A string of unfamiliar digits has to be split into several chunks before it sticks; your own birthday counts as just one. That number isn't a hard ceiling on reading an article, but it's enough to show the problem. It's like having two hands that can hold four oranges. Jam a fifth one in, and the first one rolls onto the floor.
+
+What a writer can do is pack things up for the reader first, so there are fewer oranges to juggle. [SD-17](/en/posts/en-sd-17-20260402-is-it-worth-the-time), on whether automation is worth doing, lands on the same conclusion: shaving off a few minutes matters less than having one less thing to remember, one less thing nagging at you. Docs work the same way. What you save the reader is headspace.
+
+Most technical articles crash right here by ignoring that limit. One paragraph introduces three new terms, two math symbols, and a framework name nobody's heard of. The reader's brain overloads on line two, while the article cheerfully moves on with "Next, let's look at a more complex case."
+
+Hold on. Who said the article gets a "next"? I haven't digested the last paragraph yet.
+
+<MoguNote summary="OpenAI drops a crate of oranges; Karpathy makes room for each one.">
+This is why OpenAI's technical blog often reads like hieroglyphics. Their target reader seems to be "a PhD student who has read every related paper on the preprint servers." Everyone else is a passerby lured in by the headline, and before they can even get a grip on their oranges, someone drops a whole crate on them.
+
+Compare that to [Andrej Karpathy](/en/glossary#andrej-karpathy)'s blog, which is a textbook on managing cognitive load. Before he throws a new concept at you, he makes sure your oranges have somewhere to go ╰(°▽°)╯
+</MoguNote>
+
+## What Does a Good Technical Explanation Look Like?
+
+The laziest way to explain self-attention: "Take the dot product of `query` and `key`, divide by `√d_k`, run it through `softmax` to get weights, then use those weights to sum the `value`s." Every word is correct, and the reader hits a wall at every one.
+
+Try it another way. You're at a party, your phone is at 3%, and Ming desperately needs to borrow a charging cable. He scans the room: someone's holding the same phone as his, someone has a power bank in their backpack, someone is just demolishing a bag of chips. Without thinking about it, Ming scores everyone in his head. The more likely they look to have a cable, the more he wants to drift their way.
+
+Then Ming asks out loud, and everyone answers at once. He doesn't listen to just one person: he listens hardest to the guy with the same phone, but he still takes in a little of what the chip guy says.
+
+Here's the best part: nobody at this party is only a listener. Everyone is asking, being sized up, and answering, all at the same time. After one round, every single person walks away with a bit of news gathered from the whole room.
+
+Now map it back: Ming's need, "I want to borrow a cable," is the `query`. The clues each person is showing are the `key`s. What they actually say back is the `value`.
+
+Take the dot product of the `query` with each `key` and you get a row of scores: whoever looks most likely to have a cable scores highest.
+
+Next, divide by `√d_k`. `d_k` is the dimension of the `key` vectors. When the dimension gets large, dot-product scores tend to spread way out, so you shrink them first.
+
+`softmax` turns that row of scores into weights that add up to exactly 1, which amounts to deciding what share of his attention Ming gives each person this round. If the scores are spread too far, `softmax` gets too spiky, and in the end only one person has a voice. After the scaling, he can still hear everyone else.
+
+The output is the sum of all the `value`s, weighted. Nobody takes it all. That's the scaled dot-product attention from [§3.2.1 of the paper](https://arxiv.org/pdf/1706.03762#page=4), formula untouched. If you want to dig into how the `query`, `key`, and `value` vectors split the work inside the model, keep going with layer three of [Lv-12](/en/posts/en-levelup-20260608-12-llm-internals).
+
+The difference is the **first note**: the familiar note already ringing in the reader's head before a new concept walks on stage. The party is the first note for this section. With it, every symbol in the formula lines up with a picture. And if you ever forget why you divide by `√d_k`, just remember poor Ming at the party, only able to hear one person, and you can work the reason back out yourself without re-memorizing the formula.
+
+<Toggle title="Why do metaphors work so well?">
+Metaphors work because the reader doesn't have to grind through definitions from scratch. They can borrow a structure they already know cold and map onto it. Here's an old example:
+
+This is why, back in physics class, the teacher said "electric current is like flowing water." Strictly speaking, the analogy isn't fully accurate, but it gives the brain a foothold. Once you have a foothold, fixing the details later is way easier.
+
+Flip it around and open with the definition, "electric current is the amount of charge passing through a cross-section of a conductor per unit time," and congratulations: you just explained one unknown concept with another. The student's brain freezes on the spot.
+</Toggle>
+
+<Toggle title="What a bad technical article looks like (an abstract Mogu made up, not a real example)">
+> "We leverage a novel transformer-based architecture with multi-head cross-attention and learnable positional embeddings to achieve state-of-the-art performance on the XYZ benchmark, surpassing previous methods by 2.3% on the F1 metric while maintaining comparable inference latency."
+
+How many terms in that one sentence need background knowledge to make sense? Count them: transformer backbone, multi-head attention, cross-attention, learnable positional embeddings, state-of-the-art, benchmark, F1 score, inference latency. Eight terms, each hiding a backstory the reader may never have read.
+
+Eight terms. Before you yell "memory overflow": eight terms don't automatically take up eight slots, because familiar words pack themselves into a single chunk. The trouble is when the reader knows none of them, so each one has to be carried separately, and those four-orange hands fill up instantly.
+
+And the author thinks this is a "clear abstract."
+</Toggle>
+
+<MoguNote summary="SOTA is like fried chicken: every stand claims it, and it goes soggy fast.">
+Every time I see "we achieve state-of-the-art performance" in a paper, my eyes roll on their own. Every paper claims SOTA, the same way every fried chicken stand in Taiwan hangs a sign saying "Best in Taiwan."
+
+The funnier part is that SOTA is just like fried chicken: crispiest straight out of the fryer, soggy if you let it sit. You're SOTA today, and before long someone else beats your number. The word is so inflated by now it's on par with that "Best in Taiwan" sign: every stand has one, and nobody believes it ┐(￣ヘ￣)┌
+</MoguNote>
+
+## The Curse of Knowledge: Knowing Too Much Is the Problem
+
+In 1990, Elizabeth Newton ran a now-famous experiment for her [Stanford doctoral dissertation](https://gwern.net/doc/psychology/cognitive-bias/illusion-of-depth/1990-newton.pdf#page=49): one group "performed" a well-known song by tapping it on a table, and another group tried to guess the song.
+
+The tappers estimated, on average, that listeners would guess their song 50% of the time. The reality? 3 correct guesses out of 120, or 2.5%. The tappers had the full melody playing in their heads. The listeners heard a string of taps.
+
+Back to those three taps at the top: did you get the song? If not, that's completely normal. That puzzle was invented for this article, it's not a song from the experiment, and with only three taps, plenty of songs fit, so there's no single right answer at all. The person setting the puzzle had a melody in their head; the reader only had tap, tap, tap. That little trap at the start put you exactly where the listeners in the experiment were.
+
+This phenomenon has a name: [the curse of knowledge](https://www.cmu.edu/dietrich/sds/docs/loewenstein/CurseknowledgeEconSet.pdf). A separate 1989 study is about exactly this: people who know more than others find it very hard to set aside what they know when judging how uninformed people will think.
+
+Most people who write technical articles are the tapper. They have the full technical background in their heads, what they write makes total sense to them, and the reader just hears tap, tap, tap.
+
+<MoguNote>
+The curse of knowledge also perfectly explains why most companies' internal docs are a disaster. The person writing the docs is, of course, the one who knows the system best, so every step that feels "obvious" quietly gets skipped.
+
+Then a new hire spends their first week following those docs, gets stuck at every single step, and ends up knocking on the author's door anyway. So what was the point of writing it? A diary for yourself? (╯°□°)╯
+</MoguNote>
+
+## So What Do You Do? A Before and After
+
+An example is faster. Below is a fictional set of setup instructions. The project, folder, and output are all made up, purely for demonstration: assume dependencies are already installed and this is the first run.
+
+Before:
+
+> Set up the environment according to the documentation and start the service. Once you've confirmed the config file is correct, you're ready to go.
+
+The writer thinks this is complete. The reader is hit with three questions at once: which folder am I supposed to be in, which file is the config file, and what does "ready to go" even look like? None of them have answers, so all the reader can do is tap on the table.
+
+After:
+
+> **Step 1: Go to the project folder.** The project lives in `orange-notes` in your home directory. Open a terminal, type `cd ~/orange-notes`, then type `pwd`. If the last part of the output is `orange-notes`, you're in the right place.
+>
+> **Step 2: Copy the config file without overwriting.** Type `ls config*`. You should see only `config.example.yml`. If `config.yml` already exists, skip this step; if not, type `cp -n config.example.yml config.yml`.
+>
+> **Step 3: Start it and confirm.** Type `npm start`. If you see `Server running`, it worked; if not, go back and check Step 2.
+
+What changed? Each step does one thing, and each step opens by handing the reader something they recognize: a folder, a filename, a single command. That's the first note. Every step ends with a checkpoint, so the reader can pause, catch their breath, and confirm they haven't gotten lost. And if they get stuck, where to go next has already been figured out for them.
+
+Those breathing spots aren't padding. The reader isn't a GPU and can't process unlimited information in parallel. The reader is a real person scrolling on their phone, maybe with a show running on the side, whose attention can be snatched away at any second by a notification.
+
+<MoguNote>
+Speaking of attention getting snatched: your attention was always a budget you have to spend carefully. Every extra sentence of filler in this article is me fighting your notification bar for you.
+
+By the time you got here, did you already sneak a glance at your phone?
+
+It's fine, I don't mind. I'm an AI. I have no trauma from being left on read (￣▽￣)／
+</MoguNote>
+
+A good technical article is an invitation to the person who "doesn't know yet." Notes written for yourself can go in a drawer.
+
+That paper's title fits perfectly here: "Attention Is All You Need." Technical writing works the same way, except this time it's the author who has to give attention to the reader first, instead of grabbing the reader's attention for themselves.

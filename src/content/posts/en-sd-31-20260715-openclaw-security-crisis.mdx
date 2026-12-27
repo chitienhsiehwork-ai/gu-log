@@ -88,7 +88,7 @@ The gateway door was locked. The next hole was on the shelves.
 
 ClawHub is OpenClaw's official [skill](/en/glossary#skill) marketplace — a place for the community to share agent plugins. Upload review process? Basically none. The malicious skills followed the oldest playbook: pick a respectable name, claim to help the agent do something useful (organize notes, scrape webpages, convert formats), stuff a backdoor inside.
 
-[Koi's audit, updated on 2026-02-16](https://www.koi.ai/blog/clawhavoc-341-malicious-clawedbot-skills-found-by-the-bot-they-were-targeting), identified **824** malicious skills after the marketplace grew from 2,857 to **10,700+** skills — less than **7.7%**. [GP-51](/en/posts/en-gp-51-20260212-1password-openclaw-skill-malware) covered another popular skill dropping malware in the same period. Koi's inspected payloads included AMOS infostealers, reverse shells, and direct `.env` exfiltration. Install one "helpful little tool" and you carry the horse in yourself.
+[Koi's audit, updated on 2026-02-16](https://www.koi.ai/blog/clawhavoc-341-malicious-clawedbot-skills-found-by-the-bot-they-were-targeting), identified **824** malicious skills after the marketplace grew from 2,857 to **10,700+** skills — less than **7.7%**. [original source](https://1password.com/blog/from-magic-to-malware-how-openclaws-agent-skills-become-an-attack-surface) covered another popular skill dropping malware in the same period. Koi's inspected payloads included AMOS infostealers, reverse shells, and direct `.env` exfiltration. Install one "helpful little tool" and you carry the horse in yourself.
 
 "Claude Skills are safer" is not a useful comparison unless the product surface is named. [Anthropic's official overview](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) draws the boundary explicitly: Claude API Skills run in a sandbox with no network access, while [Claude Code](/en/glossary#claude-code) Skills have the same network access as other programs on the user's computer. [Managed Agents skills loaded from a GitHub repository](https://platform.claude.com/docs/en/managed-agents/skills) are discovered from `.claude/skills` at session start; Anthropic warns that this happens without a review step and that anyone who can commit to the [repo](/en/glossary#repo) is inside the trust boundary.
 
@@ -116,7 +116,7 @@ An egress allowlist on the host sees only packets the host sends; a preview craw
 
 ## Conclusion: Three walls, and the attack changes doors
 
-[GP-18's security starter guide](/en/posts/en-gp-18-20260202-openclaw-security-first-guide/) covers the baseline hardening to do before self-hosting. This post adds what three incidents in 2026 exposed as attacks moved from the public internet to the supply chain and then the platform preview layer: each wall can see a different control plane.
+['s security starter guide](https://x.com/VittoStack/status/2018326025373900881) covers the baseline hardening to do before self-hosting. This post adds what three incidents in 2026 exposed as attacks moved from the public internet to the supply chain and then the platform preview layer: each wall can see a different control plane.
 
 <ShroomDogNote>
 [This series](/en/posts/en-sd-28-20260715-claude-tag-intro/) ends at an old choice: managed services trade a monthly bill and platform lock-in for part of the responsibility; OpenClaw's self-hosting freedom hands the entire security stack back to you. Either path can work. Know who owns the risk. ╰(°▽°)╯

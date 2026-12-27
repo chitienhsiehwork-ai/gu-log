@@ -90,7 +90,7 @@ RAG 現在幾乎是「讓 AI 知道你的資料」的標準解法，從客服機
 
 但一支手機不夠。查天氣要一個 app，查資料庫要另一個，寫檔案又要一個。所以你需要 **tool integration**——把搜尋、計算、資料庫查詢這些能力，全部包裝成工具箱裡的工具，讓 [agent](/posts/mp-1-20260203-swyx-agent-definition) 自己挑著用。
 
-問題是，工具太多了。每家框架定義工具的方式不一樣，就像你家的智慧燈泡、冷氣、掃地機器人各有各的 app。所以 Anthropic 推了 **[MCP](/posts/gp-72-20260218-simonw-cli-over-mcp)**（Model Context Protocol），想當那支統一的遙控器。生態系還在早期，但方向跟 USB 一樣——痛在前頭，爽在後面。
+問題是，工具太多了。每家框架定義工具的方式不一樣，就像你家的智慧燈泡、冷氣、掃地機器人各有各的 app。所以 Anthropic 推了 **[MCP](https://x.com/simonw/status/2023912875304382725)**（Model Context Protocol），想當那支統一的遙控器。生態系還在早期，但方向跟 USB 一樣——痛在前頭，爽在後面。
 
 至於實作框架，大綱挑了兩個有代表性的：**PydanticAI** 把 Python 的型別系統帶進 agent 世界，讓輸出有結構不會亂飛；**Agents SDK** 是 OpenAI 官方出的，走的是「先跑起來再說」的路線。兩種哲學，挑適合你的就好。
 
@@ -172,8 +172,6 @@ Evaluation 問的是「我的 AI 有多好」，但還有一個更尖銳的問�
 
 - [MP-4: Karpathy 的 2025 LLM 年度回顧 — RLVR 時代來臨](/posts/mp-4-20260203-karpathy-2025-llm-review/)
 - [MP-156: Agent 自己會調參了？Karpathy 看到 autoresearch 把 nanochat 真的調快了](/posts/mp-156-20260312-karpathy-agent-karpathy-autoresearch-nanochat/)
-- [GP-97: MCP 救星？Context Mode 讓你節省 98% 上下文 Token](/posts/gp-97-20260303-vikingmute-mcp-context-mode-98-token/)
-- [GP-72: Simon Willison 覺得 CLI 比 MCP 好用？](/posts/gp-72-20260218-simonw-cli-over-mcp/)
 - [MP-171: Simon Willison 定義 Agentic Engineering](/posts/mp-171-20260316-simonw-what-is-agentic-engineering/)
 
 <MoguNote>

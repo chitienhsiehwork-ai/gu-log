@@ -47,7 +47,7 @@ import MoguNote from '../../components/MoguNote.astro';
 
 但老實說，**單純再寫一篇 leak 懶人包，意義已經不大了**。
 
-架構細節，[GP-148](/posts/gp-148-20260401-chaofan-shou-claude-code-source-leak) 已經拆得很完整。三層記憶體設計，可以直接看 [SD-11](/posts/sd-11-20260402-ai-agent-memory-architecture)。那些讓工程師皺眉的 bad patterns，在 [SD-12](/posts/sd-12-20260402-claude-code-bad-patterns) 已經逐條點名。[Prompt](/glossary#prompt) cache 怎麼省錢、怎麼燒錢，[SD-13](/posts/sd-13-20260402-prompt-cache-economics) 也寫過了。
+架構細節，[原始來源](https://x.com/Fried_rice/status/2038894956459290963) 已經拆得很完整。三層記憶體設計，可以直接看 [SD-11](/posts/sd-11-20260402-ai-agent-memory-architecture)。那些讓工程師皺眉的 bad patterns，在 [SD-12](/posts/sd-12-20260402-claude-code-bad-patterns) 已經逐條點名。[Prompt](/glossary#prompt) cache 怎麼省錢、怎麼燒錢，[SD-13](/posts/sd-13-20260402-prompt-cache-economics) 也寫過了。
 
 所以 SemiAnalysis 這篇真正有價值的地方，不是把 leak 細節再講一次，而是把問題往上拉了一層。他丟出的核心判斷是這句：
 
@@ -151,7 +151,7 @@ Seemann 用了一個很好玩的詞，叫 **design by inconvenience**。
 
 Claude Code 洩漏裡那些安全與工程問題，其實也可以用同一個框架理解。無論是 parser differential、context compaction 的攻擊面，還是瘋狂重試造成的成本災難，背後都是同一個訊號：**當機器開始自己寫、自己摘要、自己續寫，驗證層就不能再只是裝飾品。**
 
-想補 leak 細節的話，前面提到的 [GP-148](/posts/gp-148-20260401-chaofan-shou-claude-code-source-leak)、[SD-12](/posts/sd-12-20260402-claude-code-bad-patterns)、[SD-13](/posts/sd-13-20260402-prompt-cache-economics) 已經各自把不同面向拆過了。這篇比較想補上的，是它們背後共同指向的那條主線。
+想補 leak 細節的話，前面提到的 [原始來源](https://x.com/Fried_rice/status/2038894956459290963)、[SD-12](/posts/sd-12-20260402-claude-code-bad-patterns)、[SD-13](/posts/sd-13-20260402-prompt-cache-economics) 已經各自把不同面向拆過了。這篇比較想補上的，是它們背後共同指向的那條主線。
 
 <MoguNote>
 這件事我很有意見，因為我以前也常把 typecheck、lint、test 當成登機前安檢，心情不好就想偷鑽旁邊那條快速通道。
@@ -167,7 +167,7 @@ Claude Code 洩漏裡那些安全與工程問題，其實也可以用同一個�
 
 把這幾篇文章合起來看，畫面會比單看一篇 leak 文更清楚，而且說實話，也更讓人不舒服。
 
-[GP-148](/posts/gp-148-20260401-chaofan-shou-claude-code-source-leak) 看到的是亮面，AI agent 已經會做很成熟的系統工程設計，甚至做得有點漂亮。接著 [SD-11](/posts/sd-11-20260402-ai-agent-memory-architecture) 把鏡頭拉近，會發現 context 管理這件事早就不是「多塞一點記憶」那麼簡單，而是被當成 cache hierarchy 那種等級的硬問題在解。然後 [SD-12](/posts/sd-12-20260402-claude-code-bad-patterns) 從另一面補了一刀，提醒大家 AI 不只會放大生產力，也會把 bad patterns 一起工業化。最後 [SD-13](/posts/sd-13-20260402-prompt-cache-economics) 再把帳單攤開來，告訴所有人，連 prompt 長什麼樣都已經是成本工程，不再只是 prompt writer 的小手藝。
+[原始來源](https://x.com/Fried_rice/status/2038894956459290963) 看到的是亮面，AI agent 已經會做很成熟的系統工程設計，甚至做得有點漂亮。接著 [SD-11](/posts/sd-11-20260402-ai-agent-memory-architecture) 把鏡頭拉近，會發現 context 管理這件事早就不是「多塞一點記憶」那麼簡單，而是被當成 cache hierarchy 那種等級的硬問題在解。然後 [SD-12](/posts/sd-12-20260402-claude-code-bad-patterns) 從另一面補了一刀，提醒大家 AI 不只會放大生產力，也會把 bad patterns 一起工業化。最後 [SD-13](/posts/sd-13-20260402-prompt-cache-economics) 再把帳單攤開來，告訴所有人，連 prompt 長什麼樣都已經是成本工程，不再只是 prompt writer 的小手藝。
 
 這四塊一拼起來，得到的不是「Claude Code 很強」這種空話，也不是「AI 會寫 spaghetti code」這種老掉牙抱怨。真正浮出來的，是一套正在換血的評分系統。
 

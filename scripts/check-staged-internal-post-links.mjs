@@ -13,6 +13,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { isLinkOnlyChange, loadStagedGlossary } from './check-glossary-links.mjs';
 import { createPostLinkValidator } from './lib/post-link-validator.mjs';
+import { isWithdrawnLinkMaintenance } from './lib/withdrawn-post-links.mjs';
 
 const POSTS_DIR = 'src/content/posts';
 const SOURCE_FILE = new RegExp(`^${POSTS_DIR}/[^/]+\\.mdx$`, 'u');
@@ -35,18 +36,27 @@ export function isStagedLinkOnlyChange(file) {
     throw new Error('expected one staged post path under src/content/posts');
   }
 
+  let current;
+  const listPosts = () => (current ??= stagedPostFiles());
   const before = git(['show', `HEAD:${file}`]);
   const after = git(['show', `:${file}`]);
   if (before === after) return false;
 
-  return isLinkOnlyChange(before, after, {
-    filePath: file,
-    glossary: loadStagedGlossary(process.cwd()),
-    validatePostLink: createPostLinkValidator({
-      listPosts: stagedPostFiles,
-      readPost: (target) => git(['show', `:${target}`]),
-    }),
-  });
+  return (
+    isLinkOnlyChange(before, after, {
+      filePath: file,
+      glossary: loadStagedGlossary(process.cwd()),
+      validatePostLink: createPostLinkValidator({
+        listPosts,
+        readPost: (target) => git(['show', `:${target}`]),
+      }),
+    }) ||
+    isWithdrawnLinkMaintenance(before, after, {
+      file,
+      baseRef: 'HEAD',
+      isPresent: (target) => listPosts().includes(target),
+    })
+  );
 }
 
 if (

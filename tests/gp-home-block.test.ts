@@ -18,11 +18,7 @@ const tickets = (picks: ReturnType<typeof post>[]) => picks.map((p) => p.data.ti
 
 describe('selectHomeGpBlock', () => {
   it('outputs nothing when no GP can go on the homepage', () => {
-    for (const posts of [
-      [],
-      [post('MP-5', 9), post('SD-2', 9)],
-      [post('GP-1', 9)], // 示範文不是招牌
-    ]) {
+    for (const posts of [[], [post('MP-5', 9), post('SD-2', 9)], [post('GP-1')]]) {
       expect(select(posts)).toEqual({ picks: [], showViewAll: false });
     }
   });
@@ -30,6 +26,7 @@ describe('selectHomeGpBlock', () => {
   it('keeps a GP below the publish bar or without scores off the homepage', () => {
     expect(select([post('GP-40', 6)])).toEqual({ picks: [], showViewAll: false });
     expect(select([post('GP-41')])).toEqual({ picks: [], showViewAll: false });
+    expect(tickets(select([post('GP-1', 9)]).picks)).toEqual(['GP-1']);
   });
 
   it('shows the newest picks up to the limit and links to the listing for the rest', () => {

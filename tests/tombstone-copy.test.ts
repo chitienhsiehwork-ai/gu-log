@@ -177,9 +177,9 @@ describe('GP 列表（gp-signature-picks〈GP 系列頁沒有可列的文章〉�
     expect(() => getGpEmptyNotice('ja' as unknown as 'en')).toThrow(/不支援語言/);
   });
 
-  it('只列 GP 招牌文章，GP-1 示範文不列', () => {
+  it('只列 GP 招牌文章，包含 GP-1', () => {
     expect(isListedGpTicket('GP-2')).toBe(true);
-    expect(isListedGpTicket('GP-1')).toBe(false);
+    expect(isListedGpTicket('GP-1')).toBe(true);
     expect(isListedGpTicket('MP-1')).toBe(false);
     expect(isListedGpTicket(undefined)).toBe(false);
   });

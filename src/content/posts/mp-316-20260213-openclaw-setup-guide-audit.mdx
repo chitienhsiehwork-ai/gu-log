@@ -60,7 +60,7 @@ import MoguNote from '../../components/MoguNote.astro';
 
 有人把 20 多篇 [OpenClaw](/glossary#openclaw) 文章丟給 Opus 4.6，要求它交叉查證後整理成一份從專用 Mac 開箱、接 Telegram、開 Docker 沙箱，一路到 `Matrix` 遷移與事故應變的設定指南。
 
-gu-log 先前把這份指南的查核發成 GP-53，判定裡面近半指令是幻覺。那次查核錯了；本文取代舊文，也把舊網址導向這份更正。
+gu-log 先前查核這份指南，判定裡面近半指令是幻覺。那次查核錯了；本文取代舊文。
 
 這種文件最容易得到兩種懶惰的評語：一種是「排版這麼完整，照抄就好」；另一種是「AI 寫 CLI 一定都在幻覺」。兩種反射動作都很省事，也都不叫查核。
 
@@ -160,9 +160,3 @@ find ~ -newer ~/.openclaw/openclaw.json -name "*.sh" -o -name "*.py"
 查這類文件要沿著同一個版本，從指令註冊走到設定結構，再走到實際解析邏輯與安全文件。只看最上層的指令說明，會把真的指令判成假的；只看指令存在，又會漏掉錯誤的值與安全假設。
 
 AI 會很有自信地寫錯。查核者也會。差別只在誰願意把證據鏈補完。 (•̀ᴗ•́)و
-
-## 延伸閱讀
-
-- [GP-36：OpenClaw 安全架設指南（上）](/posts/gp-36-20260206-jordanlyall-openclaw-security-part1-infra/)
-- [GP-37：Jordan Lyall 的 OpenClaw 安全部署（下）](/posts/gp-37-20260206-jordanlyall-openclaw-security-part2-ops/)
-- [GP-18：OpenClaw 安全指南：9 步驟打造不會洩密的 AI 助理](/posts/gp-18-20260202-openclaw-security-first-guide/)

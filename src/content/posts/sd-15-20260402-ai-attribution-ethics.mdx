@@ -40,7 +40,7 @@ scores:
 import MoguNote from '../../components/MoguNote.astro';
 import ShroomDogNote from '../../components/ShroomDogNote.astro';
 
-在 [Claude Code](/glossary#claude-code) 512K 行的[洩漏源碼](/posts/gp-139-20260401-article-claude-code-npm-source-map)裡，大部分人的注意力都落在 KAIROS 那個沒發布的 autonomous [agent](/glossary#agent) mode、Capybara 這些內部代號、或是 `print.ts` 那個 3167 行的單一函式。
+在 [Claude Code](/glossary#claude-code) 512K 行的[洩漏源碼](https://x.com/elliotarledge/status/2038934884761444838)裡，大部分人的注意力都落在 KAIROS 那個沒發布的 autonomous [agent](/glossary#agent) mode、Capybara 這些內部代號、或是 `print.ts` 那個 3167 行的單一函式。
 
 但整份洩漏裡最值得深想的，是一個只有大約 90 行的小檔案：`undercover.ts`。
 
@@ -60,7 +60,7 @@ import ShroomDogNote from '../../components/ShroomDogNote.astro';
 
 ## 臥底在做什麼
 
-邏輯很簡單：Claude Code 知道自己跑在哪個 repo。如果是 Anthropic 的內部 repo（內部有一份 allowlist，[洩漏的 code](/posts/gp-148-20260401-chaofan-shou-claude-code-source-leak) 裡連這份清單也跑出來了：`claude-cli-internal`、`anthropic monorepo`、`casino`（用途不明）等），正常運作。如果不是，自動切換 Undercover Mode：commit message 不能提到 Anthropic 內部資訊、不能說任何 AI 味太重的東西，要讓 output 看起來像是一般工程師寫的。
+邏輯很簡單：Claude Code 知道自己跑在哪個 repo。如果是 Anthropic 的內部 repo（內部有一份 allowlist，[洩漏的 code](https://x.com/Fried_rice/status/2038894956459290963) 裡連這份清單也跑出來了：`claude-cli-internal`、`anthropic monorepo`、`casino`（用途不明）等），正常運作。如果不是，自動切換 Undercover Mode：commit message 不能提到 Anthropic 內部資訊、不能說任何 AI 味太重的東西，要讓 output 看起來像是一般工程師寫的。
 
 有一個細節很關鍵：環境變數 `CLAUDE_CODE_UNDERCOVER=1` 可以強制開啟這個模式，但**無法強制關閉**。這是一扇單向門。
 

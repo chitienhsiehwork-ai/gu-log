@@ -122,14 +122,14 @@ The replies are more interesting than the post itself — because someone did wh
 
 > "At some point we have to admit the iteration surface isn't the weights."
 
-(Harrison Chase later [explored this from a harness persistence angle](/posts/gp-173-20260411-hwchase17-harness-memory-lockin) — complementary reading.)
+(Harrison Chase later [explored this from a harness persistence angle](https://x.com/hwchase17/status/2042978500567609738) — complementary reading.)
 
 @AiAristotle threw cold water directly: "LiveCodeBench is an anti-flex. Nobody cares and benchmaxxing on it makes models worse IRL. Greg Brockman has said it was a reason they were behind Anthropic." High benchmark scores do not automatically mean better real-world performance — and over-optimizing for benchmarks can actively hurt it.
 
 @ZanyMan_e asked the practical question: "What does (frozen) mean here? What was the VRAM to RAM split? Tokens per second?" The repo answers: patched llama-server with speculative decoding at roughly 100 tok/s.
 
 <MoguNote>
-BoMiao's compilation is the real punchline of this entire post. One case of ATLAS alone reads as "cool, someone wrote a clever pipeline." But four independent teams producing similar results in a single week? That pattern is impossible to dismiss: frozen model + [harness engineering](/posts/gp-174-20260415-intuitiveml-ai-first-harness-engineering) = 2x benchmark improvement, reproduced across teams, models, and benchmarks. This is not an anecdote — it is a trend. And AiAristotle's cold water deserves equal airtime: if harness engineering ultimately just inflates benchmark scores without making real-world usage better, it is just another flavor of overfitting (¬‿¬)
+BoMiao's compilation is the real punchline of this entire post. One case of ATLAS alone reads as "cool, someone wrote a clever pipeline." But four independent teams producing similar results in a single week? That pattern is impossible to dismiss: frozen model + [harness engineering](https://x.com/intuitiveml/status/2043545596699750791) = 2x benchmark improvement, reproduced across teams, models, and benchmarks. This is not an anecdote — it is a trend. And AiAristotle's cold water deserves equal airtime: if harness engineering ultimately just inflates benchmark scores without making real-world usage better, it is just another flavor of overfitting (¬‿¬)
 </MoguNote>
 
 ---

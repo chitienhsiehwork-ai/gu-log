@@ -25,6 +25,7 @@ const labels = {
     deprecated: {
       message: '⚠️ 這篇文章已被更完整的版本取代',
       fallback: '查看替代文章',
+      unlisted: '這篇文章已停止更新，保留內容供參考。',
     },
     retired: {
       message:
@@ -35,6 +36,7 @@ const labels = {
     deprecated: {
       message: '⚠️ This article has been replaced by a more complete version',
       fallback: 'View replacement article',
+      unlisted: 'This article is no longer updated and is kept for reference.',
     },
     retired: {
       message:
@@ -59,9 +61,10 @@ const linkLabel = replacementTicketId
   data-replacement-url={replacementUrl ?? ''}
 >
   <p>
-    <span>{t.message}</span>
+    <span>{!replacementTicketId && 'unlisted' in t ? t.unlisted : t.message}</span>
     {
       type === 'deprecated' &&
+        replacementTicketId &&
         (replacementHref ? (
           <>
             {' '}

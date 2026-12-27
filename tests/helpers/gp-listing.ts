@@ -4,8 +4,8 @@
  *
  * 期望值照內容算，不寫死「GP 列表是空的」：讀出 src/content/posts 的 frontmatter，交給頁面
  * 用的同一組純函式（getListablePosts、meetsPublishBar、isListedGpTicket）算出每個語言該列哪
- * 幾篇，之後升格新的 GP 不用回來改測試。墓碑與 GP-1 另外直接看 frontmatter 再擋一次：
- * 就算共用函式壞掉、頁面跟期望值一起錯，它們也不能出現在列表上。
+ * 幾篇，之後升格新的 GP 不用回來改測試。墓碑另外直接看 frontmatter 再擋一次：就算共用
+ * 函式壞掉、頁面跟期望值一起錯，墓碑也不能出現在列表上。
  */
 import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import { HOME_GP_LIMIT, getGpEmptyNotice, isListedGpTicket } from '../../src/lib/gp-listing.mjs';
@@ -59,15 +59,12 @@ function expectedHomePaths(lang: Lang): string[] {
 }
 
 /**
- * 該語言的墓碑與 GP-1 示範文。刻意寫死 spec 點名的 GP-1、不用 GP_DEMO_TICKET，
- * 常數被改錯也擋得住。
+ * 該語言的墓碑。GP-1 是正式招牌文，不應在這裡被當成禁止列出的例外。
  */
 function neverListedPaths(lang: Lang): ReadonlySet<string> {
   return new Set(
     posts()
-      .filter(
-        (post) => post.lang === lang && (isTakenDownData(post.data) || post.ticketId === 'GP-1')
-      )
+      .filter((post) => post.lang === lang && isTakenDownData(post.data))
       .map((post) => post.path)
   );
 }
@@ -90,7 +87,7 @@ function expectNeverListed(listed: readonly string[], lang: Lang) {
   const neverListed = neverListedPaths(lang);
   expect(
     listed.filter((path) => neverListed.has(path)),
-    'GP 列表不能出現墓碑或 GP-1'
+    'GP 列表不能出現墓碑'
   ).toEqual([]);
 }
 

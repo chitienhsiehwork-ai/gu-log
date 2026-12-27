@@ -51,25 +51,6 @@ const EXPECTED_LISTING_REDIRECTS: Array<[string, string]> = [
   ['/en/clawd-picks/:page(\\d+)', '/en/mogu-picks/:page'],
 ];
 
-const EXPECTED_RECLASSIFIED_REDIRECTS: Array<[string, string]> = [
-  [
-    '/posts/sp-53-20260213-openclaw-setup-guide-review',
-    '/posts/mp-316-20260213-openclaw-setup-guide-audit',
-  ],
-  [
-    '/posts/gp-53-20260213-openclaw-setup-guide-review',
-    '/posts/mp-316-20260213-openclaw-setup-guide-audit',
-  ],
-  [
-    '/en/posts/en-sp-53-20260213-openclaw-setup-guide-review',
-    '/en/posts/en-mp-316-20260213-openclaw-setup-guide-audit',
-  ],
-  [
-    '/en/posts/en-gp-53-20260213-openclaw-setup-guide-review',
-    '/en/posts/en-mp-316-20260213-openclaw-setup-guide-audit',
-  ],
-];
-
 describe('vercel.mjs redirect config — full manifest coverage', () => {
   it('matches the declared summary to oldTicketId language groups', () => {
     expect(deriveManifestCounts(manifest.entries)).toEqual(manifest.counts);
@@ -108,33 +89,21 @@ describe('vercel.mjs redirect config — full manifest coverage', () => {
     }
   });
 
-  it('fans the real SP-53 and GP-53 localized aliases directly into MP-316', () => {
-    const bySource = new Map(config.redirects.map((redirect) => [redirect.source, redirect]));
-    for (const [source, destination] of EXPECTED_RECLASSIFIED_REDIRECTS) {
-      const redirect = bySource.get(`${source}{/}?`);
-      expect(redirect, `missing reclassified redirect for ${source}`).toBeDefined();
-      expect(redirect!.destination).toBe(destination);
-      expect(redirect!.permanent).toBe(true);
-    }
-  });
-
-  it('preserves the real SP-162 content identity with its explicit SP-163 route identity', () => {
-    const anomaly = manifest.entries.find(
-      (entry: { oldRouteTicketId?: string }) => entry.oldRouteTicketId === 'SP-163'
-    );
-    expect(anomaly).toMatchObject({
-      lang: 'zh-tw',
-      oldTicketId: 'SP-162',
-      oldRouteTicketId: 'SP-163',
-      oldFilename: 'sp-163-20260405-meta-alchemist-claude-claude.mdx',
-      oldSlug: 'sp-163-20260405-meta-alchemist-claude-claude',
-      newTicketId: 'GP-162',
-    });
-
-    const bySource = new Map(config.redirects.map((redirect) => [redirect.source, redirect]));
+  it('retires old GP article URLs without blocking future reclassifications', () => {
     expect(
-      bySource.get('/posts/sp-163-20260405-meta-alchemist-claude-claude{/}?')?.destination
-    ).toBe('/posts/gp-162-20260405-meta-alchemist-claude-claude');
+      manifest.entries.some((e: { oldTicketId: string }) => e.oldTicketId.startsWith('SP-'))
+    ).toBe(false);
+    const sources = new Set(config.redirects.map((r) => r.source));
+    for (const slug of [
+      'gp-1-20260128-demo',
+      'gp-2-20260129-claude-code-vs-codex',
+      'gp-278-20260928-www-anthropic-agent',
+      'sp-53-20260213-openclaw-setup-guide-review',
+      'sp-7-20260130-clawdbot-architecture-deep-dive',
+    ]) {
+      expect(sources.has(articleRedirectSource('zh-tw', slug))).toBe(false);
+      expect(sources.has(articleRedirectSource('en', 'en-' + slug))).toBe(false);
+    }
   });
 
   it('matches each exact article alias with or without one trailing slash only', () => {
@@ -163,12 +132,24 @@ describe('vercel.mjs redirect config — full manifest coverage', () => {
   });
 
   it('uses lowercase Astro routes when legacy evidence filenames preserve mixed case', () => {
-    const mixedCaseEntries = manifest.entries.filter((entry: { oldFilename: string }) =>
+    const mixedCaseManifest = cloneManifest();
+    const original = mixedCaseManifest.entries[0];
+    const mixedCaseEvidence = original.oldFilename.replace(/^clawd-picks-/, 'Clawd-Picks-');
+    mixedCaseManifest.entries = [
+      {
+        ...original,
+        oldFilename: mixedCaseEvidence,
+        oldSlug: path.basename(mixedCaseEvidence, '.mdx').toLowerCase(),
+      },
+    ];
+    refreshManifestCounts(mixedCaseManifest);
+    const mixedCaseEntries = mixedCaseManifest.entries.filter((entry: { oldFilename: string }) =>
       /[A-Z]/.test(path.basename(entry.oldFilename, '.mdx'))
     );
-    expect(mixedCaseEntries.length).toBeGreaterThan(0);
+    expect(mixedCaseEntries.length).toBe(1);
 
-    const sources = new Set(config.redirects.map((redirect) => redirect.source));
+    const { redirects } = buildRedirectConfig(mixedCaseManifest);
+    const sources = new Set(redirects.map((redirect) => redirect.source));
     for (const entry of mixedCaseEntries) {
       const evidenceStem = path.basename(entry.oldFilename, '.mdx');
       const lowercaseRoute = articleRedirectSource(entry.lang, evidenceStem.toLowerCase());
@@ -366,32 +347,44 @@ describe('buildRedirectConfig — fail-closed validation', () => {
   });
 
   it('validates an explicit oldRouteTicketId against the historical route filename', () => {
-    const anomalyIndex = manifest.entries.findIndex(
-      (entry: { oldRouteTicketId?: string }) => entry.oldRouteTicketId === 'SP-163'
-    );
+    const anomalyEntry = {
+      ...manifest.entries[0],
+      lang: 'zh-tw',
+      oldTicketId: 'SP-162',
+      oldRouteTicketId: 'SP-163',
+      oldFilename: 'sp-163-20260405-meta-alchemist-claude-claude.mdx',
+      oldSlug: 'sp-163-20260405-meta-alchemist-claude-claude',
+      newTicketId: 'MP-316',
+      newFilename: 'mp-316-20260213-openclaw-setup-guide-audit.mdx',
+      newSlug: 'mp-316-20260213-openclaw-setup-guide-audit',
+    };
+    const withAnomaly = () => {
+      const value = cloneManifest();
+      value.entries[0] = anomalyEntry;
+      return refreshManifestCounts(value);
+    };
 
-    const missingOverride = cloneManifest();
-    delete missingOverride.entries[anomalyIndex].oldRouteTicketId;
+    const missingOverride = withAnomaly();
+    delete missingOverride.entries[0].oldRouteTicketId;
     expect(() => buildRedirectConfig(missingOverride)).toThrow(/oldFilename.*oldTicketId/);
 
-    const sameTicket = cloneManifest();
-    sameTicket.entries[anomalyIndex].oldRouteTicketId =
-      sameTicket.entries[anomalyIndex].oldTicketId;
+    const sameTicket = withAnomaly();
+    sameTicket.entries[0].oldRouteTicketId = sameTicket.entries[0].oldTicketId;
     expect(() => buildRedirectConfig(sameTicket)).toThrow(/must differ from oldTicketId/);
 
-    const malformedOverride = cloneManifest();
-    malformedOverride.entries[anomalyIndex].oldRouteTicketId = 'not-a-ticket';
+    const malformedOverride = withAnomaly();
+    malformedOverride.entries[0].oldRouteTicketId = 'not-a-ticket';
     expect(() => buildRedirectConfig(malformedOverride)).toThrow(/supported series/);
 
-    const wrongNumber = cloneManifest();
-    wrongNumber.entries[anomalyIndex].oldRouteTicketId = 'SP-164';
+    const wrongNumber = withAnomaly();
+    wrongNumber.entries[0].oldRouteTicketId = 'SP-164';
     expect(() => buildRedirectConfig(wrongNumber)).toThrow(/oldFilename.*oldRouteTicketId/);
 
-    const crossSeriesRoute = cloneManifest();
+    const crossSeriesRoute = withAnomaly();
     const alternateRouteStem = 'gp-163-20260405-meta-alchemist-claude-claude';
-    crossSeriesRoute.entries[anomalyIndex].oldRouteTicketId = 'GP-163';
-    crossSeriesRoute.entries[anomalyIndex].oldFilename = `${alternateRouteStem}.mdx`;
-    crossSeriesRoute.entries[anomalyIndex].oldSlug = alternateRouteStem;
+    crossSeriesRoute.entries[0].oldRouteTicketId = 'GP-163';
+    crossSeriesRoute.entries[0].oldFilename = `${alternateRouteStem}.mdx`;
+    crossSeriesRoute.entries[0].oldSlug = alternateRouteStem;
     expect(() => buildRedirectConfig(crossSeriesRoute)).not.toThrow();
   });
 
@@ -418,16 +411,18 @@ describe('buildRedirectConfig — fail-closed validation', () => {
   it('allows the real historical aliases to share localized canonical destinations', () => {
     const aliases = cloneManifest();
     aliases.entries = aliases.entries.filter(
-      (entry: { oldTicketId: string }) =>
-        entry.oldTicketId === 'SP-53' || entry.oldTicketId === 'GP-53'
+      (entry: { oldTicketId: string }) => entry.oldTicketId === 'CP-33'
     );
     refreshManifestCounts(aliases);
 
     const result = buildRedirectConfig(aliases);
     const bySource = new Map(result.redirects.map((redirect) => [redirect.source, redirect]));
-    for (const [source, destination] of EXPECTED_RECLASSIFIED_REDIRECTS) {
-      expect(bySource.get(`${source}{/}?`)?.destination).toBe(destination);
-    }
+    expect(
+      bySource.get('/posts/clawd-picks-20260201-benln-cold-email-guide{/}?')?.destination
+    ).toBe('/posts/mp-33-20260201-benln-cold-email-guide');
+    expect(
+      bySource.get('/en/posts/en-clawd-picks-20260201-benln-cold-email-guide{/}?')?.destination
+    ).toBe('/en/posts/en-mp-33-20260201-benln-cold-email-guide');
   });
 
   it('fails closed when the route count is at/over the documented budget', () => {

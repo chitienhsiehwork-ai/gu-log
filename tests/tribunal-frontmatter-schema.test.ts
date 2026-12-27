@@ -303,11 +303,16 @@ describe('posts schema — score value constraints', () => {
 });
 
 describe('posts schema — cross-field invariants', () => {
-  it('rejects status=deprecated without deprecatedBy', async () => {
+  it('rejects a deprecation with neither a replacement nor a reason', async () => {
     const schema = await loadPostsSchema();
     const r = schema.safeParse({ ...BASE, ticketId: 'MP-298', status: 'deprecated' });
     expect(r.success).toBe(false);
-    expect(issueMessages(r)).toContain('deprecatedBy is required when status is deprecated');
+    expect(issueMessages(r)).toContain('deprecated posts need a replacement or a reason');
+    const post = { ...BASE, ticketId: 'MP-298', status: 'deprecated' };
+    expect(schema.safeParse({ ...post, deprecatedReason: ' ' }).success).toBe(false);
+    expect(schema.safeParse({ ...post, deprecatedReason: 'Replacement withdrawn' }).success).toBe(
+      true
+    );
   });
 
   it('accepts status=deprecated with a canonical deprecatedBy', async () => {

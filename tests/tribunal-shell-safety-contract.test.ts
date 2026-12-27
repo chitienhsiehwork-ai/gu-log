@@ -105,7 +105,10 @@ describe('shell test runner', () => {
   linuxIt(
     'restores the posts a killed guard run left behind',
     () => {
-      const lock = path.join(ROOT, '.score-loop/locks/tracked-gp-1-20260128-demo.lock');
+      const lock = path.join(
+        ROOT,
+        '.score-loop/locks/tracked-gp-1-20260128-technical-writing.lock'
+      );
       const journal = path.join(ROOT, '.score-loop/locks/tracked-fixture-journal');
       const name = 'sd-1-20260209-openclaw-talk-deep-dive.mdx';
       const post = path.join(ROOT, 'src/content/posts', name);

@@ -110,7 +110,7 @@ import ShroomDogNote from '../../components/ShroomDogNote.astro';
 
 **原來可以不用跟 Microsoft 談條件。**
 
-而且——這才是讓人興奮的部分——issue 當 thread 反而更貼近 [Claude Tag](/glossary#claude-tag) 本體。[GP-187](/posts/gp-187-20260428-openai-symphony-codex-orchestration) 講過 OpenAI Symphony 的核心邏輯：[Linear](/glossary#linear) 任務板變成 [Codex](/glossary#codex) agent 的遙控器，一張開放任務自動配一個 agent。[MP-179](/posts/mp-179-20260316-daniel-mac8-symphony-manage-work-not-agents) 的開源 [Elixir](/glossary#elixir) 版更直接——issue 切到進行中，Codex 工作區接手，做完自己回 Linear 更新狀態。
+而且——這才是讓人興奮的部分——issue 當 thread 反而更貼近 [Claude Tag](/glossary#claude-tag) 本體。[原始來源](https://openai.com/index/open-source-codex-orchestration-symphony/) 講過 OpenAI Symphony 的核心邏輯：[Linear](/glossary#linear) 任務板變成 [Codex](/glossary#codex) agent 的遙控器，一張開放任務自動配一個 agent。[MP-179](/posts/mp-179-20260316-daniel-mac8-symphony-manage-work-not-agents) 的開源 [Elixir](/glossary#elixir) 版更直接——issue 切到進行中，Codex 工作區接手，做完自己回 Linear 更新狀態。
 
 issue 天生主題導向、持久、全隊可見可介入引導。context 密度更高——code 連結、diff、標籤、關聯 MR 同一頁，不用 agent 自己再去挖。async 天性直接繞開 Bot Framework 的 30 秒逾時；worktree 對應 issue 就是「一場任務一個沙箱」。
 
@@ -176,7 +176,7 @@ OpenClaw 官方 channel 清單裡有 Telegram、Mattermost、[Slack](/glossary#s
 
 這個團隊的夢想是「純內網版 Claude Tag」。
 
-結果發現：有些郵局搬得進大樓，有些只能開一扇門讓郵差進來。以 issue 驅動 agent 不是憑空發明——GP-187 講的 Symphony 規格、MP-179 講的開源實作，早就在這條路上跑了。對公網選 Teams + DMZ，對內網選 GitLab issues。兩軌並行，各取所需。
+結果發現：有些郵局搬得進大樓，有些只能開一扇門讓郵差進來。以 issue 驅動 agent 不是憑空發明——[原先那篇](https://openai.com/index/open-source-codex-orchestration-symphony/) 講的 Symphony 規格、MP-179 講的開源實作，早就在這條路上跑了。對公網選 Teams + DMZ，對內網選 GitLab issues。兩軌並行，各取所需。
 
 那個工程師的手指，從架構圖的空白處移到了兩條實線上。他花了兩週畫出網那半邊，花了三十分鐘補完入網。
 

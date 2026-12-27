@@ -213,7 +213,7 @@ describe('已知反例（只減不增）', () => {
 
   it('deprecated 文章的 deprecatedBy 指向一篇還看得到的文章（不是墓碑）', () => {
     const deadEnds = posts
-      .filter((post) => post.data.status === 'deprecated')
+      .filter((post) => post.data.status === 'deprecated' && post.data.deprecatedBy)
       .filter((post) => {
         const replacement = posts.filter(
           (other) =>

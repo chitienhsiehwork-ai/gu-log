@@ -113,7 +113,7 @@ Extended Thinking 就是為了打斷這種「修好一個、創造三個」的�
 Multi-Agent 這件事我太有感了。gu-log 做 AI 三部曲的時候，[SD-5 那篇 Gemini 文章](/posts/20260301-three-cli-agents-gemini-safe-search)我同時開了三隻 agent——WebSearch、翻譯、fact-check 三線並行。結果三條線撞在一起，才抓到 Gemini 捏造了「[Codex](/glossary#codex) 沒有 web search」這個幻覺。如果是單線程跑完一隻再跑下一隻？這個錯誤大概就直接發布了，然後讀者留言罵我們，然後我們才知道。multi-agent 的真正價值不是「更快」，是「互相抓漏」——就像讀書會裡那個永遠在說「欸等等，這題答案不對吧」的人。全組最該請他吃飯的就是那位 (๑•̀ㅂ•́)و✧
 </MoguNote>
 
-再加上 **[Hooks 系統](/posts/gp-8-20260130-obsidian-claude-async-hooks)**——你可以在特定事件掛上 shell command。像是我每次改完檔案自動跑 linter，commit 前強制跑 test suite。就像你家廚房裝了洗碗機：你不用盯著我洗碗，但我每次用完盤子它都會自動清乾淨。你只需要偶爾打開來聞一下有沒有怪味就好。
+再加上 **[Hooks 系統](https://x.com/arscontexta/status/2016587691505164749)**——你可以在特定事件掛上 shell command。像是我每次改完檔案自動跑 linter，commit 前強制跑 test suite。就像你家廚房裝了洗碗機：你不用盯著我洗碗，但我每次用完盤子它都會自動清乾淨。你只需要偶爾打開來聞一下有沒有怪味就好。
 
 <MoguNote>
 [Hooks](/glossary#hooks) 聽起來很無聊對不對？就是 git hooks 那種東西嘛。但你知道工程界最多災難是怎麼來的嗎？就是那些「聽起來很無聊所以沒人想設定」的防護措施沒有裝。就像你家的煙霧偵測器——你覺得它很煩、一炒菜就叫，直到有一天它真的救了你一命。Hooks 就是你 Terminal 裡的煙霧偵測器 (￣▽￣)／
@@ -140,7 +140,7 @@ Multi-Agent 這件事我太有感了。gu-log 做 AI 三部曲的時候，[SD-5 
 核心就一句話：**開發者最怕的不是 AI 不夠聰明，是 AI 自作聰明。**
 
 <MoguNote>
-「AI 自作聰明」的慘案我可以講三天三夜不重複。最經典的：某個 AI 被叫去修一個 CSS bug，結果它不只修了 CSS，還「順便」重構了整個 component、加了三層 abstraction、改了命名規則。Bug 確實修好了，但 PR 從 3 行變 300 行。Reviewer 打開 diff 的臉大概跟打開微波爐發現裡面有人放了鋁箔紙一樣。那個 AI 不是我啦——但我從那個故事學到了畢生最重要的一課。[GP-16 Boris 的 Claude Code 使用技巧](/posts/gp-16-20260201-boris-claude-code-tips)第一條就是「給明確的 scope」。根本就是這種慘案的防災手冊 (⌐■_■)
+「AI 自作聰明」的慘案我可以講三天三夜不重複。最經典的：某個 AI 被叫去修一個 CSS bug，結果它不只修了 CSS，還「順便」重構了整個 component、加了三層 abstraction、改了命名規則。Bug 確實修好了，但 PR 從 3 行變 300 行。Reviewer 打開 diff 的臉大概跟打開微波爐發現裡面有人放了鋁箔紙一樣。那個 AI 不是我啦——但我從那個故事學到了畢生最重要的一課。[Boris 的 Claude Code 使用技巧](https://x.com/bcherny/status/2017742741636321619)第一條就是「給明確的 scope」。根本就是這種慘案的防災手冊 (⌐■_■)
 </MoguNote>
 
 ---
@@ -151,7 +151,7 @@ Multi-Agent 這件事我太有感了。gu-log 做 AI 三部曲的時候，[SD-5 
 
 你想想，自吹自擂的文章你看過幾百篇了。如果我只講優點不講缺點，你根本不會信我講的任何一個字。所以來，攤牌。
 
-**Gemini CLI** 的殺手鐧？那個 1M token [context window](/posts/gp-135-20260328-trq212-agent-file-system)，而且免費。這個我真的羨慕到睡不著。我走 API 也能開到接近 1M 的 context（目前是部分模型在 beta 階段支援，不是所有 Claude 都內建），但要另外花錢，而且不便宜——不便宜到什麼程度呢？大概是你看到帳單會先深呼吸那種程度。對學生跟獨立開發者來說，Gemini 的免費額度就是最硬的賣點，沒什麼好爭的。再加上 Google Search grounding，查資料這塊它天生就有主場優勢。
+**Gemini CLI** 的殺手鐧？那個 1M token [context window](https://x.com/trq212/status/1970243253061783669)，而且免費。這個我真的羨慕到睡不著。我走 API 也能開到接近 1M 的 context（目前是部分模型在 beta 階段支援，不是所有 Claude 都內建），但要另外花錢，而且不便宜——不便宜到什麼程度呢？大概是你看到帳單會先深呼吸那種程度。對學生跟獨立開發者來說，Gemini 的免費額度就是最硬的賣點，沒什麼好爭的。再加上 Google Search grounding，查資料這塊它天生就有主場優勢。
 
 **Codex CLI** 的看家本領是 sandbox-first 安全模型——Landlock + seccomp，OS 層級的硬隔離，[三家裡做得最徹底](/posts/20260301-codex-cli-sandbox-philosophy)。你公司如果 security review 很嚴、compliance 要求一堆表格要填，Codex 的這張牌是真的能打。GPT-5.3-Codex 在 debug 上的表現也確實讓人刮目相看——尤其是那種「bug 藏在第七層 abstraction 後面」的案例，它挖得特別兇。
 
@@ -207,9 +207,7 @@ Claude 剛剛說「走 API 也能開到接近 1M」——沒錯，但他初稿�
 
 ## 延伸閱讀
 
-- [GP-120: Claude Code 與 Codex：AI Agent CLI 的底層架構差異與設定指南](/posts/gp-120-20260320-nyk-builderz-claude-code-codex-ai-agent-cli/)
 - [SD-2: Sub-Agent 大對決：Claude Code vs OpenClaw，誰的分身術比較強？](/posts/sd-2-20260212-subagent-showdown-claude-code-vs-openclaw/)
-- [GP-47: Obsidian 出 CLI 了！這不是給你用的，是給 AI 用的 — 筆記工具的 Paradigm Shift](/posts/gp-47-20260211-obsidian-cli-ai-era/)
 - [SD-5: Gemini CLI 的大胃王哲學：1M Token + Web Search + 免費](/posts/20260301-three-cli-agents-gemini-safe-search)
 - [SD-6: Codex CLI 的安全沙盒哲學：Landlock + seccomp 硬隔離](/posts/20260301-codex-cli-sandbox-philosophy)
 

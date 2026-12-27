@@ -32,7 +32,7 @@ const LIST = {
     {
       id: 'gp-all',
       series: 'GP',
-      excludeTickets: [{ ticketId: 'GP-1', reason: '自寫示範文' }],
+      excludeTickets: [{ ticketId: 'GP-999', reason: '已取得同意' }],
     },
     {
       id: 'mp-paid-news-domain',
@@ -88,7 +88,7 @@ describe('takedown rules and plan', () => {
     expect(mp('https://www.nytimes.com/2026/02/23/tech/ai.html')).toBe('mp-paid-news-domain');
     expect(mp('https://x.com/someone/status/1', 'Bloomberg 報導')).toBeNull();
     expect(
-      matchRule(LIST.rules, { ticketId: 'GP-1', sourceUrl: 'https://example.com' })
+      matchRule(LIST.rules, { ticketId: 'GP-999', sourceUrl: 'https://example.com' })
     ).toBeNull();
     expect(
       matchRule(LIST.rules, { ticketId: 'SD-3', sourceUrl: 'https://nytimes.com' })
@@ -98,9 +98,12 @@ describe('takedown rules and plan', () => {
     );
   });
 
-  it('plans with lowercase canonical ids and keeps GP-1 public', () => {
+  it('plans with lowercase canonical ids and keeps the explicitly authorized exception public', () => {
     const dir = writeCorpus({
-      'gp-1-20260128-demo.mdx': post({ ticketId: 'GP-1', sourceUrl: 'https://example.com' }),
+      'gp-999-20260128-consented.mdx': post({
+        ticketId: 'GP-999',
+        sourceUrl: 'https://example.com',
+      }),
       'gp-63-20260214-GP63-benson.mdx': post({
         ticketId: 'GP-63',
         sourceUrl: 'https://x.com/benson/status/1',

@@ -86,6 +86,51 @@ describe('redirect smoke checks', () => {
       expect(resolve(from), from).toBe(to);
     }
   });
+
+  it('probes retired GP article aliases as 404s instead of accepting a redirect', async () => {
+    const workflow = parse(await readFile(WORKFLOW_URL, 'utf8'));
+    const run = (workflow.jobs['smoke-test'] as Job).steps.map((step) => step.run ?? '').join('\n');
+    const checks = [...run.matchAll(/^\s*check_not_found "([^"]+)"\s*$/gm)].map(
+      ([, pathname]) => pathname
+    );
+    expect(checks).toEqual([
+      '/posts/gp-1-20260128-demo',
+      '/en/posts/en-gp-1-20260128-demo',
+      '/posts/gp-2-20260129-claude-code-vs-codex',
+      '/en/posts/en-gp-2-20260129-claude-code-vs-codex',
+      '/posts/sp-53-20260213-openclaw-setup-guide-review',
+      '/en/posts/en-sp-53-20260213-openclaw-setup-guide-review',
+      '/posts/sp-7-20260130-clawdbot-architecture-deep-dive',
+      '/en/posts/en-sp-7-20260130-clawdbot-architecture-deep-dive',
+      '/posts/gp-278-20260928-www-anthropic-agent',
+      '/en/posts/en-gp-278-20260928-www-anthropic-agent',
+    ]);
+
+    const manifest = JSON.parse(
+      readFileSync(
+        new URL('../quality/brand-taxonomy-post-migration.json', import.meta.url),
+        'utf8'
+      )
+    );
+    const { redirects } = buildRedirectConfig(manifest);
+    const resolve = (pathname: string) =>
+      redirects.some(({ source }) => redirectSourcePattern(source).test(pathname));
+    for (const pathname of checks) {
+      expect(resolve(pathname), pathname).toBe(false);
+      expect(resolve(`${pathname}/`), `${pathname}/`).toBe(false);
+    }
+  });
+
+  it('keeps MP-316 canonical URLs in the live smoke checks while retiring its old GP aliases', async () => {
+    const workflow = parse(await readFile(WORKFLOW_URL, 'utf8'));
+    const run = (workflow.jobs['smoke-test'] as Job).steps.map((step) => step.run ?? '').join('\n');
+    expect(run).toContain('check_live "/posts/mp-316-20260213-openclaw-setup-guide-audit"');
+    expect(run).toContain('check_live "/en/posts/en-mp-316-20260213-openclaw-setup-guide-audit"');
+    expect(run).toContain('check_not_found "/posts/sp-53-20260213-openclaw-setup-guide-review"');
+    expect(run).toContain(
+      'check_not_found "/en/posts/en-sp-53-20260213-openclaw-setup-guide-review"'
+    );
+  });
 });
 
 describe('picks listing smoke check', () => {

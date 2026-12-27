@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures';
 
-const TEST_URL = '/artifacts/gp-245-trim-noop/';
+const TEST_URL = '/posts/lv-18-20261011-livingdevops-kubernetes/';
 
 test.describe('Code copy button theme contract', () => {
   test('resets copied feedback two seconds after the latest successful copy', async ({ page }) => {

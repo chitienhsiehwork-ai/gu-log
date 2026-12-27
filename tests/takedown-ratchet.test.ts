@@ -7,6 +7,8 @@ import {
   collectRatchetInput,
   evaluateTakedownRatchet,
 } from '../scripts/check-takedown-ratchet.mjs';
+import { normalizeUrl } from '../scripts/dedup-gate.mjs';
+import { parseTakedownSourceBlocklist } from '../scripts/lib/takedown-source-blocklist.mjs';
 import { useTestTempDirectories } from './helpers/temp-directories';
 
 const makeTempDirectory = useTestTempDirectories({ cleanup: 'afterAll' });
@@ -40,6 +42,8 @@ const livePost = (ticketId: string, sourceUrl: string, extra: string[] = []) =>
 
 const GP35 = 'src/content/posts/gp-35-20260206-agent-teams.mdx';
 const GP35_URL = 'https://code.claude.com/docs/en/agent-teams';
+const historicalBlocklist = (url: string) =>
+  parseTakedownSourceBlocklist(JSON.stringify([`u:${normalizeUrl(url)}`])) ?? [];
 
 function baseInput(overrides: Partial<Parameters<typeof evaluateTakedownRatchet>[0]> = {}) {
   return {
@@ -161,6 +165,44 @@ describe('takedown ratchet — pure rules (post-takedown design D8)', () => {
     );
     expect(errors).toHaveLength(1);
     expect(errors[0]).toMatch(/gp-400-guide\.mdx: source is blocked .* taken down as GP-35/);
+  });
+
+  it('allows only the approved GP batch to remove tombstones into the frozen blocklist', () => {
+    const blocklist = historicalBlocklist(GP35_URL);
+    const errors = evaluateTakedownRatchet(
+      baseInput({
+        headContents: new Map([[GP35, null]]),
+        headSourceBlocklist: blocklist,
+      })
+    );
+    expect(errors).toEqual([]);
+  });
+
+  it('rejects a shrunk frozen blocklist and blocks deletion of a non-GP tombstone', () => {
+    const blocklist = historicalBlocklist(GP35_URL);
+    const shrunk = evaluateTakedownRatchet(
+      baseInput({ baseSourceBlocklist: blocklist, headSourceBlocklist: [] })
+    );
+    expect(shrunk.join('\n')).toMatch(/frozen source blocklist was changed/);
+
+    const laterDelete = evaluateTakedownRatchet(
+      baseInput({
+        headContents: new Map([[GP35, null]]),
+        baseSourceBlocklist: blocklist,
+        headSourceBlocklist: blocklist,
+      })
+    );
+    expect(laterDelete.join('\n')).toMatch(/taken-down post was deleted/);
+
+    const mpPath = 'src/content/posts/mp-114-20260223-nyt.mdx';
+    const deletedMp = evaluateTakedownRatchet(
+      baseInput({
+        baseTakenDown: [{ path: mpPath, content: tombstone('MP-114', GP35_URL) }],
+        headContents: new Map([[mpPath, null]]),
+        headSourceBlocklist: blocklist,
+      })
+    );
+    expect(deletedMp.join('\n')).toMatch(/taken-down post was deleted/);
   });
 
   // 〈改系列的文章不算新增〉〈不算改系列的改名或語言版本〉
