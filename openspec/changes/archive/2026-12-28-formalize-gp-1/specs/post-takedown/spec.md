@@ -2,7 +2,7 @@
 
 ### Requirement: 已下架文章與它們的來源 SHALL 被 CI 棘輪鎖住
 
-Pre-commit 與 CI SHALL 比較基準版本與新版本：基準版本已是 `taken-down` 的文章，除下述經授權撤除的舊 GP 批次外，新版本 SHALL 仍存在、仍是 `taken-down`，而且正文為空。新增的文章，以及改了 `sourceUrl` 的既有文章，來源（正規化後的網址或推文 ID）與任一下架文章相同時 SHALL 失敗，不分系列、沒有例外；比對 SHALL 找出所有相同來源的下架文章。用 `scripts/reclassify-post.mjs` 改系列、遷移清單有記而且 `sourceUrl` 沒變的改名 SHALL 算既有文章；之後替它補上缺少的語言版本（同 `ticketId`、同 `sourceUrl`）也 SHALL NOT 算新增。`sources/` 底下新增 `sources/chatgpt/` 以外的檔案時 SHALL 失敗。
+Pre-commit 與 CI SHALL 鎖住基準版的下架檔：除下述獲准撤除的舊 GP 批次外，檔案須存在、維持 `taken-down`、正文為空。新增或改 `sourceUrl` 的文章若命中下架來源（正規化網址、推文或影片 ID），SHALL 列出所有命中並拒絕，不分系列。遷移清單有記且來源未變的改系列及其同票號、同來源補譯不算新增。`sources/` 除 `sources/chatgpt/` 外 SHALL NOT 新增檔案。
 
 #### Scenario: 自動化把全文寫回下架文章
 
@@ -39,8 +39,6 @@ Pre-commit 與 CI SHALL 比較基準版本與新版本：基準版本已是 `tak
 
 #### Scenario: 撤除舊 GP 告示但繼續封鎖來源
 
-- **GIVEN** cth 於 2026-12-28 指定撤除當時已下架的整批 GP 翻譯
-- **WHEN** 移除該批檔案及原有路由
-- **THEN** SHALL 只在所有原封鎖來源仍受保護時允許該批刪除，SHALL NOT 允許把下架檔改回全文或讓別批下架檔消失
-- **AND** 這些來源 SHALL NOT 產生公開文章、告示、Markdown 或 JSON 文章輸出
-- **AND** 既有封鎖資料 SHALL NOT 縮減；去重、pre-commit 與 CI SHALL 繼續拒絕新文章與改用這些來源的文章，不依賴票號
+- **WHEN** 依 2026-12-28 授權撤除當時整批已下架的 GP 翻譯
+- **THEN** SHALL 只准刪除此批，仍禁止回填正文；不再輸出該批頁面、告示、Markdown 或 JSON
+- **AND** 來源封鎖 SHALL NOT 縮減，去重、pre-commit 與 CI SHALL 繼續按來源而非票號拒絕新增或改用者

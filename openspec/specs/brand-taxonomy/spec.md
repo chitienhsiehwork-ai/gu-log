@@ -55,33 +55,32 @@ The only permitted legacy compatibility surface SHALL be the declarative reader-
 
 ### Requirement: Migration SHALL preserve numeric article identity and pair integrity
 
-At the initial taxonomy cutover, existing SP and CP article numbers SHALL map one-to-one to the same numeric GP and MP identities. Translation pairs SHALL retain matching ticket IDs and base slugs. Counter next values SHALL move to the new namespace without decrementing or reallocating a published number.
-
-A later editorial correction or reclassification MAY replace that article with a newly allocated canonical ticket from another series. This includes ShroomDog designating a published MP as a GP and a GP moving back to MP, both through `scripts/reclassify-post.mjs` (`gp-signature-picks`). This SHALL NOT reuse or reallocate either published number: the replacement SHALL use its series' current counter, both language variants SHALL move together, and every earlier public URL SHALL become an exact historical alias to the replacement.
+初次品牌遷移 SHALL 維持每一篇的數字編號、雙語一致的票號與基底 slug。只有下述一次性的 GP 重新起算可重用已撤除編號。一般更正或改系列仍 SHALL 使用新系列的下一號，依 `gp-signature-picks` 透過 `scripts/reclassify-post.mjs` 一起移動兩種語言，舊網址只指向新的正式文章。
 
 #### Scenario: Existing SP pair migrates to GP
 
-- **GIVEN** zh-tw and en posts both carry `SP-165`
-- **WHEN** the initial taxonomy migration runs
-- **THEN** both SHALL carry `GP-165`
-- **AND** both filenames SHALL use the `gp-165-` canonical base
-- **AND** no other post SHALL acquire `GP-165`
+- **GIVEN** 初次遷移時舊系列繁中、英文皆為第 165 號
+- **WHEN** 遷移至 GP
+- **THEN** 兩語 SHALL 同為 GP-165，檔名基底都是 `gp-165-`，該次遷移不得把號碼給其他文章
 
 #### Scenario: Counter namespace migrates
 
-- **GIVEN** the SP and CP counters have current next values
-- **WHEN** the counter file migrates
-- **THEN** the identical values SHALL be stored under GP and MP
-- **AND** SP and CP keys SHALL no longer be accepted
+- **WHEN** 初次遷移計數器
+- **THEN** 新系列 SHALL 沿用原有下一號，SHALL NOT 接受舊系列的鍵名
 
 #### Scenario: Later reclassification allocates a new identity
 
-- **GIVEN** a published GP／MP article must move to another series because its voice owner or editorial contract changes, because ShroomDog designates an MP as a GP, or because a GP moves back to MP
-- **WHEN** the replacement ticket is allocated
-- **THEN** the replacement SHALL consume the next number from its destination series
-- **AND** the withdrawn ticket SHALL NOT be assigned to another article
-- **AND** zh-tw and English SHALL share the replacement ticket
-- **AND** all earlier public URLs SHALL resolve through exact aliases to that pair
+- **WHEN** 日後將已發布的 GP 或 MP 改系列
+- **THEN** 新文章 SHALL 消耗目標系列的下一號，中英對應同一編號
+- **AND** SHALL NOT 重新分配被撤換的號碼，先前的網址 SHALL 直接指向新的對應語言版本
+
+#### Scenario: 重新起算招牌系列
+
+- **WHEN** 依 2026-12-28 的決定撤掉舊 GP 文章，保留技術寫作一篇
+- **THEN** 中英 SHALL 同為 GP-1，改用主題網址；下個編號 SHALL 為 GP-2，其他系列計數 SHALL 不變
+- **AND** 兩語的舊文章頁、示範網址及該批全部歷史文章別名 SHALL NOT 轉址或被重用
+- **AND** 現行文章 SHALL NOT 留下指到舊 GP 的連結或取代關係，避免指向未來同號文章
+- **AND** 機械清理舊引用 SHALL NOT 使其他正文變動略過內容檢查
 
 ### Requirement: Factual names and deployment coordinates SHALL not be corrupted by branding migration
 

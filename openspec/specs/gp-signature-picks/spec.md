@@ -80,12 +80,12 @@ Pre-commit 與 CI SHALL 用同一支檢查比較基準版本與新版本：新�
 
 ### Requirement: GP 列表 SHALL 只列公開的招牌文章，首頁沒有能放的 GP 時不顯示 GP 區
 
-GP 系列頁（`/gu-log-picks`、`/en/gu-log-picks`）與首頁的 GP 區 SHALL 只列公開的 GP，排除下架墓碑與示範文 GP-1。首頁 SHALL 只在至少有一篇過 publish bar、能上首頁的 GP 時輸出 GP 區，最多放最新的 3 篇；一篇都沒有時，首頁 SHALL NOT 輸出 GP 區。GP 系列頁 SHALL 一律回 200，沒有可列的 GP 時顯示中性的空狀態。
+GP 系列頁（`/gu-log-picks`、`/en/gu-log-picks`）與首頁的 GP 區 SHALL 只列公開的 GP，排除下架墓碑，不得按特定票號排除。首頁 SHALL 只在至少有一篇過 publish bar、能上首頁的 GP 時輸出 GP 區，最多放最新的 3 篇；一篇都沒有時，首頁 SHALL NOT 輸出 GP 區。GP 系列頁 SHALL 一律回 200，沒有可列的 GP 時顯示中性的空狀態。
 
 #### Scenario: 讀者開啟 GP 系列頁
 
 - **WHEN** 讀者開啟 `/gu-log-picks` 或 `/en/gu-log-picks`
-- **THEN** 頁面 SHALL 回 200，只列公開的 GP，SHALL NOT 列出墓碑或 GP-1
+- **THEN** 頁面 SHALL 回 200，列出所有公開的 GP，SHALL NOT 列出墓碑
 
 #### Scenario: GP 系列頁沒有可列的文章
 
