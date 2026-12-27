@@ -104,14 +104,7 @@ func TestCheckLoadsSourceURLFrontmatterAndBlocksYouTubeAliases(t *testing.T) {
 	if err := os.WriteFile(scriptPath, scriptRaw, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	blocklistModule, err := os.ReadFile(filepath.Join(repoRoot, "scripts", "lib", "takedown-source-blocklist.mjs"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.MkdirAll(filepath.Join(fixtureRoot, "scripts", "lib"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(fixtureRoot, "scripts", "lib", "takedown-source-blocklist.mjs"), blocklistModule, 0o644); err != nil {
+	if err := os.Symlink(filepath.Join(repoRoot, "scripts", "lib"), filepath.Join(fixtureRoot, "scripts", "lib")); err != nil {
 		t.Fatal(err)
 	}
 	scriptPath, err = filepath.EvalSymlinks(scriptPath)
@@ -190,14 +183,7 @@ func TestCheckTakenDownSourceBySeries(t *testing.T) {
 	if err := os.WriteFile(scriptPath, script, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	blocklistModule, err := os.ReadFile(filepath.Join(repoRoot, "scripts", "lib", "takedown-source-blocklist.mjs"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.MkdirAll(filepath.Join(root, "scripts", "lib"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(root, "scripts", "lib", "takedown-source-blocklist.mjs"), blocklistModule, 0o644); err != nil {
+	if err := os.Symlink(filepath.Join(repoRoot, "scripts", "lib"), filepath.Join(root, "scripts", "lib")); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.Symlink(filepath.Join(repoRoot, "node_modules"), filepath.Join(root, "node_modules")); err != nil {
