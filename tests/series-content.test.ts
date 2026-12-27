@@ -151,23 +151,26 @@ describe('Series Content Validation', () => {
     }
   });
 
-  it('4. ECC series (zh-tw) has exactly 8 articles', () => {
+  it('4. Claude Code Deep Dive series (zh-tw) has exactly 6 articles', () => {
     const postsWithSeries = getPostsWithSeries();
-    const eccPosts = postsWithSeries.filter(
-      (p) => p.series!.name === 'Everything Claude Code 全解析' && p.lang !== 'en'
-    );
-    expect(eccPosts.length, `ECC series should have 8 articles, found ${eccPosts.length}`).toBe(8);
-  });
-
-  it('4b. ECC series (en) has exactly 8 articles', () => {
-    const postsWithSeries = getPostsWithSeries();
-    const eccPosts = postsWithSeries.filter(
-      (p) => p.series!.name === 'Everything Claude Code 全解析' && p.lang === 'en'
+    const deepDivePosts = postsWithSeries.filter(
+      (p) => p.series!.name === 'Claude Code Deep Dive' && p.lang !== 'en'
     );
     expect(
-      eccPosts.length,
-      `ECC series (en) should have 8 articles, found ${eccPosts.length}`
-    ).toBe(8);
+      deepDivePosts.length,
+      `Claude Code Deep Dive series should have 6 articles, found ${deepDivePosts.length}`
+    ).toBe(6);
+  });
+
+  it('4b. Claude Code Deep Dive series (en) has exactly 6 articles', () => {
+    const postsWithSeries = getPostsWithSeries();
+    const deepDivePosts = postsWithSeries.filter(
+      (p) => p.series!.name === 'Claude Code Deep Dive' && p.lang === 'en'
+    );
+    expect(
+      deepDivePosts.length,
+      `Claude Code Deep Dive series (en) should have 6 articles, found ${deepDivePosts.length}`
+    ).toBe(6);
   });
 
   it('4c. SD Deep Dive series (zh-tw) has exactly 6 articles', () => {
@@ -181,14 +184,25 @@ describe('Series Content Validation', () => {
     ).toBe(6);
   });
 
-  it("4d. Simon Willison's Agentic Engineering series (zh-tw) has exactly 13 articles", () => {
+  it("4d. Simon Willison's Agentic Engineering series (zh-tw) has exactly 5 articles", () => {
     const postsWithSeries = getPostsWithSeries();
     const simonPosts = postsWithSeries.filter(
       (p) => p.series!.name === "Simon Willison's Agentic Engineering" && p.lang !== 'en'
     );
     expect(
       simonPosts.length,
-      `SimonW series should have 13 articles, found ${simonPosts.length}`
-    ).toBe(13);
+      `SimonW series should have 5 articles, found ${simonPosts.length}`
+    ).toBe(5);
+  });
+
+  it("4e. Simon Willison's Agentic Engineering series (en) has exactly 5 articles", () => {
+    const postsWithSeries = getPostsWithSeries();
+    const simonPosts = postsWithSeries.filter(
+      (p) => p.series!.name === "Simon Willison's Agentic Engineering" && p.lang === 'en'
+    );
+    expect(
+      simonPosts.length,
+      `SimonW series (en) should have 5 articles, found ${simonPosts.length}`
+    ).toBe(5);
   });
 });

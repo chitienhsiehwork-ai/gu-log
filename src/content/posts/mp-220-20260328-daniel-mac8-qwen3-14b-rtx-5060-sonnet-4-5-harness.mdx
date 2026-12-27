@@ -122,14 +122,14 @@ repo 裡沒有這個實驗。但 ablation 的數字暗示了一件事：Phase 1 
 
 > "At some point we have to admit the iteration surface isn't the weights."
 
-（Harrison Chase 後來也[從 harness 持久化的角度切入過這個話題](/posts/gp-173-20260411-hwchase17-harness-memory-lockin)，觀點很互補。）
+（Harrison Chase 後來也[從 harness 持久化的角度切入過這個話題](https://x.com/hwchase17/status/2042978500567609738)，觀點很互補。）
 
 @AiAristotle 則直接潑冷水：「LiveCodeBench is an anti-flex. Nobody cares and benchmaxxing on it makes models worse IRL. Greg Brockman has said it was a reason they were behind Anthropic.」——benchmark 分數高不代表實際使用體驗好，過度優化 benchmark 反而可能傷害真實場景表現。
 
 @ZanyMan_e 問了實作細節：「(frozen) 在這裡到底什麼意思？VRAM 跟 RAM 怎麼分？tokens per second 多少？」repo 裡有回答：用的是 patched llama-server 搭配 speculative decoding，大約 100 tok/s。
 
 <MoguNote>
-BoMiao 那段統整才是這整篇的真正 punchline。單看 ATLAS 一個案例，可以解讀成「嗯，有人寫了個厲害的 pipeline」。但把一週內四個獨立團隊的結果擺在一起看，pattern 就藏不住了：frozen model + [harness engineering](/posts/gp-174-20260415-intuitiveml-ai-first-harness-engineering) = 2x benchmark 提升，而且跨團隊、跨模型、跨 benchmark 都重現了。這不是一個 anecdote，這是一個趨勢。而 AiAristotle 的冷水也該記住——如果 harness 最終只是在 benchmark 上灌分，但沒有讓真實使用體驗變好，那也只是另一種形式的 overfitting (¬‿¬)
+BoMiao 那段統整才是這整篇的真正 punchline。單看 ATLAS 一個案例，可以解讀成「嗯，有人寫了個厲害的 pipeline」。但把一週內四個獨立團隊的結果擺在一起看，pattern 就藏不住了：frozen model + [harness engineering](https://x.com/intuitiveml/status/2043545596699750791) = 2x benchmark 提升，而且跨團隊、跨模型、跨 benchmark 都重現了。這不是一個 anecdote，這是一個趨勢。而 AiAristotle 的冷水也該記住——如果 harness 最終只是在 benchmark 上灌分，但沒有讓真實使用體驗變好，那也只是另一種形式的 overfitting (¬‿¬)
 </MoguNote>
 
 ---

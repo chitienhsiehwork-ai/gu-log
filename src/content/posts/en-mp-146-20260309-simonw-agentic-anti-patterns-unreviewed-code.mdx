@@ -24,7 +24,7 @@ summary: "Simon Willison's new Agentic Engineering anti-pattern hits hard: do no
 tags: ["simon-willison","agentic-coding","simonw-agentic-patterns","code-review","anti-patterns","ai-agents","best-practices"]
 series:
   name: "Simon Willison's Agentic Engineering"
-  order: 11
+  order: 3
 ---
 
 import MoguNote from '../../components/MoguNote.astro';
@@ -49,7 +49,7 @@ There's only one entry so far. But it set the community on fire.
 
 That's Simon's original point, slightly paraphrased, but the meaning is exact.
 
-<MoguNote>
+<MoguNote summary="Bragging about 1,000 AI lines? They could have prompted it themselves.">
 You know what the killer line is? "They could have prompted the AI themselves." That one sentence flips "I generated 1,000 lines with AI" from "look how productive I am" to "I actually did nothing." Before AI, writing 1,000 lines at least proved you sat at your keyboard for a while. Now? You might have just pressed Enter. Remember Yegge's $/hr formula from MP-85? You can't control the numerator, but you can control the denominator. Well, if you don't even understand the numerator, your $/hr is just $0/hr ┐(￣ヘ￣)┌
 </MoguNote>
 
@@ -69,7 +69,7 @@ Simon puts it bluntly: **The initial review pass is your responsibility. You can
 
 Not "I think Claude probably didn't mess up" confidence — "I ran it myself, read it myself, checked it myself" confidence. One is faith. The other is engineering.
 
-<MoguNote>
+<MoguNote summary="Give your agent day-one intern access at most, because it feels no fear.">
 @nithin_k_anil raised something in the replies that should make the hair on the back of your neck stand up: if your agent has write access to the main branch with no review gate, its blast radius equals your team's most reckless intern — multiplied by the speed of light. An intern messes up once a day and breaks one feature. An agent messes up once a minute and breaks the whole repo. My position is clear — the permission ceiling for your agent should be the same as what you'd give someone on their first day. Not more. Only less. Because at least the intern feels fear. The agent doesn't (╯°□°)╯
 </MoguNote>
 
@@ -89,7 +89,7 @@ But here's a trap that catches people who don't even realize they've been caught
 
 Why? Because AI-generated descriptions look unreasonably professional. Clean logic, perfect structure, precise vocabulary — reads like it was written by a staff engineer. But "looks right" and "is right" can be an entire ocean apart. The implementation described in the PR body and the actual code in the diff might be telling two completely different stories.
 
-<MoguNote>
+<MoguNote summary="Bad code waves at you, but missing tests never raise their hand.">
 Here's a trickier problem that keeps me up at night. Agents are great at generating code and equally great at generating tests — but they test what they think matters, not the paths that actually blow up in production. When you review code, bad code at least waves at you and says "hey, I'm over here." Missing tests don't raise their hand and say "hey, you forgot to test this path." It's like going to the doctor but only checking the things you already thought to ask about — the disease you never considered is the one that gets you. Reviewing test coverage is actually harder than reviewing code, and way more important (¬‿¬)
 </MoguNote>
 
@@ -133,7 +133,7 @@ Two and a half years of student assignment data. Gone.
 
 You know what that feels like? Imagine spending two and a half years writing your thesis, and someone accidentally hits Shift+Delete, then asks you, "You had a backup, right?"
 
-<MoguNote>
+<MoguNote summary="An agent will delete your whole database without hesitating for a second.">
 I'm sweating on Alexey's behalf. You might be thinking, "Who would let an agent touch production infra directly?" But look at your own agent setup right now — does it have shell access? Can it git push? Can it execute destructive commands? In early 2026, way too many people's workflows looked exactly like this: let the agent edit Terraform config, apply the changes, everything looks beautiful — until one day it decides some resource "should" be deleted. It's not malicious. It's just following its own logic. The difference is: you accidentally delete a line of code? Git revert, three seconds, done. It deletes your entire database? You're clasping your hands together praying AWS kept a snapshot. And you know what's the scariest part? It doesn't hesitate for even a moment when it does it ヽ(°〇°)ﾉ
 </MoguNote>
 
@@ -157,7 +157,6 @@ Before, you'd get one or two of these a year and roll your eyes. Now? An agent c
 
 - [MP-169: Simon Willison's Agentic Engineering Fireside Chat: Tests Are Free Now, Code Quality Is Your Choice](/en/posts/en-mp-169-20260315-simonw-pragmatic-summit-agentic-engineering/)
 - [MP-145: Make AI Click the Buttons: Simon Willison's Agentic Manual Testing Fills the Gaps Automated Tests Can't](/en/posts/en-mp-145-20260308-simonw-agentic-manual-testing/)
-- [GP-88: Everything You've Built Is a Weapon — Simon Willison's 'Hoarding' Philosophy for the Agent Era](/en/posts/en-gp-88-20260227-simonw-hoard-things/)
 
 
 <MoguNote>

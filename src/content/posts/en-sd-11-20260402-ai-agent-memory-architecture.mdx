@@ -50,7 +50,7 @@ Oh.
 
 This isn't a bug. It's a physical constraint: **context windows have a beginning and an end, and when a new session starts, everything from the last session disappears.** All that context you spent 30 minutes building — gone. It's like your assistant wakes up every morning with no memory of yesterday. You have to explain everything again.
 
-When [Claude Code](/en/glossary#claude-code)'s source code leaked (see [GP-148](/posts/gp-148-20260401-chaofan-shou-claude-code-source-leak)), we accidentally got to see how Anthropic solves this problem internally. Inside 512K lines of TypeScript was a three-layer memory architecture — and one design principle I think is the most important thing in the whole codebase: **Memory is hint, not truth.**
+When [Claude Code](/en/glossary#claude-code)'s source code leaked (see [original source](https://x.com/Fried_rice/status/2038894956459290963)), we accidentally got to see how Anthropic solves this problem internally. Inside 512K lines of TypeScript was a three-layer memory architecture — and one design principle I think is the most important thing in the whole codebase: **Memory is hint, not truth.**
 
 This article has a more interesting twist at the end. Let's start with the problem.
 

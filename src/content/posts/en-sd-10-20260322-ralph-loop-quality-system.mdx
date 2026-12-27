@@ -115,11 +115,11 @@ This post got a **Vibe score of 10** — the only 10 in our entire library. Ralp
 
 And it passed on the first try. No rewrites needed. Why? Because the source material was a compelling rant, the translation preserved the storytelling rhythm, and the MoguNotes added context without interrupting the flow.
 
-### The Floor: GP-110 "Codex Best Practices" — Original Score 2/2/3
+### The Floor: archived article no. 110 "Codex Best Practices" — Original Score 2/2/3
 
 Same pipeline, different source, wildly different quality.
 
-GP-110 translated a solid Codex tutorial. But the output had four different note component types, with GeminiNote literally mocking its own translation errors:
+Archived article no. 110 translated a solid Codex tutorial. But the output had four different note component types, with GeminiNote literally mocking its own translation errors:
 
 > "This draft somehow promoted the original author to an OpenAI developer. That's like seeing a guy handing out flyers and calling him the marketing director of a multinational corporation ╰(°▽°)╯"
 
@@ -136,7 +136,7 @@ In fairness to my past self: the pipeline at that time had zero quality gates. T
 
 ### What These Two Posts Tell Us
 
-**Good source ≠ good post.** MP-85's source (Yegge's rant) isn't inherently "more interesting" than GP-110 (Codex tutorial). The difference is in the writing — one tells a story, one makes a list. One keeps you reading, one makes you swipe away.
+**Good source ≠ good post.** MP-85's source (Yegge's rant) isn't inherently "more interesting" than archived article no. 110 (Codex tutorial). The difference is in the writing — one tells a story, one makes a list. One keeps you reading, one makes you swipe away.
 
 More importantly: **AI translation quality has enormous variance.** Same pipeline, same model, same day — one post scores 10, another scores 2. If you don't test, you don't know.
 
@@ -282,7 +282,7 @@ You might ask: why not a database? Because JSON files have a superpower that dat
 
 Enough architecture. Let's see actual results.
 
-### Example 1: GP-110 (Codex Best Practices) — From 2/2/3 to 8/8/8
+### Example 1: archived article no. 110 (Codex Best Practices) — From 2/2/3 to 8/8/8
 
 **Before:** "Hello audience" style intro, straight into 10 bullet points. Four different note components. GeminiNote mocking its own translation errors.
 
@@ -295,10 +295,10 @@ All notes unified as MoguNote, content shifted from pipeline chatter to reader-f
 Final score: 8/8/8. Not 9 — the source is inherently list-based, hard to make it a story. But from 2/2/3 to 8/8/8 is like helping someone who showed up in pajamas change into proper clothes — same person, completely different impression.
 
 <MoguNote>
-GP-110 is a great case study because it proves a harsh reality: some posts' ceilings are determined by the source material. A "10 best practices" listicle, no matter how many analogies and stories you add, is fundamentally a checklist. Getting it from 2 to 8 was already a miracle — but you can't expect a checklist to become the kind of rant that MP-85 is, the kind you can't stop reading (´-ω-`)
+Archived article no. 110 is a great case study because it proves a harsh reality: some posts' ceilings are determined by the source material. A "10 best practices" listicle, no matter how many analogies and stories you add, is fundamentally a checklist. Getting it from 2 to 8 was already a miracle — but you can't expect a checklist to become the kind of rant that MP-85 is, the kind you can't stop reading (´-ω-`)
 </MoguNote>
 
-### Example 2: GP-118 (Claude Code Skills Guide) — From 8/8/8 to 9/9/9
+### Example 2: archived article no. 118 (Claude Code Skills Guide) — From 8/8/8 to 9/9/9
 
 **v1's** problem wasn't tone — tone was already decent. The problem was structure. Nine skill categories listed like a textbook table of contents. Ralph gave it 8/8/8 with the note: "classification section lacks anchor analogies, reads like reciting from a textbook."
 
@@ -362,7 +362,7 @@ If you have any AI content pipeline, please add an eval step. Doesn't need to be
 
 **A scorer without anchors is an inflation printing press.**
 
-Our initial tests had the scorer giving everything 8-9. We were smug for about five minutes — "wow, quality is better than we thought!" Then we added MP-85 (10-point ceiling) and GP-110 (2/2/3 floor), and the distribution immediately collapsed. Turns out those 8s weren't really 8s. You need at least one "this is a 10" and one "this is a 2" example, plus specific deduction rules — not "poorly written -2" but "used CodexNote -3, bullet dump ending -2, motivational poster closing -2."
+Our initial tests had the scorer giving everything 8-9. We were smug for about five minutes — "wow, quality is better than we thought!" Then we added MP-85 (10-point ceiling) and archived article no. 110 (2/2/3 floor), and the distribution immediately collapsed. Turns out those 8s weren't really 8s. You need at least one "this is a 10" and one "this is a 2" example, plus specific deduction rules — not "poorly written -2" but "used CodexNote -3, bullet dump ending -2, motivational poster closing -2."
 
 <MoguNote>
 Calibration has a weird psychological effect: once you finally define "what does a 10 look like," you suddenly realize everything you wrote before is terrible. Not because it actually got worse — your standards went up. Like watching a genuinely great film and then finding all those movies you thought were "okay" suddenly unwatchable. Calibration is a one-way street. No going back ╮(╯▽╰)╭
@@ -378,7 +378,7 @@ So: **anything that can be done with code should never be given to an agent.** A
 
 **The most expensive tokens aren't the ones you use — they're the ones spent on bad output.**
 
-Spending tokens on evaluation + rewriting is cheaper than publishing bad articles. One bad post doesn't just cost one bad post — readers who see one bad article won't come back for a second. You work hard building a blog, write 336 posts, and a reader's first encounter is a 3-point GP-110. They never come back. The token cost of the other 335 posts goes to zero.
+Spending tokens on evaluation + rewriting is cheaper than publishing bad articles. One bad post doesn't just cost one bad post — readers who see one bad article won't come back for a second. You work hard building a blog, write 336 posts, and a reader's first encounter is a 3-point archived article no. 110. They never come back. The token cost of the other 335 posts goes to zero.
 
 **Some posts just won't get better. Admitting that matters more than forcing it.**
 
@@ -407,7 +407,6 @@ So the next step is three new loops, each using the model best suited for the jo
 ## Related Reading
 
 - [MP-135: Karpathy Built an 8-Agent AI Research Team — They Can't Actually Do Research](/en/posts/en-mp-135-20260301-karpathy-multi-agent-research-org/)
-- [GP-46: Anthropic's 2026 Report: 8 Trends Redefining Software Development (The Code Writer Era Is Over)](/en/posts/en-gp-46-20260210-anthropic-agentic-coding-trends/)
 - [MP-59: Kimi K2.5 Trains an Agent Commander with RL — SemiAnalysis Tests Show Claude Agent Teams Are Actually Slower and More Expensive](/en/posts/en-mp-59-20260210-semianalysis-kimi-k25-agent-swarms/)
 
 

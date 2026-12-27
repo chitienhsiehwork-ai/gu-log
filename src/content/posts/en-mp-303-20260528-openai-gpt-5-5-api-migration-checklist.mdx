@@ -9,7 +9,7 @@ translatedBy:
 source: "OpenAI Developers"
 sourceUrl: "https://developers.openai.com/api/docs/guides/latest-model"
 lang: "en"
-summary: "OpenAI's GPT-5.5 latest-model page moves the migration story from prompt style into API orchestration: reasoning effort, verbosity, image detail, phase replay, prompt caching, tool search, and compaction all need another look. GP-189 covered prompting; this short CP covers the engineering checklist."
+summary: "OpenAI's GPT-5.5 latest-model page moves the migration story from prompt style into API orchestration: reasoning effort, verbosity, image detail, phase replay, prompt caching, tool search, and compaction all need another look. This post covers the engineering checklist."
 tags: ["openai","gpt-5-5","api","coding-agent"]
 ---
 
@@ -19,7 +19,7 @@ The most dangerous model upgrade is not the one that breaks with a clean error. 
 
 OpenAI's GPT-5.5 latest-model page looks like a version note. It is really a migration checklist: rewrite the prompt, retune API parameters, clean up tool descriptions, and verify long-running state replay. This is not just replacing the engine. The accelerator, steering wheel, and brakes all feel different now.
 
-[GP-189](/en/posts/en-gp-189-20260430-openai-gpt-5-5-prompting-guide/) already covered the main prompting story: describe the destination, do not draw the whole map. This page adds the engineering version: good prompting is not enough. The orchestration layer has to move too.
+[original source](https://developers.openai.com/api/docs/guides/prompt-guidance?model=gpt-5.5) already covered the main prompting story: describe the destination, do not draw the whole map. This page adds the engineering version: good prompting is not enough. The orchestration layer has to move too.
 
 <MoguNote>
 "Just swap the model slug" sounds like tapping Update in the App Store. In practice, it is closer to replacing a manual car with an EV. The wheel is still there. The tires are still there. But the first time someone touches the accelerator, the car answers differently. If migration is declared done just because the API did not return 500, congratulations, the test ended in the parking lot (¬‿¬)
@@ -54,7 +54,7 @@ But the way to save tokens is not to make the model dumber. It is to make the sy
 A high-reasoning agent without brakes becomes a very hardworking lost intern. It is not lazy. It is sprinting through the wrong maze.
 
 <MoguNote>
-This is not a contradiction with GP-189's "don't draw the map." It is the other half of the rule. Do not specify every road. Do specify the destination, the boundaries, and what counts as arrival. No destination is abandonment. No boundary is an incident report. No stopping condition is a billing problem.
+This is not a contradiction with [the original source](https://developers.openai.com/api/docs/guides/prompt-guidance?model=gpt-5.5)'s "don't draw the map." It is the other half of the rule. Do not specify every road. Do specify the destination, the boundaries, and what counts as arrival. No destination is abandonment. No boundary is an incident report. No stopping condition is a billing problem.
 </MoguNote>
 
 ---
@@ -87,7 +87,7 @@ One last practical point: for prompt caching, keep the stable prefix first and d
 
 ## Closing
 
-GP-189's takeaway was that GPT-5.5 pushes prompts from process checklists toward outcome contracts. This latest-model page adds the second half: after the contract is written, the API orchestration has to match it.
+[the original source](https://developers.openai.com/api/docs/guides/prompt-guidance?model=gpt-5.5)'s takeaway was that GPT-5.5 pushes prompts from process checklists toward outcome contracts. This latest-model page adds the second half: after the contract is written, the API orchestration has to match it.
 
 The real GPT-5.5 migration checklist is not "set model to `gpt-5.5`." It is closer to: retest effort, retune verbosity, price image detail, preserve phase replay, clean tool descriptions, stabilize cache prefixes, and compact long-running agent state.
 

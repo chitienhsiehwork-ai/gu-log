@@ -293,18 +293,12 @@ test('status marker and banner must agree, including English inherited status', 
   assert.equal(good.metadata.replacementUrl, replacement);
   assert.match(good.markdown, /> \*\*Status: deprecated\.\*\*/);
 
-  const retiredBanner =
-    '<div data-post-status-banner data-status="retired" data-replacement-ticket-id="" data-replacement-url="">Retired</div>';
-  const retired = exportFixture(
-    raw,
-    pageHtml('<p>A retired body.</p>', {
-      status: 'retired',
-      banner: retiredBanner,
-    }),
-    'retired-fixture'
-  );
-  assert.equal(retired.metadata.status, 'retired');
-  assert.equal(retired.metadata.replacementUrl, null);
+  for (const status of ['retired', 'deprecated']) {
+    const banner = `<div data-post-status-banner data-status="${status}" data-replacement-ticket-id="" data-replacement-url="">Archived</div>`;
+    const result = exportFixture(raw, pageHtml('<p>Body</p>', { status, banner }), 'fixture');
+    assert.equal(result.metadata.status, status);
+    assert.equal(result.metadata.replacementUrl, null);
+  }
 
   assert.throws(
     () =>

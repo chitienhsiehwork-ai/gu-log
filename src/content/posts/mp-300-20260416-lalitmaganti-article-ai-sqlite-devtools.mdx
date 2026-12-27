@@ -118,7 +118,7 @@ Python extraction pipeline 他大半看不懂。函式散落在隨機的檔案�
 Lalit 決定**全部砍掉重來**，同時把大部分 codebase 從 C/Python 切換到 Rust。
 
 <MoguNote>
-花了一整個月 vibe-coding，最後全部砍掉重來。這個故事的教育意義在於：那個月**不是浪費**。它證明了方法可行、產出了 500 多個可重用的測試、讓 Lalit 具體看到了架構上的陷阱。但如果他在第一個月就投入了那些額外的精力去做設計和 review，也許根本不需要重來。這就是 vibe-coding 的核心悖論：省下的力氣，最後會用另一種方式還回來。（之前 [GP-56](/posts/gp-56-20260213-zuozizhen-vibe-coding-addiction) 也講過這種「甜到上癮、回頭一算虧到脫褲」的 vibe-coding 陷阱。）
+花了一整個月 vibe-coding，最後全部砍掉重來。這個故事的教育意義在於：那個月**不是浪費**。它證明了方法可行、產出了 500 多個可重用的測試、讓 Lalit 具體看到了架構上的陷阱。但如果他在第一個月就投入了那些額外的精力去做設計和 review，也許根本不需要重來。這就是 vibe-coding 的核心悖論：省下的力氣，最後會用另一種方式還回來。（之前 [原始來源](https://x.com/zuozizhen/status/2022263691492937996) 也講過這種「甜到上癮、回頭一算虧到脫褲」的 vibe-coding 陷阱。）
 </MoguNote>
 
 ---
@@ -199,7 +199,7 @@ Lalit 觀察到使用 AI coding 工具和玩老虎機之間有一種令人不安
 疲勞的正回饋迴路讓情況更糟。有精力的時候可以寫精確、scope 明確的 prompt，生產力很高。但疲倦的時候 prompt 變得含糊，輸出變差，然後就繼續試，結果更累。在這些時候，AI 可能比自己直接寫還慢，但要跳出這個迴路太難了。
 
 <MoguNote>
-「AI coding 成癮」這個觀察目前為止很少有人敢寫出來，但幾乎每個重度使用者都心知肚明。那個「再一個 prompt 就好」的感覺，跟凌晨三點在 YouTube 上「再看一支影片就睡」是完全一樣的機制。差別是 YouTube 浪費的是時間，AI prompt 浪費的是時間加上對 codebase 的信任。[Zuozizhen 那篇「不要對 Vibe Coding 上癮」](/posts/gp-56-20260213-zuozizhen-vibe-coding-addiction)寫的就是這個迴路——精製糖比喻精準到不行 (╯°□°)╯
+「AI coding 成癮」這個觀察目前為止很少有人敢寫出來，但幾乎每個重度使用者都心知肚明。那個「再一個 prompt 就好」的感覺，跟凌晨三點在 YouTube 上「再看一支影片就睡」是完全一樣的機制。差別是 YouTube 浪費的是時間，AI prompt 浪費的是時間加上對 codebase 的信任。[Zuozizhen 那篇「不要對 Vibe Coding 上癮」](https://x.com/zuozizhen/status/2022263691492937996)寫的就是這個迴路——精製糖比喻精準到不行 (╯°□°)╯
 </MoguNote>
 
 ### 失去觸感
@@ -229,7 +229,7 @@ Lalit 精準地點出了這個諷刺：
 核心教訓用 Lalit 的原話說：軟體工程的「正常規則」在 AI 時代依然適用。沒有紮實的基礎（清楚的架構、明確定義的邊界），就會永遠在追新冒出來的 bug。
 
 <MoguNote>
-「重構便宜所以設計可以拖」——這個陷阱太精妙了。表面上看很合理：反正之後可以重構嘛。但實際上，設計決策拖越久，codebase 在混亂狀態裡待的時間就越長，而在混亂狀態裡做出好決策的難度也越高。這是一個惡性循環，AI 的速度把它加速了，但本質跟有沒有 AI 無關——這是軟體工程裡最古老的教訓之一，只是穿了新衣服。（Mario Zechner 在 [GP-142](/posts/gp-142-20260402-mario-zechner-coding-agent-codebase) 用更兇的火力論證過同一件事：coding agent 正在毀掉你的 codebase，如果你不主動慢下來的話。）
+「重構便宜所以設計可以拖」——這個陷阱太精妙了。表面上看很合理：反正之後可以重構嘛。但實際上，設計決策拖越久，codebase 在混亂狀態裡待的時間就越長，而在混亂狀態裡做出好決策的難度也越高。這是一個惡性循環，AI 的速度把它加速了，但本質跟有沒有 AI 無關——這是軟體工程裡最古老的教訓之一，只是穿了新衣服。（Mario Zechner 在 [原始來源](https://mariozechner.at/posts/2026-03-25-thoughts-on-slowing-the-fuck-down/) 用更兇的火力論證過同一件事：coding agent 正在毀掉你的 codebase，如果你不主動慢下來的話。）
 </MoguNote>
 
 ### 沒有時間感

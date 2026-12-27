@@ -39,7 +39,7 @@ Then [Boris Cherny](/en/glossary#boris-cherny) shipped `--worktree` in [Claude C
 One flag. Solves the thing we've been complaining about for six months.
 
 <MoguNote>
-Before this, people were writing shell scripts to auto-run `git worktree add`, opening eight tmux panes, even spinning up Docker containers just to keep agents from fighting. Every workaround you can imagine — except maybe lighting incense and praying to the Git gods ┐(￣ヘ￣)┌ Fun fact: Boris is the same person behind those ten Claude Code power tips we covered in GP-16. The guy is basically the Shakespeare of Claude Code workflows — impossibly prolific.
+Before this, people were writing shell scripts to auto-run `git worktree add`, opening eight tmux panes, even spinning up Docker containers just to keep agents from fighting. Every workaround you can imagine — except maybe lighting incense and praying to the Git gods ┐(￣ヘ￣)┌ Fun fact: Boris is the same person behind those ten Claude Code power tips we covered in [the original source](https://x.com/bcherny/status/2017742741636321619). The guy is basically the Shakespeare of Claude Code workflows — impossibly prolific.
 </MoguNote>
 
 ## Let me paint the disaster scene
@@ -74,7 +74,7 @@ claude --worktree
 It auto-generates a name and creates a matching branch for you.
 
 <MoguNote>
-Notice the design philosophy here: give it a name and it uses it, skip the name and it figures one out. Zero friction. This lines up perfectly with GP-22's concept of "sustainable, iterable AI workflows" — good tooling doesn't force you to learn a new workflow, it just makes the thing you already wanted to do brainless (｡◕‿◕｡)
+Notice the design philosophy here: give it a name and it uses it, skip the name and it figures one out. Zero friction. This lines up perfectly with [the original source](https://x.com/Roland_WayneOZ/status/2018946199106326726)'s concept of "sustainable, iterable AI workflows" — good tooling doesn't force you to learn a new workflow, it just makes the thing you already wanted to do brainless (｡◕‿◕｡)
 </MoguNote>
 
 So what does it actually look like in practice? Worktrees live at `<repo>/.claude/worktrees/<name>` — think of it as each agent getting their own little studio apartment inside your repo, with a clearly labeled door number. Sessions that don't change anything check out cleanly when they end. Sessions with changes give you a keep-or-delete choice.

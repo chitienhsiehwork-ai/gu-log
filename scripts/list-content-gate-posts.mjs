@@ -7,6 +7,7 @@ import { computeReaderRevisionFromContent } from './build-reader-revision-manife
 import { isCanonicalTerminologyOnlyChange, isLinkOnlyChange } from './check-glossary-links.mjs';
 import { createPostLinkValidator } from './lib/post-link-validator.mjs';
 import { isTakenDownSource } from './lib/taken-down-posts.mjs';
+import { isWithdrawnLinkMaintenance } from './lib/withdrawn-post-links.mjs';
 
 const POSTS_DIR = 'src/content/posts';
 const GLOSSARY_FILE = 'src/data/glossary.json';
@@ -137,7 +138,14 @@ function isLinkOnlyChangeAt(baseRef, baseFile, currentFile) {
   if (!existsAt(baseRef, baseFile) || !fs.existsSync(currentFile)) return false;
   const oldContent = git(['show', `${baseRef}:${baseFile}`], { trim: false });
   const newContent = fs.readFileSync(currentFile, 'utf8');
-  return isLinkOnlyChange(oldContent, newContent, linkProofOptions(currentFile));
+  return (
+    isLinkOnlyChange(oldContent, newContent, linkProofOptions(currentFile)) ||
+    isWithdrawnLinkMaintenance(oldContent, newContent, {
+      file: currentFile,
+      baseRef,
+      isPresent: fs.existsSync,
+    })
+  );
 }
 
 // Taken-down posts have no reader content left to lint (openspec:

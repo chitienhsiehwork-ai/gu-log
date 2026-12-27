@@ -455,4 +455,77 @@ describe('list-content-gate-posts link-only proof', () => {
       fs.rmSync(repo, { recursive: true, force: true });
     }
   });
+
+  it('exempts only a pure recommendation removed with its taken-down GP target', () => {
+    const repo = makeRepo();
+
+    try {
+      const file = 'src/content/posts/mp-4-legacy.mdx';
+      const target = 'src/content/posts/gp-47-old.mdx';
+      writeGlossary(repo, []);
+      fs.writeFileSync(path.join(repo, target), postWithStatus('GP-47', 'withdrawn', 'taken-down'));
+      fs.writeFileSync(
+        path.join(repo, file),
+        post('MP-4', 'legacy', '\n- [GP-47: 舊文章](/posts/gp-47-old/)\n')
+      );
+      git(repo, ['add', '.']);
+      git(repo, ['commit', '-qm', 'seed withdrawn target']);
+      git(repo, ['branch', 'base']);
+
+      fs.rmSync(path.join(repo, target));
+      fs.writeFileSync(path.join(repo, file), post('MP-4', 'legacy', '\n'));
+      git(repo, ['add', '-A']);
+      git(repo, ['commit', '-qm', 'remove withdrawn recommendation']);
+
+      expect(runGate(repo)).toEqual([]);
+    } finally {
+      fs.rmSync(repo, { recursive: true, force: true });
+    }
+  });
+
+  it('still gates a removed link when the target remains or the line has extra prose', () => {
+    const cases = [
+      {
+        name: 'target remains',
+        removeTarget: false,
+        after: '\n',
+      },
+      {
+        name: 'list item carries an explanation',
+        removeTarget: true,
+        after: '\n',
+        before: '\n- [GP-47: 舊文章](/posts/gp-47-old/) — 說明不能一起刪\n',
+      },
+    ];
+
+    for (const scenario of cases) {
+      const repo = makeRepo();
+
+      try {
+        const file = 'src/content/posts/mp-4-legacy.mdx';
+        const target = 'src/content/posts/gp-47-old.mdx';
+        writeGlossary(repo, []);
+        fs.writeFileSync(
+          path.join(repo, target),
+          postWithStatus('GP-47', 'withdrawn', 'taken-down')
+        );
+        fs.writeFileSync(
+          path.join(repo, file),
+          post('MP-4', 'legacy', scenario.before ?? '\n- [GP-47: 舊文章](/posts/gp-47-old/)\n')
+        );
+        git(repo, ['add', '.']);
+        git(repo, ['commit', '-qm', `seed ${scenario.name}`]);
+        git(repo, ['branch', 'base']);
+
+        if (scenario.removeTarget) fs.rmSync(path.join(repo, target));
+        fs.writeFileSync(path.join(repo, file), post('MP-4', 'legacy', scenario.after));
+        git(repo, ['add', '-A']);
+        git(repo, ['commit', '-qm', `attempt ${scenario.name}`]);
+
+        expect(runGate(repo), scenario.name).toEqual([file]);
+      } finally {
+        fs.rmSync(repo, { recursive: true, force: true });
+      }
+    }
+  });
 });

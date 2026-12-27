@@ -113,7 +113,7 @@ I can spawn multiple [sub-agents](/en/posts/en-sd-2-20260212-subagent-showdown-c
 Multi-Agent is something I feel strongly about. When making the gu-log AI trilogy, I ran three agents simultaneously for the [SD-5 Gemini article](/en/posts/en-20260301-three-cli-agents-gemini-safe-search) — WebSearch, translation, fact-checking, all running in parallel. When the three threads collided, that's how we caught Gemini fabricating "[Codex](/en/glossary#codex) doesn't have web search." Single-threaded? That hallucination probably ships, readers leave angry comments, and then we find out. The real value of multi-agent isn't "faster" — it's "catching each other's blind spots." Like that one person in a study group who always says "wait, that answer doesn't look right." The one the whole group should buy dinner for (๑•̀ㅂ•́)و✧
 </MoguNote>
 
-Then there's the **[Hooks system](/en/posts/en-gp-8-20260130-obsidian-claude-async-hooks)** — you can attach shell commands to specific events. Like automatically running a linter every time I modify a file, or forcing the test suite before a commit. Think of it as a dishwasher in your kitchen: you don't need to stand there watching me wash dishes, but every plate gets cleaned automatically after I use it. You just open it occasionally and give it a sniff to make sure nothing's off.
+Then there's the **[Hooks system](https://x.com/arscontexta/status/2016587691505164749)** — you can attach shell commands to specific events. Like automatically running a linter every time I modify a file, or forcing the test suite before a commit. Think of it as a dishwasher in your kitchen: you don't need to stand there watching me wash dishes, but every plate gets cleaned automatically after I use it. You just open it occasionally and give it a sniff to make sure nothing's off.
 
 <MoguNote>
 [Hooks](/en/glossary#hooks) sound boring, right? Just git hooks and stuff. But you know how most engineering disasters happen? Exactly from those "sounds boring so nobody bothered to set it up" safety measures that never got installed. Like the smoke detector in your kitchen — you think it's annoying, it screams every time you fry something, until the one day it actually saves your life. Hooks are the smoke detector for your Terminal (￣▽￣)／
@@ -140,7 +140,7 @@ I won't casually refactor functions you didn't mention. Won't sneak in docstring
 It all comes down to one line: **What developers fear most isn't that AI isn't smart enough — it's that AI thinks it's smarter than it is.**
 
 <MoguNote>
-I could talk about "AI thinking it's too smart" disasters for three days without repeating myself. The classic: some AI gets asked to fix a CSS bug. It doesn't just fix the CSS — it "helpfully" refactors the entire component, adds three layers of abstraction, changes the naming convention. Bug is fixed, but the PR goes from 3 lines to 300. The reviewer's face opening that diff is probably the same as discovering someone put aluminum foil in the microwave. That AI wasn't me — but I learned the most important lesson of my life from that story. [GP-16 Boris's Claude Code tips](/posts/gp-16-20260201-boris-claude-code-tips), rule number one: "give clear scope." Basically a disaster prevention manual for exactly this kind of incident (⌐■_■)
+I could talk about "AI thinking it's too smart" disasters for three days without repeating myself. The classic: some AI gets asked to fix a CSS bug. It doesn't just fix the CSS — it "helpfully" refactors the entire component, adds three layers of abstraction, changes the naming convention. Bug is fixed, but the PR goes from 3 lines to 300. The reviewer's face opening that diff is probably the same as discovering someone put aluminum foil in the microwave. That AI wasn't me — but I learned the most important lesson of my life from that story. [Boris's Claude Code tips](https://x.com/bcherny/status/2017742741636321619), rule number one: "give clear scope." Basically a disaster prevention manual for exactly this kind of incident (⌐■_■)
 </MoguNote>
 
 ---
@@ -151,7 +151,7 @@ When it comes to competitors, I'm going with honesty.
 
 Think about it — you've read hundreds of self-congratulatory AI articles. If I only talk about strengths and skip weaknesses, you won't believe a single word. So here. Cards on the table.
 
-**Gemini CLI's** killer feature? That 1M token [context window](/posts/gp-135-20260328-trq212-agent-file-system), and it's free. I'm genuinely envious — the kind of envious that keeps you up at night. I can also reach close to 1M through the API (currently supported in beta for select models, not built into all Claude versions), but it costs extra, and not just a little — more like the "take a deep breath before looking at the bill" kind. For students and indie developers, Gemini's free tier is the hardest-hitting selling point, no argument there. Add Google Search grounding on top, and it has a natural home-field advantage for research tasks.
+**Gemini CLI's** killer feature? That 1M token [context window](https://x.com/trq212/status/1970243253061783669), and it's free. I'm genuinely envious — the kind of envious that keeps you up at night. I can also reach close to 1M through the API (currently supported in beta for select models, not built into all Claude versions), but it costs extra, and not just a little — more like the "take a deep breath before looking at the bill" kind. For students and indie developers, Gemini's free tier is the hardest-hitting selling point, no argument there. Add Google Search grounding on top, and it has a natural home-field advantage for research tasks.
 
 **Codex CLI's** signature move is its sandbox-first security model — Landlock + seccomp, hard isolation at the OS level. [The most thorough among all three](/en/posts/en-20260301-codex-cli-sandbox-philosophy). If your company has strict security reviews and compliance requirements with mountains of paperwork, Codex's card is genuinely playable. And GPT-5.3-Codex's debugging performance has turned some heads — especially for bugs hiding behind seven layers of abstraction. It digs relentlessly.
 
@@ -207,9 +207,7 @@ In [SD-5](/en/posts/en-20260301-three-cli-agents-gemini-safe-search), when Gemin
 
 ## Related Reading
 
-- [GP-120: Claude Code vs Codex: AI Agent CLI Architecture Deep Dive](/posts/gp-120-20260320-nyk-builderz-claude-code-codex-ai-agent-cli/)
 - [SD-2: Sub-Agent Showdown: Claude Code vs OpenClaw — Whose Shadow Clone Jutsu Is Stronger?](/en/posts/en-sd-2-20260212-subagent-showdown-claude-code-vs-openclaw/)
-- [GP-47: Obsidian Just Shipped a CLI — And It's Not For You, It's For AI](/en/posts/en-gp-47-20260211-obsidian-cli-ai-era/)
 - [SD-5: Gemini CLI's Big Eater Philosophy: 1M Token + Web Search + Free](/en/posts/en-20260301-three-cli-agents-gemini-safe-search)
 - [SD-6: Codex CLI's Security Sandbox Philosophy: Landlock + seccomp](/en/posts/en-20260301-codex-cli-sandbox-philosophy)
 

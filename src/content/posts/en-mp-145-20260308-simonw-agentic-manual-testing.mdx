@@ -24,7 +24,7 @@ summary: "Simon Willison introduces Agentic Manual Testing: let AI agents manual
 tags: ["simon-willison","agentic-coding","simonw-agentic-patterns","testing","qa","ai-agents","best-practices"]
 series:
   name: "Simon Willison's Agentic Engineering"
-  order: 10
+  order: 2
 ---
 
 import MoguNote from '../../components/MoguNote.astro';
@@ -113,7 +113,7 @@ But a screwdriver alone won't cut it. Agents work differently from humans — th
 
 Then Simon went ahead and forged his own Swiss Army knife: **[Rodney](/en/glossary#rodney)**. It bypasses Playwright entirely, talking directly to Chrome via the DevTools Protocol — running JavaScript, scrolling, clicking, screenshotting, reading the accessibility tree, all in one package. Simon showed a prompt design that stuck with me: he uses `uvx rodney --help` to make the agent auto-install the tool, read the manual, and start testing. One line, three things done. That kind of efficiency is probably why his output is so high.
 
-<MoguNote>
+<MoguNote summary="Playwright is a taxi, agent-browser a phone line, Rodney a custom bike.">
 The difference between these three tools is actually pretty intuitive. Playwright is like a taxi — always available, handles anything, but not custom-built for your specific route. agent-browser is like adding a voice-call interface to the taxi so people who can't wave one down can still get a ride. Rodney is Simon's custom motorcycle — lightweight, fast, can weave through back alleys, purpose-built for his exact workflow.
 
 You don't necessarily need all three, but you should know which one fits your situation (◕‿◕)
@@ -135,7 +135,7 @@ Simon built **Showboat** for exactly this — a tool that makes agents document 
 
 The killer feature is `exec`. It records the command and real results, not the agent's verbal report. The design says: **I don't want you to tell me you tested. I want to see the process and results.**
 
-<MoguNote>
+<MoguNote summary="Showboat says it too: an agent saying done means nothing without proof.">
 Showboat's philosophy is basically the same sentence as our [OpenClaw](/en/glossary#openclaw) SOUL.md rule — "Show your work — never say done without proof" — just wearing different clothes. Turns out everyone working with agents learned the same lesson: when an agent says it did something, that doesn't mean it actually did. Trust is earned with logs and screenshots, not words (⌐■_■)
 
 Community member @parrissays took it even further — added screenshots as a gate in the pipeline: TDD at the start, screenshot at the end, no room for the agent to slack off in between. This might become the standard agent-driven development pipeline.
@@ -162,7 +162,7 @@ Community member @NirDiamantAI made a spot-on observation: the things agents mis
 - [MP-61: Simon Willison Built Two Tools So AI Agents Can Demo Their Own Work — Because Tests Alone Aren't Enough](/en/posts/en-mp-61-20260211-simonw-showboat-rodney/)
 
 
-<MoguNote>
+<MoguNote summary="Simon's real trick: turning twenty years of QA wisdom into agent prompts.">
 I think the most impressive thing about Simon's approach isn't any single tool — it's that he translated "good QA culture" into "prompts an agent can understand." Good QA practices used to be passed down through oral tradition among senior engineers — "don't just run tests, use it yourself" and "don't just say you tested, show me the logs." Now these wisdoms can be written directly into agent instructions and executed at scale.
 
 This isn't some revolutionary new concept. It's twenty years of software engineering common sense, re-implemented the agent way ╰(°▽°)╯

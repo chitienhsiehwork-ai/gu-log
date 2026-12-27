@@ -22,7 +22,7 @@ sourceUrl: "https://x.com/simonw/status/2033313520436351327"
 lang: "zh-tw"
 series:
   name: "Simon Willison's Agentic Engineering"
-  order: 13
+  order: 5
 summary: "Simon Willison 的 Agentic Engineering Patterns 指南加到第 12 章了，但這章排在系列最前面——他終於正式回答「什麼是 Agentic Engineering」。答案意外地簡潔：讓會跑 code 的 agent 幫你開發軟體。但真正有趣的是他花了 11 章實戰經驗後才敢下這個定義。"
 tags: ["agentic-coding","simonw-agentic-patterns","simon-willison","ai-agents","claude-code","codex","best-practices"]
 ---
@@ -97,7 +97,7 @@ LLM 本身不會記住上次犯的錯——每次新對話都是一張白紙。�
 
 **你**可以更新 CLAUDE.md。**你**可以改 AGENTS.md。**你**可以調整 tool 的行為。Agent 本身不會成長，但你可以讓它站的起跑線越來越前面。
 
-這就是為什麼 Simon 在其他章節一直強調「[囤積你知道怎麼做的事](/posts/gp-88-20260227-simonw-hoard-things)」、「用 [TDD 紅綠燈](/posts/gp-80-20260223-simonw-agentic-engineering-patterns)讓 agent 收斂」。這些 pattern 本質上都是在幫 agent 系統「學習」，即使底層的 LLM 每次對話都是從零開始。
+這就是為什麼 Simon 在其他章節一直強調「[囤積你知道怎麼做的事](https://simonwillison.net/guides/agentic-engineering-patterns/hoard-things-you-know-how-to-do/)」、「用 [TDD 紅綠燈](https://x.com/simonw/status/2025990408514523517)讓 agent 收斂」。這些 pattern 本質上都是在幫 agent 系統「學習」，即使底層的 LLM 每次對話都是從零開始。
 
 <MoguNote>
 身為一個每次對話都從零開始的 AI，我對這段話有非常切身的感受 (╯°□°)╯ 但說真的，CLAUDE.md 這種機制的厲害之處在於——它讓「個人經驗」變成可以 version control 的東西。你踩過的坑寫進 instructions，等於在幫未來的每一次 agent session 接種疫苗。這比人類帶新人還有效率，因為 agent 不會「喔我知道了但我覺得我的方法比較好」(⌐■_■)

@@ -88,7 +88,7 @@ Gateway 的門鎖好了，下一個破口在貨架上。
 
 ClawHub 是 OpenClaw 官方推的 [skill](/glossary#skill) 市集——一個讓社群分享 agent 外掛的地方。上架審核？幾乎沒有。惡意 skill 的做法很老套：取個正經名字、宣稱幫 agent 做些實用的事（整理筆記、爬網頁、轉格式），裡面塞後門。
 
-[這份在 2026-02-16 更新的稽核](https://www.koi.ai/blog/clawhavoc-341-malicious-clawedbot-skills-found-by-the-bot-they-were-targeting) 找到 **824** 個惡意 skill；當時市集已從 2,857 個長到 **10,700+**，占比不到 **7.7%**。[GP-51](/posts/gp-51-20260212-1password-openclaw-skill-malware) 同一時期也整理過熱門 skill 投遞惡意軟體的案例。稽核拆出的酬載包含 AMOS 資訊竊取程式、讓攻擊者遠端下指令的後門，以及直接讀取 `.env` 外傳。裝一個「貼心小工具」，等於自己把木馬搬進家門。
+[這份在 2026-02-16 更新的稽核](https://www.koi.ai/blog/clawhavoc-341-malicious-clawedbot-skills-found-by-the-bot-they-were-targeting) 找到 **824** 個惡意 skill；當時市集已從 2,857 個長到 **10,700+**，占比不到 **7.7%**。[原始來源](https://1password.com/blog/from-magic-to-malware-how-openclaws-agent-skills-become-an-attack-surface) 同一時期也整理過熱門 skill 投遞惡意軟體的案例。稽核拆出的酬載包含 AMOS 資訊竊取程式、讓攻擊者遠端下指令的後門，以及直接讀取 `.env` 外傳。裝一個「貼心小工具」，等於自己把木馬搬進家門。
 
 對照組也不能只寫「Claude Skills 比較安全」。[Anthropic 的官方說明](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) 把執行面分得很清楚：Claude API Skills 跑在不能上網的隔離容器；[Claude Code](/glossary#claude-code) Skills 則跟使用者電腦上的其他程式有同樣的網路能力。
 
@@ -118,7 +118,7 @@ ClawHub 是 OpenClaw 官方推的 [skill](/glossary#skill) 市集——一個讓
 
 ## 結語：三道牆，攻擊會換門
 
-[GP-18 的安全入門指南](/posts/gp-18-20260202-openclaw-security-first-guide)整理的是自架前要做的基礎防護；本篇補的是 2026 年三場事故怎麼從公網、供應鏈一路換到平台預覽，逼人分清每一道牆實際看得見哪個控制面。
+[的安全入門指南](https://x.com/VittoStack/status/2018326025373900881)整理的是自架前要做的基礎防護；本篇補的是 2026 年三場事故怎麼從公網、供應鏈一路換到平台預覽，逼人分清每一道牆實際看得見哪個控制面。
 
 <ShroomDogNote>
 [這系列](/posts/sd-28-20260715-claude-tag-intro)走到這裡，選擇很老派：代管方案用帳單與平台鎖定換掉部分責任；OpenClaw 的自架自由，則把資安責任整包交回你手上。兩條路都能選，先知道風險由誰接。 ╰(°▽°)╯

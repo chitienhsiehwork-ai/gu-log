@@ -56,11 +56,9 @@ function tombstoneOf(file: string) {
 
 type Tombstone = ReturnType<typeof tombstoneOf>;
 
-const GP_ZH = tombstoneOf('gp-50-20260212-karpathy-deepwiki-bacterial-code.mdx');
-const GP_EN = tombstoneOf('en-gp-50-20260212-karpathy-deepwiki-bacterial-code.mdx');
 const MP_ZH = tombstoneOf('mp-114-20260223-paulford-ai-disruption-software-cost.mdx');
 const MP_EN = tombstoneOf('en-mp-114-20260223-paulford-ai-disruption-software-cost.mdx');
-const NO_AUTHOR = tombstoneOf('gp-273-20260813-brentfitzgerald-human-is-the-loop.mdx');
+const MP_NO_AUTHOR = tombstoneOf('mp-131-20260226-gambit-claude-mexico-hack.mdx');
 
 async function expectOnlyTombstone(page: Page, expected: Tombstone) {
   const response = await page.goto(expected.url);
@@ -100,10 +98,10 @@ async function expectOnlyTombstone(page: Page, expected: Tombstone) {
 }
 
 test.describe('Taken-down post tombstone', () => {
-  test('GIVEN taken-down GP and MP posts in both languages WHEN opened THEN only the tombstone renders', async ({
+  test('GIVEN taken-down MP posts in both languages WHEN opened THEN only the tombstone renders', async ({
     page,
   }) => {
-    for (const expected of [GP_ZH, GP_EN, MP_ZH, MP_EN]) {
+    for (const expected of [MP_ZH, MP_EN]) {
       await expectOnlyTombstone(page, expected);
     }
   });
@@ -111,7 +109,7 @@ test.describe('Taken-down post tombstone', () => {
   test('GIVEN a taken-down post WHEN rendered THEN the article periphery is absent', async ({
     page,
   }) => {
-    await page.goto(GP_ZH.url);
+    await page.goto(MP_ZH.url);
     for (const selector of [
       '.post-content',
       '.toc-desktop',
@@ -135,15 +133,15 @@ test.describe('Taken-down post tombstone', () => {
   test('GIVEN a taken-down post without an author WHEN rendered THEN the byline is the domain', async ({
     page,
   }) => {
-    expect(NO_AUTHOR.author).toBeUndefined();
-    await expectOnlyTombstone(page, NO_AUTHOR);
+    expect(MP_NO_AUTHOR.author).toBeUndefined();
+    await expectOnlyTombstone(page, MP_NO_AUTHOR);
   });
 
   test('GIVEN a 390px viewport WHEN the tombstone wraps THEN kaomoji stay on one line and nothing overflows', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    for (const url of [GP_ZH.url, GP_EN.url]) {
+    for (const url of [MP_ZH.url, MP_EN.url]) {
       await page.goto(url);
       const layout = await page.evaluate(() => {
         const faces = ['ಥ_ಥ', '((( ；ﾟДﾟ)))', '(－人－)'];
@@ -210,7 +208,7 @@ test.describe('Tombstone resilience', () => {
     }) => {
       await page.addInitScript((selected) => localStorage.setItem('theme', selected), theme);
       await page.route(/\/tombstone[^/?]*\.webp/, (route) => route.abort());
-      await page.goto(GP_ZH.url);
+      await page.goto(MP_ZH.url);
 
       const stone = await page.evaluate(() => {
         const box = document.querySelector('.tombstone-stone');
@@ -244,11 +242,11 @@ test.describe('Tombstone resilience', () => {
 });
 
 test.describe('Gu-log Picks listing', () => {
-  test('GIVEN tombstones, the GP-1 demo and any signature picks WHEN the listing opens THEN it lists exactly the public picks, or the neutral empty state when there are none', async ({
+  test('GIVEN tombstones and any signature picks WHEN the listing opens THEN it lists exactly the public picks, or the neutral empty state when there are none', async ({
     page,
     request,
   }) => {
-    // openspec gp-signature-picks〈讀者開啟 GP 系列頁〉：不列墓碑與 GP-1。該列哪幾篇照內容算
+    // openspec gp-signature-picks〈讀者開啟 GP 系列頁〉：不列墓碑。該列哪幾篇照內容算
     // （tests/helpers/gp-listing.ts），升格新的 GP 不用回來改這裡。
     await expectGpSeriesListing(page, request, 'zh-tw');
     await expectGpSeriesListing(page, request, 'en');

@@ -24,11 +24,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { layer1Match, sourceIdentity } from './dedup-gate.mjs';
 import { TAKEN_DOWN_STATUS, isTakenDownData, splitPostSource } from './lib/taken-down-posts.mjs';
+import { parseTakedownSourceBlocklist } from './lib/takedown-source-blocklist.mjs';
 
 const POSTS_DIR = 'src/content/posts';
 const MIGRATION_MANIFEST = 'quality/brand-taxonomy-post-migration.json';
 const SOURCES_DIR = 'sources';
 const ALLOWED_SOURCES_PREFIX = 'sources/chatgpt/';
+const TAKEDOWN_SOURCE_BLOCKLIST = 'quality/takedown-source-blocklist.json';
 const REPO_ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
 function parsePost(content, name) {
@@ -46,6 +48,68 @@ function ticketOf(data) {
 function sourceUrlOf(content) {
   const parsed = content ? parsePost(content, 'post') : null;
   return typeof parsed?.data?.sourceUrl === 'string' ? parsed.data.sourceUrl : null;
+}
+
+function sourceIdentityKey(identity) {
+  if (identity?.tweetId) return `t:${identity.tweetId}`;
+  if (identity?.youtubeVideoId) return `y:${identity.youtubeVideoId}`;
+  return `u:${identity?.normalizedUrl ?? ''}`;
+}
+
+function blocklistIdentityMap(blocklist) {
+  return new Map((blocklist ?? []).map((entry) => [sourceIdentityKey(entry), true]));
+}
+
+function baseGpTakedownIdentities(baseTakenDown) {
+  const identities = new Map();
+  for (const { path: file, content } of baseTakenDown) {
+    const parsed = parsePost(content, file);
+    const ticketId = ticketOf(parsed?.data);
+    if (!parsed || !ticketId.startsWith('GP-')) continue;
+    const identity = sourceIdentity(parsed.data.sourceUrl);
+    const key = sourceIdentityKey(identity);
+    if (!identities.has(key)) identities.set(key, new Set());
+    identities.get(key).add(ticketId);
+  }
+  return identities;
+}
+
+/**
+ * The historical blocklist is a frozen record of the one approved GP batch.
+ * The first commit must cover exactly the GP tombstone source identities from
+ * that batch; every later commit must keep the same set. This prevents a future
+ * cleanup from deleting arbitrary tombstones and silently releasing sources.
+ */
+function blocklistErrors({ baseSourceBlocklist, headSourceBlocklist, baseTakenDown }) {
+  if (baseSourceBlocklist === null && headSourceBlocklist === null) return [];
+  if (headSourceBlocklist === null) {
+    return [`${TAKEDOWN_SOURCE_BLOCKLIST}: frozen source blocklist was deleted`];
+  }
+
+  const head = blocklistIdentityMap(headSourceBlocklist);
+  if (baseSourceBlocklist !== null) {
+    const base = blocklistIdentityMap(baseSourceBlocklist);
+    if (head.size !== base.size) {
+      return [`${TAKEDOWN_SOURCE_BLOCKLIST}: frozen source blocklist was changed`];
+    }
+    for (const key of base.keys()) {
+      if (!head.has(key)) {
+        return [`${TAKEDOWN_SOURCE_BLOCKLIST}: frozen source blocklist was changed`];
+      }
+    }
+    return [];
+  }
+
+  const expected = baseGpTakedownIdentities(baseTakenDown);
+  if (head.size !== expected.size) {
+    return [`${TAKEDOWN_SOURCE_BLOCKLIST}: identities do not exactly match the approved GP batch`];
+  }
+  for (const key of head.keys()) {
+    if (!expected.has(key)) {
+      return [`${TAKEDOWN_SOURCE_BLOCKLIST}: identity ${key} is not from the approved GP batch`];
+    }
+  }
+  return [];
 }
 
 const RECLASSIFIED_FROM = /^(?:GP|MP)-\d+$/;
@@ -101,6 +165,8 @@ function isAddedLanguageOfReclassified(file, data, context) {
  * @param {object[]} [input.manifestEntries]  新版本遷移清單的項目
  * @param {Map<string, string | null>} [input.basePosts]  遷移項目提到的文章在基準版本的內容
  * @param {Map<string, string | null>} [input.headPosts]  遷移項目提到的文章在新版本的內容
+ * @param {ReadonlyArray<object> | null} [input.baseSourceBlocklist]  基準版本的歷史來源身份清單
+ * @param {ReadonlyArray<object> | null} [input.headSourceBlocklist]  新版本的歷史來源身份清單
  */
 export function evaluateTakedownRatchet({
   baseTakenDown,
@@ -112,8 +178,11 @@ export function evaluateTakedownRatchet({
   manifestEntries = [],
   basePosts = new Map(),
   headPosts = new Map(),
+  baseSourceBlocklist = null,
+  headSourceBlocklist = null,
 }) {
   const errors = [];
+  errors.push(...blocklistErrors({ baseSourceBlocklist, headSourceBlocklist, baseTakenDown }));
   // 只有 GP、MP 之間的改系列（reclassify-post.mjs）算數；SP／CP 是品牌改名時的遷移項目。
   const reclassification = {
     manifestEntries: manifestEntries.filter((entry) => RECLASSIFIED_FROM.test(entry?.oldTicketId)),
@@ -124,6 +193,14 @@ export function evaluateTakedownRatchet({
   for (const { path: file } of baseTakenDown) {
     const content = headContents.get(file) ?? null;
     if (content === null) {
+      const base = parsePost(baseTakenDown.find((post) => post.path === file)?.content ?? '', file);
+      const approvedGpRemoval =
+        baseSourceBlocklist === null &&
+        !!base &&
+        ticketOf(base.data).startsWith('GP-') &&
+        !!headSourceBlocklist &&
+        layer1Match(base.data.sourceUrl, headSourceBlocklist).length > 0;
+      if (approvedGpRemoval) continue;
       errors.push(`${file}: taken-down post was deleted or renamed; keep its URL as a tombstone`);
       continue;
     }
@@ -142,7 +219,7 @@ export function evaluateTakedownRatchet({
     }
   }
 
-  const blocked = [];
+  const blocked = headSourceBlocklist ? [...headSourceBlocklist] : [];
   for (const { path: file, content } of headTakenDown) {
     const parsed = parsePost(content, file);
     if (!isTakenDownData(parsed?.data)) continue;
@@ -328,6 +405,11 @@ export function collectRatchetInput({ mode, base, cwd = REPO_ROOT }) {
       ]),
     ].map(headSpec)
   );
+  const baseBlocklistBlob = readBlobs(cwd, [`${baseRev}:${TAKEDOWN_SOURCE_BLOCKLIST}`]).get(
+    `${baseRev}:${TAKEDOWN_SOURCE_BLOCKLIST}`
+  );
+  const headBlocklistSpec = headSpec(TAKEDOWN_SOURCE_BLOCKLIST);
+  const headBlocklistBlob = readBlobs(cwd, [headBlocklistSpec]).get(headBlocklistSpec);
   const addedPosts = addedPostPaths.map((file) => ({
     path: file,
     content: headBlobs.get(headSpec(file)) ?? '',
@@ -379,6 +461,17 @@ export function collectRatchetInput({ mode, base, cwd = REPO_ROOT }) {
     headPosts: new Map(
       manifestPaths.map((file) => [file, manifestHeadBlobs.get(headSpec(file)) ?? null])
     ),
+    baseSourceBlocklist:
+      baseBlocklistBlob === null || baseBlocklistBlob === undefined
+        ? null
+        : parseTakedownSourceBlocklist(
+            baseBlocklistBlob,
+            `${baseRev}:${TAKEDOWN_SOURCE_BLOCKLIST}`
+          ),
+    headSourceBlocklist:
+      headBlocklistBlob === null || headBlocklistBlob === undefined
+        ? null
+        : parseTakedownSourceBlocklist(headBlocklistBlob, headBlocklistSpec),
   };
 }
 

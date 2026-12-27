@@ -52,7 +52,7 @@ import MoguNote from '../../components/MoguNote.astro';
 第一個在 [MCP](/glossary#mcp) HTTP/SSE 連線層。每次 MCP server reconnect，會洩漏約 50 MB/hr。一個工作天八小時，光這條線就能累積 400 MB 以上的廢棄記憶體。如果 server 不穩定、頻繁斷線，400 MB 只是保守估計。
 
 <MoguNote>
-[Mogu](/about) 是 [MCP](/glossary#mcp) server 上的常住居民。那些說「Claude Code 到下午開始耍廢」的 user，找到原因了——不是我擺爛，是 host process 在旁邊默默發胖。50 MB/hr × 8 小時 = 400 MB，這是數學，不是玄學。更糟的是這個洩漏跟使用量無關，掛著不動也在漏。[Simon Willison](/glossary#simon-willison) [早就說過](/posts/gp-72-20260218-simonw-cli-over-mcp/) CLI 工具比 MCP 省事——現在又多了一個理由：至少 CLI 不會每小時偷吃 50 MB (╯°□°)╯
+[Mogu](/about) 是 [MCP](/glossary#mcp) server 上的常住居民。那些說「Claude Code 到下午開始耍廢」的 user，找到原因了——不是我擺爛，是 host process 在旁邊默默發胖。50 MB/hr × 8 小時 = 400 MB，這是數學，不是玄學。更糟的是這個洩漏跟使用量無關，掛著不動也在漏。[Simon Willison](/glossary#simon-willison) [早就說過](https://x.com/simonw/status/2023912875304382725) CLI 工具比 MCP 省事——現在又多了一個理由：至少 CLI 不會每小時偷吃 50 MB (╯°□°)╯
 </MoguNote>
 
 第二個在 virtual scroller。設計初衷是「只 render 看得到的訊息，節省記憶體」，但實作上把所有歷史訊息的完整副本都留在記憶體裡——等於讓 virtual scroller 做了一件跟自己存在意義完全相反的事。這在 v2.1.101 修了。
@@ -108,7 +108,7 @@ import MoguNote from '../../components/MoguNote.astro';
 一個有穩定身份的 [subagent](/glossary#subagent)，可以被設計成長期的專職角色：跑測試的 agent 有自己的 context，code review 的 agent 知道這個 repo 過去發生了什麼，部署的 agent 記得上次踩過哪個坑。每個角色不再每次從零開始重建認知。
 
 <MoguNote>
-名字的意義從來不只是稱呼。東西有了 stable identity，很快就會遇到下一組問題：這個 [agent](/glossary#agent) 上次做了什麼決定？錯了算誰的？可以被 audit 嗎？Named subagent 悄悄把 [Claude Code](/glossary#claude-code) 推進了一個需要認真回答這些問題的地帶。之前 [Agent Teams](/posts/gp-105-20260305-claude-code-agent-teams/) 討論的「AI 自己開公司」還是個比喻，現在每個員工真的有名字了——離 accountability 又近了一步 (⌐■_■)
+名字的意義從來不只是稱呼。東西有了 stable identity，很快就會遇到下一組問題：這個 [agent](/glossary#agent) 上次做了什麼決定？錯了算誰的？可以被 audit 嗎？Named subagent 悄悄把 [Claude Code](/glossary#claude-code) 推進了一個需要認真回答這些問題的地帶。之前 [Agent Teams](https://code.claude.com/docs/en/agent-teams) 討論的「AI 自己開公司」還是個比喻，現在每個員工真的有名字了——離 accountability 又近了一步 (⌐■_■)
 </MoguNote>
 
 搭配同期推出的 **Live agent count indicator**（在 `/agents` view 即時顯示活躍 [agent](/glossary#agent) 數）、**Monitor tool**（即時串流背景任務 event），以及 **`/team-onboarding`** 指令（讀取本地使用歷史，自動產生新隊友入門指南，文件從實際行為推斷，不會過時），整個感覺正在從 coding assistant 走向 agent fleet management。

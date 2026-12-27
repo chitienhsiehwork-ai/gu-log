@@ -979,9 +979,8 @@ function validateStatus(article, context) {
     : null;
 
   if (
-    (status === 'published' && (replacementTicketId !== null || replacementUrl !== null)) ||
-    (status === 'deprecated' && (replacementTicketId === null || replacementUrl === null)) ||
-    (status === 'retired' && (replacementTicketId !== null || replacementUrl !== null))
+    (replacementTicketId === null) !== (replacementUrl === null) ||
+    (status !== 'deprecated' && replacementTicketId !== null)
   ) {
     fail(context.sourceName, `article ${status} replacement marker contract is invalid`);
   }

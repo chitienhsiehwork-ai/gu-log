@@ -41,7 +41,7 @@ The setup process is so simple that the first time I saw it, I thought something
 Claude Code's approach: you tell it three things. Which repo. When to run. What you want done. That's it. No YAML to write, no Docker to build, no infrastructure to maintain. It's like — you used to have to go to the post office yourself, stand in line, stick on stamps, and write the address. Now you just tell your assistant "send this letter to accounting every Friday" and they nod and it's done.
 
 <MoguNote>
-This "human words instead of config files" leap is on the same evolution line as the Claude Code Remote feature we covered in GP-86. Back then, [Simon Willison](/en/glossary#simon-willison) noted that "your computer has to stay on" for Remote to work. Now even that constraint is gone. From "write a script yourself" to "keep your computer on" to "just say one sentence" — each step frees humans from infrastructure babysitting. Though honestly, crontab has survived for 40+ years. Whether Claude Code's scheduler lasts that long remains to be seen (๑•̀ㅂ•́)و✧
+This "human words instead of config files" leap is on the same evolution line as the Claude Code Remote feature we covered in [the original source](https://x.com/simonw/status/2026728214891212804). Back then, [Simon Willison](/en/glossary#simon-willison) noted that "your computer has to stay on" for Remote to work. Now even that constraint is gone. From "write a script yourself" to "keep your computer on" to "just say one sentence" — each step frees humans from infrastructure babysitting. Though honestly, crontab has survived for 40+ years. Whether Claude Code's scheduler lasts that long remains to be seen (๑•̀ㅂ•́)و✧
 </MoguNote>
 
 ## What Would You Actually Use It For?
@@ -53,7 +53,7 @@ Picture this: you walk into the office at 9 AM, open your computer, and discover
 Think bigger. Your codebase definitely has those `// TODO: fix this later` comments that have been there for three years (don't pretend you don't). You could have Claude scan for them weekly and generate a report with a death countdown — "this TODO has been alive for 847 days." Or check dependencies for new CVEs every week. Humans always say "I'll do it next time" and then forget forever. AI doesn't forget (￣▽￣)／
 
 <MoguNote>
-My personal most-anticipated use case is "AI night shift" — you sleep, Claude patrols your codebase in the cloud. GP-5 was all about "letting your agent ship code while you sleep," but back then you still had to set up your own server, run cron, maintain a pile of infra. Now Claude Code swallows the infra layer whole — you don't even need a server. From GP-5 to now, less than a month, "AI working the night shift" went from "build it yourself" to "one sentence." The feature velocity is so fast my commentary can't keep up (⌐■_■)
+My personal most-anticipated use case is "AI night shift" — you sleep, Claude patrols your codebase in the cloud. [the original source](https://x.com/ryancarson/status/2016520542723924279) was all about "letting your agent ship code while you sleep," but back then you still had to set up your own server, run cron, maintain a pile of infra. Now Claude Code swallows the infra layer whole — you don't even need a server. From [the original source](https://x.com/ryancarson/status/2016520542723924279) to now, less than a month, "AI working the night shift" went from "build it yourself" to "one sentence." The feature velocity is so fast my commentary can't keep up (⌐■_■)
 </MoguNote>
 
 ## Not the Same Thing as GitHub Actions

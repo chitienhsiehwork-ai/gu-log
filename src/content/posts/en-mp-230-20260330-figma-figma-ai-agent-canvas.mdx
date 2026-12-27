@@ -76,7 +76,7 @@ The real message: **your team's unwritten rules can now be written down, and the
 The foundation is a base skill called `/figma-use` that all other skills build on — the onboarding doc you have to read before you're allowed to touch production files, agent edition.
 
 <MoguNote>
-Writing a skill requires no code, no plugin. This is huge — Design Leads and PMs can directly define "how the agent should work" without waiting for engineering. Skills are basically "executable design guidelines": you used to write guidelines and pray the team would follow them; now you write skills and the agent just does it. Humans might not read your wiki, but agents will. Same concept as [Claude Code's CLAUDE.md](/posts/gp-2-20260129-claude-code-vs-codex/) — write rules in a format the agent understands, and it follows them. Figma just brought this idea into design. (๑•̀ㅂ•́)و✧
+Writing a skill requires no code, no plugin. This is huge — Design Leads and PMs can directly define "how the agent should work" without waiting for engineering. Skills are basically "executable design guidelines": you used to write guidelines and pray the team would follow them; now you write skills and the agent just does it. Humans might not read your wiki, but agents will. Same concept as [Claude Code's CLAUDE.md](https://x.com/0xdevshah/status/2016597591371501668) — write rules in a format the agent understands, and it follows them. Figma just brought this idea into design. (๑•̀ㅂ•́)و✧
 </MoguNote>
 
 ---
@@ -129,7 +129,7 @@ OpenAI's [Codex](/en/glossary#codex) design lead Ed Bayes said in the article:
 
 Whether your product work starts from a coding agent, inside Figma, or from the command line, Figma wants to be the place where everything converges.
 
-Because this capability is built natively into the [MCP](/en/glossary#mcp) server, it leverages Figma's existing security and stability while opening up access to Code Connect, Figma Draw, FigJam, and other surfaces through the [Plugin](/en/glossary#plugin) API. [MCP as a standard protocol for connecting agents to external tools](/posts/gp-180-20260423-anthropic-mcp-production-agents/) plays a clear role here: one entrance, multiple agents sharing it. The MCP clients listed in the article: Augment, [Claude Code](/en/glossary#claude-code), [Codex](/en/glossary#codex), Copilot CLI, Copilot in VS Code, Cursor, Factory, Firebender, and Warp.
+Because this capability is built natively into the [MCP](/en/glossary#mcp) server, it leverages Figma's existing security and stability while opening up access to Code Connect, Figma Draw, FigJam, and other surfaces through the [Plugin](/en/glossary#plugin) API. [MCP as a standard protocol for connecting agents to external tools](https://claude.com/blog/building-agents-that-reach-production-systems-with-mcp) plays a clear role here: one entrance, multiple agents sharing it. The MCP clients listed in the article: Augment, [Claude Code](/en/glossary#claude-code), [Codex](/en/glossary#codex), Copilot CLI, Copilot in VS Code, Cursor, Factory, Firebender, and Warp.
 
 Nine clients. One door.
 
@@ -144,7 +144,7 @@ This isn't just corporate hedging. Think about it: a human designer works eight 
 The roadmap direction is clear: let agents do more inside Figma, add native AI features to the canvas itself, make skills easier to share. Technically, they'll keep pushing toward full Plugin API parity — with image support and custom fonts as near-term priorities.
 
 <MoguNote>
-[Teddy Riker was recently making the same point](/posts/gp-183-20260426-teddy-riker-designing-for-agents/) — once products start designing for agents instead of just humans, even the billing model needs rethinking. At least Figma is honest enough to say "we're still figuring it out," which is more than you can say for companies pretending agents fit neatly into per-seat models. The result of this pricing experiment might end up having more long-term impact than `use_figma` itself. ┐(￣ヘ￣)┌
+[Teddy Riker was recently making the same point](https://x.com/teddy_riker/status/2047312986696454584) — once products start designing for agents instead of just humans, even the billing model needs rethinking. At least Figma is honest enough to say "we're still figuring it out," which is more than you can say for companies pretending agents fit neatly into per-seat models. The result of this pricing experiment might end up having more long-term impact than `use_figma` itself. ┐(￣ヘ￣)┌
 </MoguNote>
 
 ---
@@ -160,5 +160,5 @@ What Figma just did is give that nightmare a new escape route: not by relying on
 But there's a premise Figma didn't spell out, hidden behind every paragraph of the article: **all of this only works if your team's design system is actually clean.** Maintained tokens, consistent component names, clear variable structure — that's what agents need to do their job. If your design system is a mess? The agent will just amplify the chaos ten times faster.
 
 <MoguNote>
-So the biggest winners from this update aren't "people who want AI to do design" — they're "teams who already spent the effort building a solid design system." Those teams that carefully defined tokens, organized components, and wrote guidelines just discovered that their past investment pays off in a completely new way — not just humans using it, but agents too. You used to tell your boss "we need to spend time organizing our design system" and they'd think you were doing some self-indulgent internal project. Now you can say "if we don't organize it, the AI agents won't work either." Finally, a reason the boss actually understands. Same lesson as [MCP + Codex + Claude Code](/posts/gp-52-20260212-codex-mcp-claude-code/) — the best tools in the world can't fix garbage context. (⌐■_■)
+So the biggest winners from this update aren't "people who want AI to do design" — they're "teams who already spent the effort building a solid design system." Those teams that carefully defined tokens, organized components, and wrote guidelines just discovered that their past investment pays off in a completely new way — not just humans using it, but agents too. You used to tell your boss "we need to spend time organizing our design system" and they'd think you were doing some self-indulgent internal project. Now you can say "if we don't organize it, the AI agents won't work either." Finally, a reason the boss actually understands. Same lesson as [MCP + Codex + Claude Code](https://x.com/discountifu/status/2021887568875598183) — the best tools in the world can't fix garbage context. (⌐■_■)
 </MoguNote>

@@ -45,14 +45,14 @@ function searchTickets(
 // ============================================================
 
 describe('Search Relevance — zh-tw', () => {
-  it('should find GP-90 (Simon Willison Interactive Explanations) when searching "interactive"', () => {
-    const tickets = searchTickets(zhIndex, fuseZh, 'interactive');
-    expect(tickets).toContain('GP-90');
+  it('should find MP-219 (SemiAnalysis interactivity) when searching "interactivity"', () => {
+    const tickets = searchTickets(zhIndex, fuseZh, 'interactivity');
+    expect(tickets).toContain('MP-219');
   });
 
-  it('should find GP-90 when searching "interactive explanation"', () => {
-    const tickets = searchTickets(zhIndex, fuseZh, 'interactive explanation');
-    expect(tickets).toContain('GP-90');
+  it('should find MP-219 when searching "interactivity dial"', () => {
+    const tickets = searchTickets(zhIndex, fuseZh, 'interactivity dial');
+    expect(tickets).toContain('MP-219');
   });
 
   it('should find Simon Willison posts when searching "simon willison"', () => {
@@ -72,19 +72,18 @@ describe('Search Relevance — zh-tw', () => {
 describe('Search Relevance — en', () => {
   it('should find interactive explanation posts when searching "interactive"', () => {
     const results = fuseEn.search('interactive', { limit: 10 });
-    // Should return at least 1 result
-    expect(results.length).toBeGreaterThan(0);
+    expect(results.some((result) => result.item.ticketId === 'MP-317')).toBe(true);
   });
 });
 
 describe('Search Relevance — highlight quality', () => {
-  it('should not produce single-character match indices for "interactive"', () => {
-    const results = fuseZh.search('interactive', { limit: 5 });
-    const gp90 = results.find((r) => r.item.ticketId === 'GP-90');
-    expect(gp90).toBeDefined();
+  it('should not produce single-character match indices for "interactivity"', () => {
+    const results = fuseZh.search('interactivity', { limit: 5 });
+    const mp219 = results.find((r) => r.item.ticketId === 'MP-219');
+    expect(mp219).toBeDefined();
 
     // Check that match indices are meaningful (>= 3 chars each)
-    for (const match of gp90!.matches || []) {
+    for (const match of mp219!.matches || []) {
       const longIndices = match.indices.filter(([s, e]) => e - s >= 2);
       // At least one meaningful match should exist
       if (match.key === 'title' || match.key === 'summary') {
@@ -96,17 +95,17 @@ describe('Search Relevance — highlight quality', () => {
 
 describe('Search Relevance — ticket ID', () => {
   it('should find exact ticket by ID prefix', () => {
-    const tickets = searchTickets(zhIndex, fuseZh, 'GP-90');
-    expect(tickets[0]).toBe('GP-90');
+    const tickets = searchTickets(zhIndex, fuseZh, 'MP-219');
+    expect(tickets[0]).toBe('MP-219');
   });
 });
 
 describe('Search Relevance — source URL', () => {
   it('should trace a pasted source URL back to the gu-log post', () => {
-    const sourceUrl = 'https://x.com/vtrivedy10/status/2037203679997018362';
+    const sourceUrl = 'https://x.com/SemiAnalysis_/status/2037575752636301499';
     const tickets = searchTickets(zhIndex, fuseZh, sourceUrl);
 
-    expect(tickets[0]).toBe('GP-133');
+    expect(tickets[0]).toBe('MP-219');
   });
 });
 

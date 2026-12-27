@@ -20,16 +20,17 @@ pass() { echo "ok $*"; }
 # This regression mutates the tracked gp-1 fixture. Serialize every invocation
 # (direct shell runs, Vitest wrappers, and reviewer probes) before the first
 # possible fixture write so concurrent processes cannot corrupt the worktree.
+gp="gp-1-20260128-technical-writing.mdx"
 fixture_lock_dir="$ROOT_DIR/.score-loop/locks"
 mkdir -p "$fixture_lock_dir"
 chmod 700 "$fixture_lock_dir"
-exec 198>>"$fixture_lock_dir/tracked-gp-1-20260128-demo.lock"
+exec 198>>"$fixture_lock_dir/tracked-${gp%.mdx}.lock"
 flock -x 198
 
 # The tracked posts this regression rewrites. Final-build repair exercises the
 # generic rewrite machinery; GP now forbids all Tribunal rewrites, so that
 # section uses an existing validator-clean bilingual SD pair.
-persistence_post="gp-1-20260128-demo.mdx"
+persistence_post="$gp"
 final_gate_post="sd-1-20260209-openclaw-talk-deep-dive.mdx"
 # shellcheck source=scripts/tests/lib/fixture-journal.sh
 source "$SCRIPT_DIR/lib/fixture-journal.sh"
@@ -121,17 +122,17 @@ TRIBUNAL_SCORE_ONLY_PROGRESS_FILE="$progress" \
 TRIBUNAL_CODEX_TIMEOUT_SEC=5 \
 TRIBUNAL_CODEX_IDLE_TIMEOUT_SEC=5 \
 TRIBUNAL_CODEX_IDLE_POLL_SEC=1 \
-bash "$TRIBUNAL" --score-only --only-stage factChecker gp-1-20260128-demo.mdx \
+bash "$TRIBUNAL" --score-only --only-stage factChecker "$gp" \
   >"$TMP/tribunal.out" 2>"$TMP/tribunal.err"
 rc=$?
 set -e
 
 default_article_lock_dir="$HOME/.local/state/gu-log/tribunal/article-locks"
-[ -e "$default_article_lock_dir/tribunal-gp-1-20260128-demo.mdx.lock" ] ||
+[ -e "$default_article_lock_dir/tribunal-$gp.lock" ] ||
   fail "tribunal did not use the private user-global article lock directory"
 [ "$(stat_mode "$default_article_lock_dir")" = "700" ] ||
   fail "default article lock directory must have mode 700"
-[ "$(stat_mode "$default_article_lock_dir/tribunal-gp-1-20260128-demo.mdx.lock")" = "600" ] ||
+[ "$(stat_mode "$default_article_lock_dir/tribunal-$gp.lock")" = "600" ] ||
   fail "article lock file must have mode 600"
 pass "default article lock path is private and user-global"
 if [ "$rc" -ne 70 ]; then
@@ -141,16 +142,16 @@ if [ "$rc" -ne 70 ]; then
 fi
 pass "runner crash exits with temporary infrastructure failure"
 
-article_status="$(jq -r '."gp-1-20260128-demo.mdx".status // empty' "$progress")"
-stage_status="$(jq -r '."gp-1-20260128-demo.mdx".stages.factChecker.status // empty' "$progress")"
-attempts="$(jq -r '."gp-1-20260128-demo.mdx".topLevelAttempts // empty' "$progress")"
+article_status="$(jq -r --arg p "$gp" '.[$p].status // empty' "$progress")"
+stage_status="$(jq -r --arg p "$gp" '.[$p].stages.factChecker.status // empty' "$progress")"
+attempts="$(jq -r --arg p "$gp" '.[$p].topLevelAttempts // empty' "$progress")"
 
 [ "$article_status" = "RUNNER_ERROR" ] || fail "article status should be RUNNER_ERROR, got '$article_status'"
 [ "$stage_status" = "runner_error" ] || fail "stage status should be runner_error, got '$stage_status'"
 [ "$attempts" = "0" ] || fail "runner error should not consume topLevelAttempts, got '$attempts'"
 pass "runner error is recorded as retryable infrastructure state"
 
-if jq -e '."gp-1-20260128-demo.mdx".status == "FAILED" or ."gp-1-20260128-demo.mdx".status == "EXHAUSTED"' "$progress" >/dev/null; then
+if jq -e --arg p "$gp" '.[$p].status == "FAILED" or .[$p].status == "EXHAUSTED"' "$progress" >/dev/null; then
   fail "runner crash polluted content status as FAILED/EXHAUSTED"
 fi
 pass "runner crash does not become content failure/exhaustion"
@@ -164,12 +165,12 @@ mkdir -p "$symlink_lock_dir"
 chmod 700 "$symlink_lock_dir"
 printf 'do-not-truncate\n' > "$symlink_victim"
 printf '{}\n' > "$symlink_progress"
-ln -s "$symlink_victim" "$symlink_lock_dir/tribunal-gp-1-20260128-demo.mdx.lock"
+ln -s "$symlink_victim" "$symlink_lock_dir/tribunal-$gp.lock"
 set +e
 PATH="$fake_bin:$PATH" \
 TRIBUNAL_ARTICLE_LOCK_DIR="$symlink_lock_dir" \
 TRIBUNAL_SCORE_ONLY_PROGRESS_FILE="$symlink_progress" \
-bash "$TRIBUNAL" --score-only --only-stage factChecker gp-1-20260128-demo.mdx \
+bash "$TRIBUNAL" --score-only --only-stage factChecker "$gp" \
   >"$TMP/symlink.out" 2>"$TMP/symlink.err"
 symlink_rc=$?
 set -e
@@ -193,7 +194,7 @@ set +e
 PATH="$fake_bin:$PATH" \
 TRIBUNAL_ARTICLE_LOCK_DIR="$public_lock_dir" \
 TRIBUNAL_SCORE_ONLY_PROGRESS_FILE="$public_progress" \
-bash "$TRIBUNAL" --score-only --only-stage factChecker gp-1-20260128-demo.mdx \
+bash "$TRIBUNAL" --score-only --only-stage factChecker "$gp" \
   >"$TMP/public.out" 2>"$TMP/public.err"
 public_rc=$?
 set -e
@@ -206,7 +207,7 @@ pass "group/world-writable article lock override fails closed"
 
 # A held regular lock must retain the established rc=75 skipped contract.
 collision_lock_dir="$TMP/collision-article-locks"
-collision_lock="$collision_lock_dir/tribunal-gp-1-20260128-demo.mdx.lock"
+collision_lock="$collision_lock_dir/tribunal-$gp.lock"
 collision_progress="$TMP/collision-progress.json"
 mkdir -p "$collision_lock_dir"
 chmod 700 "$collision_lock_dir"
@@ -218,7 +219,7 @@ set +e
 PATH="$fake_bin:$PATH" \
 TRIBUNAL_ARTICLE_LOCK_DIR="$collision_lock_dir" \
 TRIBUNAL_SCORE_ONLY_PROGRESS_FILE="$collision_progress" \
-bash "$TRIBUNAL" --score-only --only-stage factChecker gp-1-20260128-demo.mdx \
+bash "$TRIBUNAL" --score-only --only-stage factChecker "$gp" \
   >"$TMP/collision.out" 2>"$TMP/collision.err"
 collision_rc=$?
 set -e
@@ -258,7 +259,7 @@ TRIBUNAL_SCORE_ONLY_PROGRESS_FILE="$stall_progress" \
 TRIBUNAL_CODEX_TIMEOUT_SEC=20 \
 TRIBUNAL_CODEX_IDLE_TIMEOUT_SEC=1 \
 TRIBUNAL_CODEX_IDLE_POLL_SEC=1 \
-bash "$TRIBUNAL" --score-only --only-stage factChecker gp-1-20260128-demo.mdx \
+bash "$TRIBUNAL" --score-only --only-stage factChecker "$gp" \
   >"$stall_log" 2>&1
 stall_rc=$?
 set -e
@@ -322,15 +323,15 @@ TRIBUNAL_SCORE_ONLY_PROGRESS_FILE="$provenance_progress" \
 TRIBUNAL_CODEX_TIMEOUT_SEC=5 \
 TRIBUNAL_CODEX_IDLE_TIMEOUT_SEC=5 \
 TRIBUNAL_CODEX_IDLE_POLL_SEC=1 \
-bash "$TRIBUNAL" --score-only --only-stage factChecker gp-1-20260128-demo.mdx \
+bash "$TRIBUNAL" --score-only --only-stage factChecker "$gp" \
   >"$TMP/provenance.out" 2>"$TMP/provenance.err"
 provenance_rc=$?
 set -e
 
 [ "$provenance_rc" -eq 70 ] || fail "provenance failure with valid score should exit 70, got $provenance_rc"
-[ "$(jq -r '."gp-1-20260128-demo.mdx".status' "$provenance_progress")" = "RUNNER_ERROR" ] || \
+[ "$(jq -r --arg p "$gp" '.[$p].status' "$provenance_progress")" = "RUNNER_ERROR" ] || \
   fail "provenance failure should record RUNNER_ERROR"
-[ "$(jq -r '."gp-1-20260128-demo.mdx".stages.factChecker.status' "$provenance_progress")" = "runner_error" ] || \
+[ "$(jq -r --arg p "$gp" '.[$p].stages.factChecker.status' "$provenance_progress")" = "runner_error" ] || \
   fail "provenance failure should record stage runner_error"
 pass "valid score cannot mask provenance runner failure"
 
@@ -538,7 +539,7 @@ printf '{}\n' > "$old_progress"
 set +e
 PATH="$old_bin:$PATH" \
 TRIBUNAL_SCORE_ONLY_PROGRESS_FILE="$old_progress" \
-bash "$TRIBUNAL" --score-only --only-stage factChecker gp-1-20260128-demo.mdx \
+bash "$TRIBUNAL" --score-only --only-stage factChecker "$gp" \
   >"$TMP/old.out" 2>"$TMP/old.err"
 old_rc=$?
 set -e
@@ -549,10 +550,10 @@ grep -q 'older than required' "$TMP/old.err" || fail "old Codex rejection did no
 pass "old Codex CLI is rejected before article progress is touched"
 
 interrupted_progress="$TMP/interrupted-progress.json"
-cat > "$interrupted_progress" <<'JSON'
+cat > "$interrupted_progress" <<JSON
 {
-  "gp-1-20260128-demo.mdx": {
-    "article": "gp-1-20260128-demo.mdx",
+  "$gp": {
+    "article": "$gp",
     "topLevelAttempts": 5,
     "tribunalVersion": 8,
     "stages": {
@@ -574,15 +575,15 @@ TRIBUNAL_SCORE_ONLY_PROGRESS_FILE="$interrupted_progress" \
 TRIBUNAL_CODEX_TIMEOUT_SEC=5 \
 TRIBUNAL_CODEX_IDLE_TIMEOUT_SEC=5 \
 TRIBUNAL_CODEX_IDLE_POLL_SEC=1 \
-bash "$TRIBUNAL" --score-only --only-stage factChecker gp-1-20260128-demo.mdx \
+bash "$TRIBUNAL" --score-only --only-stage factChecker "$gp" \
   >"$TMP/interrupted.out" 2>"$TMP/interrupted.err"
 interrupted_rc=$?
 set -e
 
 [ "$interrupted_rc" -eq 70 ] || fail "interrupted in-progress retry should surface runner error, got $interrupted_rc"
-[ "$(jq -r '."gp-1-20260128-demo.mdx".status' "$interrupted_progress")" = "RUNNER_ERROR" ] || fail "interrupted retry should be RUNNER_ERROR"
-[ "$(jq -r '."gp-1-20260128-demo.mdx".topLevelAttempts' "$interrupted_progress")" = "0" ] || fail "interrupted retry should reset non-terminal attempts"
-if jq -e '."gp-1-20260128-demo.mdx".status == "EXHAUSTED"' "$interrupted_progress" >/dev/null; then
+[ "$(jq -r --arg p "$gp" '.[$p].status' "$interrupted_progress")" = "RUNNER_ERROR" ] || fail "interrupted retry should be RUNNER_ERROR"
+[ "$(jq -r --arg p "$gp" '.[$p].topLevelAttempts' "$interrupted_progress")" = "0" ] || fail "interrupted retry should reset non-terminal attempts"
+if jq -e --arg p "$gp" '.[$p].status == "EXHAUSTED"' "$interrupted_progress" >/dev/null; then
   fail "interrupted in-progress retry must not become EXHAUSTED"
 fi
 pass "interrupted in-progress runs do not consume attempts or exhaust articles"
@@ -594,10 +595,10 @@ race_progress="$TMP/exhausted-race-progress.json"
 race_waiting="$TMP/exhausted-race-waiting"
 race_release="$TMP/exhausted-race-release"
 race_bash_env="$TMP/exhausted-race-bash-env"
-cat > "$race_progress" <<'JSON'
+cat > "$race_progress" <<JSON
 {
-  "gp-1-20260128-demo.mdx": {
-    "article": "gp-1-20260128-demo.mdx",
+  "$gp": {
+    "article": "$gp",
     "status": "FAILED",
     "topLevelAttempts": 5,
     "tribunalVersion": 999,
@@ -651,7 +652,7 @@ TRIBUNAL_SCORE_ONLY_PROGRESS_FILE="$race_progress" \
 TRIBUNAL_CODEX_TIMEOUT_SEC=5 \
 TRIBUNAL_CODEX_IDLE_TIMEOUT_SEC=5 \
 TRIBUNAL_CODEX_IDLE_POLL_SEC=1 \
-timeout 15s bash "$TRIBUNAL" --score-only --only-stage factChecker gp-1-20260128-demo.mdx \
+timeout 15s bash "$TRIBUNAL" --score-only --only-stage factChecker "$gp" \
   >"$TMP/exhausted-race-x.out" 2>"$TMP/exhausted-race-x.err" &
 race_x_pid=$!
 set -e
@@ -697,7 +698,7 @@ set -e
   fail "exhausted article must retain its own rc=2 signal, got rc=$race_x_rc"
 [ "$race_y_rc" -eq 70 ] ||
   fail "peer runner crash must remain rc=70 instead of stealing EXHAUSTED, got rc=$race_y_rc"
-[ "$(jq -r '."gp-1-20260128-demo.mdx".status' "$race_progress")" = "EXHAUSTED" ] ||
+[ "$(jq -r --arg p "$gp" '.[$p].status' "$race_progress")" = "EXHAUSTED" ] ||
   fail "exhausted article lost its terminal ledger status"
 [ "$(jq -r '."sd-10-20260322-ralph-loop-quality-system.mdx".status' "$race_progress")" = "RUNNER_ERROR" ] ||
   fail "peer article did not retain its independent runner-error status"
@@ -814,7 +815,7 @@ run_persistence_attempt() {
   TRIBUNAL_CODEX_TIMEOUT_SEC=5 \
   TRIBUNAL_CODEX_IDLE_TIMEOUT_SEC=5 \
   TRIBUNAL_CODEX_IDLE_POLL_SEC=1 \
-  bash "$TRIBUNAL" --only-stage factChecker --no-commit gp-1-20260128-demo.mdx
+  bash "$TRIBUNAL" --only-stage factChecker --no-commit "$gp"
 }
 
 set +e
@@ -835,11 +836,11 @@ set -e
   fail "frontmatter persistence failure must classify the retry as rc=70"
 [ "$(grep -c '^primary-fails$' "$persistence_calls")" = "2" ] ||
   fail "frontmatter persistence retry must invoke the judge twice"
-[ "$(jq -r '."gp-1-20260128-demo.mdx".status // empty' "$persistence_progress")" = "RUNNER_ERROR" ] ||
+[ "$(jq -r --arg p "$gp" '.[$p].status // empty' "$persistence_progress")" = "RUNNER_ERROR" ] ||
   fail "frontmatter persistence failure must record RUNNER_ERROR"
-[ "$(jq -r '."gp-1-20260128-demo.mdx".stages.factChecker.status // empty' "$persistence_progress")" = "runner_error" ] ||
+[ "$(jq -r --arg p "$gp" '.[$p].stages.factChecker.status // empty' "$persistence_progress")" = "runner_error" ] ||
   fail "frontmatter persistence failure must record retryable stage runner_error"
-[ "$(jq -r '."gp-1-20260128-demo.mdx".topLevelAttempts // -1' "$persistence_progress")" = "0" ] ||
+[ "$(jq -r --arg p "$gp" '.[$p].topLevelAttempts // -1' "$persistence_progress")" = "0" ] ||
   fail "frontmatter persistence failure must not consume content attempts"
 if grep -q "already PASS" "$TMP/persistence-second.out" "$TMP/persistence-second.err"; then
   fail "frontmatter persistence retry incorrectly skipped a stale PASS stage"
@@ -905,11 +906,11 @@ pass "bilingual persistence rolls back both artifacts when the English write fai
   fail "stage PASS ledger failure must classify as rc=70"
 [ "$(grep -c '^ledger-fails$' "$persistence_calls")" = "1" ] ||
   fail "stage PASS ledger failure must invoke the judge once"
-[ "$(jq -r '."gp-1-20260128-demo.mdx".status // empty' "$persistence_ledger_progress")" = "RUNNER_ERROR" ] ||
+[ "$(jq -r --arg p "$gp" '.[$p].status // empty' "$persistence_ledger_progress")" = "RUNNER_ERROR" ] ||
   fail "stage PASS ledger failure must record RUNNER_ERROR"
-[ "$(jq -r '."gp-1-20260128-demo.mdx".stages.factChecker.status // empty' "$persistence_ledger_progress")" = "runner_error" ] ||
+[ "$(jq -r --arg p "$gp" '.[$p].stages.factChecker.status // empty' "$persistence_ledger_progress")" = "runner_error" ] ||
   fail "stage PASS ledger failure must not leave resumable PASS"
-[ "$(jq -r '."gp-1-20260128-demo.mdx".topLevelAttempts // -1' "$persistence_ledger_progress")" = "0" ] ||
+[ "$(jq -r --arg p "$gp" '.[$p].topLevelAttempts // -1' "$persistence_ledger_progress")" = "0" ] ||
   fail "stage PASS ledger failure must not consume content attempts"
 pass "stage PASS ledger failures remain runner errors instead of false success"
 

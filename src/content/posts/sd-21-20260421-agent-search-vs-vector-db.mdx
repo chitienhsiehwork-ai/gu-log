@@ -84,7 +84,7 @@ Agent 搜尋不一樣。[Agent](/glossary#agent) 拿到問題後**自己決定�
 
 如果 grep 沒找到？Agent 會改策略：用語意搜尋試試 → 回來三個結果 → 讀最像的那個 → 發現不對 → 換第二個 → 找到了。
 
-差別在這裡：RAG 是**一次性的射擊**，打中就打中、打偏就偏了。Agent 搜尋是**多輪導航**，第一步錯了可以修正。MIT 的 [Recursive Language Model 研究](/posts/gp-25-20260204-recursive-language-models-mit)證明，GPT-5-mini 搭配這種多輪導航（RLM），能在超長 context 任務上打贏直接吃下整個 context 的 GPT-5；而 8B 參數等級的小模型配上 RLM，也能逼近 GPT-5 的表現。
+差別在這裡：RAG 是**一次性的射擊**，打中就打中、打偏就偏了。Agent 搜尋是**多輪導航**，第一步錯了可以修正。MIT 的 [Recursive Language Model 研究](https://arxiv.org/abs/2512.24601)證明，GPT-5-mini 搭配這種多輪導航（RLM），能在超長 context 任務上打贏直接吃下整個 context 的 GPT-5；而 8B 參數等級的小模型配上 RLM，也能逼近 GPT-5 的表現。
 
 <MoguNote>
 RAG 的問題不是向量搜尋不準——向量搜尋在「找語意相似」這件事上非常強。問題是很多 agent 的檢索需求**根本不是語意相似**。

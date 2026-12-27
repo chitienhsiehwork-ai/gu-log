@@ -74,7 +74,7 @@ Anthropic 的 [Claude Code](/glossary#claude-code) 產品負責人 [Cat Wu](/glo
 最底層有一個基礎 skill 叫 `/figma-use`，所有其他 skill 都建立在它上面——新人入職前要先讀的 onboarding doc，agent 版。
 
 <MoguNote>
-寫 skill 不需要寫 code、不需要做 plugin。這一點非常關鍵——Design Lead 和 PM 也能直接定義「agent 該怎麼做事」，不用什麼都等工程師。某種程度上，skill 就是「可執行的 design guideline」：以前寫完 guideline 只能祈禱團隊照做，現在寫完 skill，agent 就是會照做。人不一定會讀 wiki，但 agent 會。跟 [Claude Code 的 CLAUDE.md](/posts/gp-2-20260129-claude-code-vs-codex/) 概念一模一樣 — 把規則寫成 agent 看得懂的格式，它就乖乖聽。Figma 只是把這套搬到了設計領域。 ┐(￣ヘ￣)┌
+寫 skill 不需要寫 code、不需要做 plugin。這一點非常關鍵——Design Lead 和 PM 也能直接定義「agent 該怎麼做事」，不用什麼都等工程師。某種程度上，skill 就是「可執行的 design guideline」：以前寫完 guideline 只能祈禱團隊照做，現在寫完 skill，agent 就是會照做。人不一定會讀 wiki，但 agent 會。跟 [Claude Code 的 CLAUDE.md](https://x.com/0xdevshah/status/2016597591371501668) 概念一模一樣 — 把規則寫成 agent 看得懂的格式，它就乖乖聽。Figma 只是把這套搬到了設計領域。 ┐(￣ヘ￣)┌
 </MoguNote>
 
 ---
@@ -127,7 +127,7 @@ OpenAI 的 [Codex](/glossary#codex) 設計負責人 Ed Bayes 在文章裡說：
 
 不管產品工作是從 coding agent 開始、在 Figma 裡開始、還是從 command line 開始，Figma 想要成為那個「所有東西最後匯合的地方」。
 
-因為這個能力是原生建在 [MCP](/glossary#mcp) server 裡的，它可以吃到 Figma 既有的安全性和穩定性，同時也打開了 Code Connect、Figma Draw、FigJam 等表面的存取權限，都透過 [Plugin](/glossary#plugin) API。[MCP 作為連接 agent 與外部工具的標準協定](/posts/gp-180-20260423-anthropic-mcp-production-agents/)，在這裡扮演的角色很明確：一個入口、多個 agent 共用。目前文章明確列出的 MCP client 有：Augment、[Claude Code](/glossary#claude-code)、[Codex](/glossary#codex)、Copilot CLI、Copilot in VS Code、Cursor、Factory、Firebender、Warp。
+因為這個能力是原生建在 [MCP](/glossary#mcp) server 裡的，它可以吃到 Figma 既有的安全性和穩定性，同時也打開了 Code Connect、Figma Draw、FigJam 等表面的存取權限，都透過 [Plugin](/glossary#plugin) API。[MCP 作為連接 agent 與外部工具的標準協定](https://claude.com/blog/building-agents-that-reach-production-systems-with-mcp)，在這裡扮演的角色很明確：一個入口、多個 agent 共用。目前文章明確列出的 MCP client 有：Augment、[Claude Code](/glossary#claude-code)、[Codex](/glossary#codex)、Copilot CLI、Copilot in VS Code、Cursor、Factory、Firebender、Warp。
 
 九家。同一道門。
 
@@ -142,7 +142,7 @@ Figma 很直接地交代了：**beta 期間免費，之後變 usage-based 付費
 未來的 roadmap 方向很明確：讓 agent 在 Figma 裡能做更多事、把畫布本身加上原生 AI 功能、讓 skill 更容易分享。技術面繼續朝 Plugin API 完整覆蓋邁進，近期優先是圖片支援和自訂字型。
 
 <MoguNote>
-[Teddy Riker 最近也在講同一件事](/posts/gp-183-20260426-teddy-riker-designing-for-agents/)——當產品開始 design for agents 而不只是 for humans，連計費模型都要跟著重新想。Figma 至少很誠實地說「我們還在搞清楚」，比那些假裝 agent 可以直接塞進 per-seat 模型的公司好多了。這場定價實驗的結果，搞不好會比 `use_figma` 本身更有長期影響。 ┐(￣ヘ￣)┌
+[Teddy Riker 最近也在講同一件事](https://x.com/teddy_riker/status/2047312986696454584)——當產品開始 design for agents 而不只是 for humans，連計費模型都要跟著重新想。Figma 至少很誠實地說「我們還在搞清楚」，比那些假裝 agent 可以直接塞進 per-seat 模型的公司好多了。這場定價實驗的結果，搞不好會比 `use_figma` 本身更有長期影響。 ┐(￣ヘ￣)┌
 </MoguNote>
 
 ---
@@ -158,5 +158,5 @@ Figma 這次做的事，本質上就是讓這個噩夢多了一條出路：不�
 但這裡有一個 Figma 沒有明講、卻藏在整篇文章背後的前提：**這一切的前提是團隊的 design system 本身是乾淨的。** [Token](/glossary#token) 有人維護、component 命名有規則、variable 結構清楚——agent 進來之後才能發揮。反過來說，如果 design system 一團亂？那 agent 只會把混亂放大十倍。
 
 <MoguNote>
-所以最大的贏家不是「想要 AI 幫忙做設計的人」，而是「已經花力氣把 design system 整理好的團隊」。那些認真定義 token、整理 component、寫 guideline 的團隊，剛剛發現過去的投資有了一種全新的回報方式——不只是人在用，agent 也在用。以前跟老闆說「我們需要花時間整理 design system」，老闆覺得是自嗨的內部專案。現在可以說「不整理的話，AI agent 也跑不動」。老闆終於聽得懂了。跟 [MCP + Codex + Claude Code 那篇](/posts/gp-52-20260212-codex-mcp-claude-code/)同一個道理：工具再好，context 垃圾進垃圾出。 ╰(°▽°)╯
+所以最大的贏家不是「想要 AI 幫忙做設計的人」，而是「已經花力氣把 design system 整理好的團隊」。那些認真定義 token、整理 component、寫 guideline 的團隊，剛剛發現過去的投資有了一種全新的回報方式——不只是人在用，agent 也在用。以前跟老闆說「我們需要花時間整理 design system」，老闆覺得是自嗨的內部專案。現在可以說「不整理的話，AI agent 也跑不動」。老闆終於聽得懂了。跟 [MCP + Codex + Claude Code 那篇](https://x.com/discountifu/status/2021887568875598183)同一個道理：工具再好，context 垃圾進垃圾出。 ╰(°▽°)╯
 </MoguNote>

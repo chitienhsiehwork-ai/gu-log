@@ -11,29 +11,26 @@ const MIGRATION_MANIFEST = JSON.parse(
 
 const SMOKE_EXPECTATIONS = Object.freeze({
   'zh-tw': {
-    title: '為什麼 90% 的技術文章你看不完？因為寫的人根本不在乎你',
-    source: 'example.com',
-    sourceUrl: 'https://example.com/original-article',
+    title: '技術文章看不完不是你笨：是寫的人腦內自帶旋律，忘了給你第一個音',
+    source: 'Vaswani et al. — Attention Is All You Need',
+    sourceUrl: 'https://arxiv.org/abs/1706.03762',
     markdownSentinels: [
-      '2017 年，Google 發了一篇論文叫 “Attention is All You Need”。',
-      '## 認知負荷：你的腦袋不是 GPU',
+      '[「Attention Is All You Need」](https://arxiv.org/abs/1706.03762)',
+      '## 認知負荷：腦袋不是 GPU',
       '[Andrej Karpathy](https://gu-log.vercel.app/glossary#andrej-karpathy)',
     ],
-    rawBodySentinels: ['<MoguNote>', '<Toggle title="為什麼比喻這麼有效？認知科學的解釋">'],
+    rawBodySentinels: ['<MoguNote>', '<Toggle title="為什麼比喻這麼有效？">'],
   },
   en: {
-    title: "Why You Can't Finish 90% of Tech Articles (It's Not You, It's Them)",
-    source: 'example.com',
-    sourceUrl: 'https://example.com/original-article',
+    title: "It's Not You: Tech Writers Hear the Melody and Forget to Give You the First Note",
+    source: 'Vaswani et al. — Attention Is All You Need',
+    sourceUrl: 'https://arxiv.org/abs/1706.03762',
     markdownSentinels: [
-      'In 2017, Google dropped a paper called “Attention is All You Need.”',
+      '[“Attention Is All You Need”](https://arxiv.org/abs/1706.03762)',
       '## Cognitive Load: Your Brain Is Not a GPU',
       '[Andrej Karpathy](https://gu-log.vercel.app/en/glossary#andrej-karpathy)',
     ],
-    rawBodySentinels: [
-      '<MoguNote>',
-      '<Toggle title="Why analogies work so well — the cognitive science explanation">',
-    ],
+    rawBodySentinels: ['<MoguNote>', '<Toggle title="Why do metaphors work so well?">'],
   },
 });
 
@@ -41,8 +38,8 @@ function parseArgs(argv) {
   const args = {
     baseUrl: '',
     siteOrigin: 'https://gu-log.vercel.app',
-    zhSlug: 'gp-1-20260128-demo',
-    enSlug: 'en-gp-1-20260128-demo',
+    zhSlug: 'gp-1-20260128-technical-writing',
+    enSlug: 'en-gp-1-20260128-technical-writing',
   };
   for (let index = 0; index < argv.length; index += 1) {
     const value = argv[index + 1];

@@ -3,10 +3,8 @@ import { expectGpHomeBlock, expectGpSeriesListing } from './helpers/gp-listing';
 
 const zhMP = '/posts/mp-291-20260414-anthropic-';
 const enMP = '/en/posts/en-mp-291-20260414-anthropic-';
-// GP-1 is the self-written demo that stays public but is never listed
-// (openspec: gp-signature-picks, post-takedown).
-const zhGP = '/posts/gp-1-20260128-demo';
-const enGP = '/en/posts/en-gp-1-20260128-demo';
+const zhGP = '/posts/gp-1-20260128-technical-writing';
+const enGP = '/en/posts/en-gp-1-20260128-technical-writing';
 
 test.describe('GP signature picks and MP source-grounded identity', () => {
   test('GIVEN the zh-TW listings WHEN comparing GP and MP THEN MP never uses translation labels', async ({
@@ -15,7 +13,7 @@ test.describe('GP signature picks and MP source-grounded identity', () => {
   }) => {
     // GP 系列頁與首頁 GP 區塊照內容判斷（tests/helpers/gp-listing.ts）：系列頁正好列出
     // 公開的招牌文章，一篇都沒有時顯示中性空狀態；首頁只放其中過了 publish bar 的前幾篇、
-    // 放不下的由「查看全部」帶去系列頁，一篇都放不了就不輸出 GP 區。永遠不列墓碑與 GP-1 示範文。
+    // 放不下的由「查看全部」帶去系列頁，一篇都放不了就不輸出 GP 區。永遠不列墓碑。
     const gpSeries = await expectGpSeriesListing(page, request, 'zh-tw');
 
     await page.goto('/');

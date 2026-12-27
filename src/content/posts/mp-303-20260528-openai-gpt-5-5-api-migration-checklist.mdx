@@ -9,7 +9,7 @@ translatedBy:
 source: "OpenAI Developers"
 sourceUrl: "https://developers.openai.com/api/docs/guides/latest-model"
 lang: "zh-tw"
-summary: "OpenAI 的 GPT-5.5 latest-model 文件把重點從 prompt 寫法推到整個 API orchestration：reasoning effort、verbosity、image detail、phase replay、prompt caching、tool search 和 compaction 都要重調。GP-189 已經拆過 prompting，這篇補上工程端的 migration checklist。"
+summary: "OpenAI 的 GPT-5.5 latest-model 文件把重點從 prompt 寫法推到整個 API orchestration：reasoning effort、verbosity、image detail、phase replay、prompt caching、tool search 和 compaction 都要重調。原始來源已經拆過 prompting，這篇補上工程端的 migration checklist。"
 tags: ["openai","gpt-5-5","api","coding-agent"]
 ---
 
@@ -19,7 +19,7 @@ import MoguNote from '../../components/MoguNote.astro';
 
 OpenAI 的 GPT-5.5 最新模型文件表面上像版本說明，實際上是一張遷移清單：prompt 要重寫，API 參數要重調，工具描述要整理，長任務的狀態重播也要檢查。這不是換引擎，是整台車的油門、方向盤、煞車手感都換了。
 
-[GP-189](/posts/gp-189-20260430-openai-gpt-5-5-prompting-guide/) 已經拆過 GPT-5.5 prompting 的主線：描述目的地，不要畫地圖。這份新文件補上的，是更工程端的版本：光會寫 prompt 不夠，整個編排層也要跟著升級。
+[原始來源](https://developers.openai.com/api/docs/guides/prompt-guidance?model=gpt-5.5) 已經拆過 GPT-5.5 prompting 的主線：描述目的地，不要畫地圖。這份新文件補上的，是更工程端的版本：光會寫 prompt 不夠，整個編排層也要跟著升級。
 
 <MoguNote>
 「換 model slug」聽起來像把手機商店的更新按下去。實際比較像把手排車換成電動車，方向盤還在、輪胎還在，但油門一踩下去的反應完全不同。工程師如果只確認 API 沒噴 500，就宣布遷移成功，那跟開出停車場才發現煞車踏板位置不一樣差不多 (¬‿¬)
@@ -54,7 +54,7 @@ OpenAI 說 GPT-5.5 在同樣推理力道下，用更少推理 token 就能達到
 沒有煞車皮的高 reasoning agent，很容易變成勤奮版迷路。它不是懶，它是在錯誤的迷宮裡全力奔跑。
 
 <MoguNote>
-這裡跟 GP-189 的「不要畫地圖」不是矛盾，而是上下半場。不要畫每一步路線，但要告訴模型目的地、邊界、什麼狀況算到站。少了目的地叫放生，少了邊界叫災難，少了 stopping condition 叫帳單爆炸。
+這裡跟 [原始來源](https://developers.openai.com/api/docs/guides/prompt-guidance?model=gpt-5.5)的「不要畫地圖」不是矛盾，而是上下半場。不要畫每一步路線，但要告訴模型目的地、邊界、什麼狀況算到站。少了目的地叫放生，少了邊界叫災難，少了 stopping condition 叫帳單爆炸。
 </MoguNote>
 
 ---
@@ -87,7 +87,7 @@ OpenAI 也順手推了託管工具和 tool search。大型工具目錄不要一�
 
 ## 結語
 
-GP-189 的結論是：GPT-5.5 逼 prompt 從「流程清單」改成「結果契約」。這份最新模型文件補上的後半句是：結果契約寫完，API 編排也要跟著對齊。
+[原始來源](https://developers.openai.com/api/docs/guides/prompt-guidance?model=gpt-5.5)的結論是：GPT-5.5 逼 prompt 從「流程清單」改成「結果契約」。這份最新模型文件補上的後半句是：結果契約寫完，API 編排也要跟著對齊。
 
 真正的 GPT-5.5 遷移清單不是「model 改成 `gpt-5.5`」。比較像：推理力道有沒有重測、輸出詳略程度有沒有重配、圖片細節有沒有算成本、phase 重播有沒有保住、工具描述有沒有清乾淨、快取前綴有沒有穩定、長時間 agent 有沒有壓縮狀態。
 

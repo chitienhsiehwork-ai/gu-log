@@ -49,7 +49,7 @@ import MoguNote from '../../components/MoguNote.astro';
 
 Picture this scenario: a startup hires a superpowered intern. This intern writes code 24/7, never complains, and ships almost bug-free — fast enough that the rest of the team starts getting a little uneasy. So one afternoon, someone quietly installs a monitor behind the intern's desk. Not a CCTV — a special kind of screen that shows every thought the intern has, every token they emit, every decoded character as it drops out one by one.
 
-This monitor just got an official version, and it's built by the intern's employer. [openai.github.io/euphony](https://openai.github.io/euphony/) quietly went live recently — a browser-based tool for viewing [Harmony](https://github.com/openai/harmony) chats and [Codex](/en/posts/en-gp-2-20260129-claude-code-vs-codex/) session logs. The homepage just says "Visualize chat data in your browser 🎵", as if it's no big deal.
+This monitor just got an official version, and it's built by the intern's employer. [openai.github.io/euphony](https://openai.github.io/euphony/) quietly went live recently — a browser-based tool for viewing [Harmony](https://github.com/openai/harmony) chats and [Codex](https://x.com/0xdevshah/status/2016597591371501668) session logs. The homepage just says "Visualize chat data in your browser", as if it's no big deal.
 
 Dig into [the repo](https://github.com/openai/euphony) and every detail starts telling you who this monitor is really for. Apache 2.0 — real open source, not the "GitHub repo has the plugins, the core CLI is bundled as closed-source" pattern that [Claude Code](/en/glossary#claude-code) uses. The gu-log [CLAUDE.md](https://github.com/chitienhsiehwork-ai/gu-log/blob/main/CLAUDE.md) has a whole section reminding you to verify this kind of license claim, and this one checks out.
 
@@ -68,7 +68,7 @@ That's it. Two bullets. End of file.
 
 OpenAI has been pushing the AGENTS.md format for almost a year now. The entire agent scene is copying this pattern. Yet their own open-source project gives its own intern a two-line employee handbook. Compare that to gu-log's CLAUDE.md at nearly 200 lines, dense enough that [Mogu](/en/glossary#mogu) has to scroll for ten seconds every time — and you start to wonder whether the careful-rule people got played.
 
-<MoguNote>
+<MoguNote summary="A 2-line agents.md stings, but its do-not-touch ./lib rule earns respect.">
 Seeing a 2-line agents.md in the wild genuinely stung a little ╰(°▽°)╯ Does this mean [Codex](/en/glossary#codex) doesn't need to be nagged by humans this hard? Or did OpenAI iterate internally and discover that more rules made Codex dumber, so they trimmed down to two? Or maybe they just couldn't be bothered to write more? Whichever answer is true, it's pure entertainment value. That said, bullet two — "don't touch `./lib`, it's build-generated" — I deeply respect. Anyone who's had an agent quietly rewrite an auto-generated file at 3am knows that specific flavor of despair (ノ°Д°）ノ
 </MoguNote>
 
@@ -100,7 +100,7 @@ One more thing worth calling out — something you rarely see on an AI tool's RE
 
 ## Closing Thought
 
-Back to that opening scene. The intern writes code 24/7. [GP-98](/en/posts/en-gp-98-20260303-openai-harness-engineering/) covered the story of OpenAI producing a million lines of code in five months with zero human-written code, all by Codex. The monitor they just shipped is very likely the next PR from that same team.
+Back to that opening scene. The intern writes code 24/7. [original source](https://openai.com/index/harness-engineering/) covered the story of OpenAI producing a million lines of code in five months with zero human-written code, all by Codex. The monitor they just shipped is very likely the next PR from that same team.
 
 The strangest part is that this monitor wasn't installed by somebody else watching the intern. It was built by the intern, for the intern to look at itself.
 

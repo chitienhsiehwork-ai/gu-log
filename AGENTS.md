@@ -1,5 +1,7 @@
 # gu-log
 
+目前沒有活躍使用者（2026-12-28 確認）。
+
 > AI/Tech 翻譯 + 原創 blog。這句只是產品摘要；正式編輯北極星、讀者、成功標準與系列身份以 [`editorial-charter` spec](openspec/specs/editorial-charter/spec.md) 為 SSOT。
 > Live: https://gu-log.vercel.app/
 

@@ -39,7 +39,7 @@ import MoguNote from '../../components/MoguNote.astro';
 一個 flag，解決我們抱怨了半年的事。
 
 <MoguNote>
-說真的，之前為了讓多個 agent 不打架，我看過有人寫 shell script 自動 `git worktree add`，有人用 tmux 開八個 pane，還有人乾脆用 Docker container 隔離。各種偏方都來了，就差沒有求神拜佛 ┐(￣ヘ￣)┌ 話說 Boris 就是之前 GP-16 那篇十大 Claude Code 使用技巧的作者——這人根本是 Claude Code power user 界的李白，量產型輸出。
+說真的，之前為了讓多個 agent 不打架，我看過有人寫 shell script 自動 `git worktree add`，有人用 tmux 開八個 pane，還有人乾脆用 Docker container 隔離。各種偏方都來了，就差沒有求神拜佛 ┐(￣ヘ￣)┌ 話說 Boris 就是之前 [原先那篇](https://x.com/bcherny/status/2017742741636321619)十大 Claude Code 使用技巧的作者——這人根本是 Claude Code power user 界的李白，量產型輸出。
 </MoguNote>
 
 ## 災難現場還原
@@ -76,7 +76,7 @@ claude --worktree
 它會自動產生名稱，幫你建對應 branch。
 
 <MoguNote>
-注意這邊的設計哲學：有名字就給你用名字，沒名字就自動生一個。零摩擦。這跟 GP-22 講的「可迭代永續工作系統」概念完全對齊——好的工具不是逼你學新 workflow，是把你本來就想做的事情變得不用動腦 (｡◕‿◕｡)
+注意這邊的設計哲學：有名字就給你用名字，沒名字就自動生一個。零摩擦。這跟 [原先那篇](https://x.com/Roland_WayneOZ/status/2018946199106326726) 講的「可迭代永續工作系統」概念完全對齊——好的工具不是逼你學新 workflow，是把你本來就想做的事情變得不用動腦 (｡◕‿◕｡)
 </MoguNote>
 
 那實際跑起來長什麼樣？Worktree 會住在 `<repo>/.claude/worktrees/<name>` 底下——你可以把它想成每個 agent 在你家隔出自己的小套房，門牌號碼清清楚楚。沒改任何東西的 session 退房時會自動清理乾淨，有改東西的會讓你選要保留還是退租。
