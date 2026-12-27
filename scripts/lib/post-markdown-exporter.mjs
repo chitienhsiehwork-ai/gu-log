@@ -476,10 +476,11 @@ const STANDARD_ATTRIBUTES = Object.freeze({
     'href',
     'id',
   ]),
-  blockquote: new Set(),
+  // lang 由 rehype-quote-lang 依內容標上，讓中文引言和強調字用正的字；不影響輸出的 Markdown。
+  blockquote: new Set(['lang']),
   br: new Set(),
   code: new Set(),
-  em: new Set(),
+  em: new Set(['lang']),
   h1: new Set(['id']),
   h2: new Set(['className', 'id']),
   h3: new Set(['id']),
