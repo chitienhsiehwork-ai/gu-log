@@ -291,6 +291,11 @@ const collapseLabel = isEnglish ? 'Collapse' : '收合';
     padding: 1rem 1.25rem !important;
   }
 
+  /* 中文碎碎念用正的字：中文字型沒有斜體，italic 只會把字硬推歪。英文頁維持斜體。 */
+  .mogu-note--murmur:lang(zh) {
+    font-style: normal;
+  }
+
   .mogu-note--murmur .mogu-prefix {
     color: var(--color-mogu-murmur);
   }

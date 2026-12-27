@@ -44,8 +44,9 @@ const sharedComponents = [
 
 describe('shared high-fanout component styles', () => {
   it('loads global.css once through BaseLayout', () => {
+    // global.css 後面可以緊接著載入從它拆出去的樣式檔（例如 quotes.css），順序不能換。
     expect(baseLayout).toMatch(
-      /<style is:global>\s*@import '\.\.\/styles\/global\.css';\s*<\/style>/
+      /<style is:global>\s*@import '\.\.\/styles\/global\.css';\s*(?:@import '\.\.\/styles\/[\w-]+\.css';\s*)*<\/style>/
     );
   });
 
