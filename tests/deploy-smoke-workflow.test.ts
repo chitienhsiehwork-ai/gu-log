@@ -94,6 +94,10 @@ describe('redirect smoke checks', () => {
       ([, pathname]) => pathname
     );
     expect(checks).toEqual([
+      '/posts/gp-1-20260128-demo',
+      '/en/posts/en-gp-1-20260128-demo',
+      '/posts/gp-2-20260129-claude-code-vs-codex',
+      '/en/posts/en-gp-2-20260129-claude-code-vs-codex',
       '/posts/sp-53-20260213-openclaw-setup-guide-review',
       '/en/posts/en-sp-53-20260213-openclaw-setup-guide-review',
       '/posts/sp-7-20260130-clawdbot-architecture-deep-dive',

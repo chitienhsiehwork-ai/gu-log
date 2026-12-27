@@ -274,6 +274,13 @@ describe('list-content-gate-posts reader-revision exemption', () => {
   const withFrontmatter = (extra: string, marker = 'legacy') =>
     post('MP-5', marker).replace('\n---\n\n', `\n${extra}---\n\n`);
 
+  it('allows closing a series gap only when the post is otherwise unchanged', () => {
+    const chapter = (n: number) => withFrontmatter('series:\n  name: Guide\n  order: ' + n + '\n');
+    expect(runEdit(chapter(10), chapter(2))).toEqual([]);
+    expect(runEdit(chapter(10), chapter(2) + 'more prose')).toEqual(['FILE']);
+    expect(runEdit(chapter(10), chapter(2).replace('Guide', 'Another'))).toEqual(['FILE']);
+  });
+
   it('skips a Tribunal publisher PR that only writes back scores', () => {
     expect(runEdit(post('MP-5', 'legacy'), withFrontmatter(SCORES))).toEqual([]);
   });

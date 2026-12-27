@@ -15,6 +15,10 @@ const BLOCKLIST_KINDS = new Set(['u', 't', 'y']);
  * Parse the compact, identity-only historical takedown list. It deliberately
  * contains no article text, title, or ticket number.
  *
+ * dedup-gate uses these as taken-down posts: layer 1 still blocks a matching
+ * source across all series. There is no content to compare in the topic or
+ * queue similarity checks, and no public article to redirect to.
+ *
  * Keys are u:<normalized URL>, t:<tweet ID>, or y:<YouTube video ID>.
  */
 export function parseTakedownSourceBlocklist(raw, sourceName = DEFAULT_PATH) {

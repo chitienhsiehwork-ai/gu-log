@@ -68,6 +68,17 @@ function replaceLinks(body, byPath, english) {
   return output.join('\n');
 }
 
+// Only the numeric order can move forward when earlier chapters are withdrawn.
+// The series name and every other byte are checked by the caller.
+export function alignSeriesOrder(metadata, next) {
+  const order = /^(series:\n {2}name: [^\n]+\n {2}order: )([1-9]\d*)$/m;
+  const current = next.match(order);
+  if (!current) return metadata;
+  return metadata.replace(order, (raw, prefix, n) =>
+    prefix === current[1] && Number(current[2]) < Number(n) ? current[0] : raw
+  );
+}
+
 export function isWithdrawnPostReferenceCleanup(before, after, targets, english = false) {
   if (!targets.length || before === after) return false;
   const byPath = new Map(targets.map((t) => [t.file, t]));
@@ -77,14 +88,9 @@ export function isWithdrawnPostReferenceCleanup(before, after, targets, english 
   const parts = before.match(/^(---\n[\s\S]*?\n---\n)?([\s\S]*)$/);
   let metadata = parts[1] ?? '';
   const body = replaceLinks(parts[2], byPath, english);
-  // 移除同一系列中的文章後會重排順序。只容許相同系列的數字往前移；
-  // 有序且不重複仍由 series-content 測試驗證。
-  const order = /^(series:\n {2}name: [^\n]+\n {2}order: )([1-9]\d*)$/m;
-  const current = after.match(/^(---\n[\s\S]*?\n---\n)/)?.[1].match(order);
-  if (current && body !== parts[2]) {
-    metadata = metadata.replace(order, (raw, prefix, n) =>
-      prefix === current[1] && Number(current[2]) < Number(n) ? current[0] : raw
-    );
+  if (body !== parts[2]) {
+    const next = after.match(/^(---\n[\s\S]*?\n---\n)/)?.[1];
+    if (next) metadata = alignSeriesOrder(metadata, next);
   }
   // 移除已撤文章的取代關係時，仍須保留 deprecated，不能順便復刊。
   const id = metadata.match(/^deprecatedBy: ["']?(GP-\d+)["']?$/m)?.[1];

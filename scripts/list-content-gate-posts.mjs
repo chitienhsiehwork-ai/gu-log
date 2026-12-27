@@ -7,7 +7,7 @@ import { computeReaderRevisionFromContent } from './build-reader-revision-manife
 import { isCanonicalTerminologyOnlyChange, isLinkOnlyChange } from './check-glossary-links.mjs';
 import { createPostLinkValidator } from './lib/post-link-validator.mjs';
 import { isTakenDownSource } from './lib/taken-down-posts.mjs';
-import { isWithdrawnLinkMaintenance } from './lib/withdrawn-post-links.mjs';
+import { alignSeriesOrder, isWithdrawnLinkMaintenance } from './lib/withdrawn-post-links.mjs';
 
 const POSTS_DIR = 'src/content/posts';
 const GLOSSARY_FILE = 'src/data/glossary.json';
@@ -92,7 +92,7 @@ function isMetadataOnlyDiff(baseRef, baseFile, currentFile) {
   const newParts = splitFrontmatter(newContent);
   if (!oldParts || !newParts || oldParts.body !== newParts.body) return false;
   return (
-    withoutGateExemptMetadata(oldParts.frontmatter) ===
+    withoutGateExemptMetadata(alignSeriesOrder(oldParts.frontmatter, newParts.frontmatter)) ===
     withoutGateExemptMetadata(newParts.frontmatter)
   );
 }
