@@ -12,6 +12,7 @@ import {
 } from './post-markdown-component-contracts.mjs';
 import { assertRenderedAdapterDomContract } from './post-markdown-dom-contract.mjs';
 import { projectWebLab } from './post-markdown-web-lab.mjs';
+import { STANDARD_ATTRIBUTES } from './post-markdown-rendered-attributes.mjs';
 import {
   TAKEN_DOWN_STATUS,
   getNeutralSummary,
@@ -464,47 +465,6 @@ function compactBlocks(markdown) {
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
-
-const STANDARD_ATTRIBUTES = Object.freeze({
-  a: new Set([
-    'ariaDescribedBy',
-    'ariaLabel',
-    'className',
-    'dataLinkKind',
-    'dataFootnoteBackref',
-    'dataFootnoteRef',
-    'href',
-    'id',
-  ]),
-  // lang 由 rehype-quote-lang 依內容標上，讓中文引言和強調字用正的字；不影響輸出的 Markdown。
-  blockquote: new Set(['lang']),
-  br: new Set(),
-  code: new Set(),
-  em: new Set(['lang']),
-  h1: new Set(['id']),
-  h2: new Set(['className', 'id']),
-  h3: new Set(['id']),
-  h4: new Set(['id']),
-  h5: new Set(['id']),
-  h6: new Set(['id']),
-  hr: new Set(),
-  img: new Set(['alt', 'src']),
-  li: new Set(['id']),
-  ol: new Set(['start']),
-  p: new Set(),
-  pre: new Set(['className', 'dataLanguage', 'style', 'tabIndex']),
-  section: new Set(['className', 'dataFootnotes']),
-  span: new Set(['className', 'style']),
-  strong: new Set(),
-  sup: new Set(),
-  table: new Set(),
-  tbody: new Set(),
-  td: new Set(),
-  th: new Set(),
-  thead: new Set(),
-  tr: new Set(),
-  ul: new Set(),
-});
 
 function isAstroAttribute(name) {
   return /^dataAstro/i.test(name);

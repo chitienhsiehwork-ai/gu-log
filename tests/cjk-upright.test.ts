@@ -8,7 +8,7 @@ import rehypeQuoteLang, { detectQuoteLang } from '../src/plugins/rehype-quote-la
 // 全站規則：英文維持斜體，中文用正的字。做法是 rehype-quote-lang 依內容幫引言、強調字標 lang，
 // 再由 `:lang(zh)` 的樣式把中文改回正的。這個測試擋住三件事：
 //   1. 判斷語言的規則跑掉（例如中文頁裡的英文引言被當成中文）
-//   2. astro.config 或 global.css 裡那條規則被拿掉
+//   2. astro.config、quotes.css 裡那條規則，或 BaseLayout 載入 quotes.css 被拿掉
 //   3. 新加一條 italic 卻沒有替中文改回正的
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -135,8 +135,8 @@ describe('中文不推成斜體', () => {
     expect(config).toMatch(/rehypePlugins:\s*\[[^\]]*\brehypeQuoteLang\b/);
   });
 
-  it('global.css 的引言和強調字在中文時是正的字', () => {
-    const rules = cssRules(readFileSync(join(root, 'src/styles/global.css'), 'utf8'));
+  it('quotes.css 的引言和強調字在中文時是正的字', () => {
+    const rules = cssRules(readFileSync(join(root, 'src/styles/quotes.css'), 'utf8'));
     const upright = rules.filter(
       (rule) =>
         /font-style\s*:\s*normal/.test(rule.body) &&
@@ -145,6 +145,8 @@ describe('中文不推成斜體', () => {
     expect(upright.length, '找不到讓中文引言變正字的 :lang(zh) 規則').toBeGreaterThan(0);
     const selector = upright[0].selectors.join(', ');
     expect(selector).toMatch(/\bem\b/);
+    const layout = readFileSync(join(root, 'src/layouts/BaseLayout.astro'), 'utf8');
+    expect(layout).toMatch(/@import '\.\.\/styles\/quotes\.css'/);
   });
 
   it('全站每一條 italic 都有替中文改回正的字（英文頁和確定是英文的內容除外）', () => {
