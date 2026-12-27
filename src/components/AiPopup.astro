@@ -494,6 +494,11 @@ const loginUrl = buildPublicApiEndpoint(configuredApiUrl, '/auth/github');
     font-style: italic;
   }
 
+  /* 中文字型沒有斜體，italic 只會把字硬推歪；中文頁用正的字。 */
+  .ai-popup-undo-hint:lang(zh) {
+    font-style: normal;
+  }
+
   /* ─── Textarea for edit input ─── */
   .ai-popup-edit-input {
     resize: vertical;

@@ -123,6 +123,11 @@ const closeLabel = isEnglish ? 'Close enlarged image' : '關閉放大圖片';
     font-style: italic;
   }
 
+  /* 中文圖說用正的字：中文字型沒有斜體，italic 只會把字硬推歪。 */
+  figcaption:lang(zh) {
+    font-style: normal;
+  }
+
   .post-image-dialog[hidden] {
     display: none;
   }

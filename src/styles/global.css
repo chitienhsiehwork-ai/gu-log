@@ -464,6 +464,14 @@ blockquote {
   font-style: italic;
 }
 
+/* 中文引言和強調字用正的字：中文字型沒有設計斜體，italic 只是瀏覽器把方塊字硬推歪，
+   排版上看起來不專業。英文維持斜體。語言看元素自己的 lang：文章裡的引言和強調字由
+   rehype-quote-lang 依內容標好（中文頁裡整段英文的引言會標 en，照樣斜體）。
+   tests/cjk-upright.test.ts 擋住這條被拿掉。 */
+:is(blockquote, em, i, cite):lang(zh) {
+  font-style: normal;
+}
+
 /* MoguNote - Mogu's commentary blockquote */
 blockquote.mogu-note {
   background: var(--color-surface);

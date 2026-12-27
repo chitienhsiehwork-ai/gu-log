@@ -203,6 +203,11 @@ const baseUrl = lang === 'en' ? '/en/posts/' : '/posts/';
     opacity: 0.7;
   }
 
+  /* 中文字型沒有斜體，italic 只會把字硬推歪；中文頁用正的字。 */
+  .nav-placeholder:lang(zh) {
+    font-style: normal;
+  }
+
   .nav-post-meta {
     display: flex;
     align-items: center;

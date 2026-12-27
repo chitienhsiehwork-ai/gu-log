@@ -5,6 +5,7 @@ import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
 import remarkKaomojiNowrap from './src/plugins/remark-kaomoji-nowrap.mjs';
 import rehypePostLinks from './src/plugins/rehype-post-links.mjs';
+import rehypeQuoteLang from './src/plugins/rehype-quote-lang.mjs';
 import { createSitemapFilter } from './scripts/lib/sitemap-pages.mjs';
 
 // https://astro.build/config
@@ -17,7 +18,7 @@ export default defineConfig({
     // Astro 7 預設改用 Sätteri；我們的 remark/rehype plugin 仍走 unified pipeline。
     processor: unified({
       remarkPlugins: [remarkKaomojiNowrap],
-      rehypePlugins: [rehypePostLinks],
+      rehypePlugins: [rehypePostLinks, rehypeQuoteLang],
     }),
     shikiConfig: {
       themes: {
