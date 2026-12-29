@@ -108,6 +108,23 @@ export function markdownAlternateUrls(html) {
     .map((attributes) => attributes.href);
 }
 
+// Deployment smoke runs without node_modules. Ignore fenced examples in exported Markdown.
+export function countTopHeadings(markdown) {
+  let fence = null;
+  let count = 0;
+  for (const line of markdown.split('\n')) {
+    const marker = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+    if (fence) {
+      if (marker && marker[1].startsWith(fence) && !marker[2].trim()) fence = null;
+    } else if (marker) {
+      fence = marker[1];
+    } else if (/^ {0,3}#(?:\s|$)/.test(line)) {
+      count++;
+    }
+  }
+  return count;
+}
+
 export function parseMarkdownFrontmatter(markdown) {
   const match = markdown.match(/^---\n([\s\S]*?)\n---\n/);
   if (!match) throw new Error('Markdown frontmatter is missing');
@@ -189,7 +206,7 @@ async function verifyPost({ baseUrl, siteOrigin, slug, lang }) {
   assert(metadata.title === expected.title, `${markdownUrl}: title fidelity mismatch`);
   assert(metadata.source === expected.source, `${markdownUrl}: source fidelity mismatch`);
   assert(metadata.sourceUrl === expected.sourceUrl, `${markdownUrl}: sourceUrl fidelity mismatch`);
-  assert((markdown.match(/^# /gm) ?? []).length === 1, `${markdownUrl}: expected one H1`);
+  assert(countTopHeadings(markdown) === 1, `${markdownUrl}: expected one H1`);
   for (const sentinel of expected.markdownSentinels) {
     assert(markdown.includes(sentinel), `${markdownUrl}: missing body sentinel ${sentinel}`);
   }
