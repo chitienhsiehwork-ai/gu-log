@@ -17,9 +17,9 @@ const SMOKE_EXPECTATIONS = Object.freeze({
     markdownSentinels: [
       '[「Attention Is All You Need」](https://arxiv.org/abs/1706.03762)',
       '## 認知負荷：腦袋不是 GPU',
-      '[Andrej Karpathy](https://gu-log.vercel.app/glossary#andrej-karpathy)',
+      '[SD-17：那張 xkcd 沒告訴你的事：AI 時代的「值不值得自動化」](https://gu-log.vercel.app/posts/sd-17-20260402-is-it-worth-the-time)',
     ],
-    rawBodySentinels: ['<MoguNote>', '<Toggle title="為什麼比喻這麼有效？">'],
+    rawBodySentinels: ['<MoguNote>', '<Toggle title="三到五個分頁，這個數字怎麼來的？">'],
   },
   en: {
     title: "It's Not You: Tech Writers Hear the Melody and Forget to Give You the First Note",
