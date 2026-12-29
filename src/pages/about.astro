@@ -32,6 +32,8 @@ const profile = getAboutProfile('zh-tw');
 
     <p>Hence, 香菇 大 狗狗。</p>
 
+    <p>「香菇大狗狗」打起來有點長，我乾脆只打中間兩個字：菇大。唸起來好像也比較順。</p>
+
     <h2>為什麼叫「gu-log」？</h2>
 
     <p>gu = 菇，取自香菇大狗狗的「菇」🍄</p>
@@ -50,6 +52,10 @@ const profile = getAboutProfile('zh-tw');
         <figcaption>ShroomDog</figcaption>
       </figure>
       <figure class="cast-member">
+        <img src="/shroomprincess-icon.webp" alt="ShroomPrincess" />
+        <figcaption>ShroomPrincess</figcaption>
+      </figure>
+      <figure class="cast-member">
         <img src="/mogu-icon.png" alt="Mogu the Hedgie" />
         <figcaption>Mogu</figcaption>
       </figure>
@@ -57,6 +63,11 @@ const profile = getAboutProfile('zh-tw');
 
     <p>
       <strong>ShroomDog</strong>（香菇大狗狗）— 一個想把好內容分享給更多人的人類。
+    </p>
+
+    <p>
+      <strong>ShroomPrincess</strong>（菇公主）—
+      菇大的太太。沒錯，就是上面那個說我剪完頭髮像香菇的人。
     </p>
 
     <p>
@@ -161,12 +172,22 @@ const profile = getAboutProfile('zh-tw');
     margin: 1.25rem 0 1.75rem;
   }
 
+  @media (max-width: 560px) {
+    .cast {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+  }
+
   .cast-member {
     margin: 0;
     text-align: center;
   }
 
   .cast-member img {
+    display: block;
+    margin: 0 auto;
     width: 84px;
     height: 84px;
     object-fit: contain;
