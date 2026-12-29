@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
+  countTopHeadings,
   markdownAlternateUrls,
   parseMarkdownFrontmatter,
   stripVercelToolbarScript,
@@ -51,4 +52,13 @@ test('strips only the protected-preview toolbar injection from HTML comparison',
     stripVercelToolbarScript('<html></html><script src="/app.js"></script>'),
     '<html></html><script src="/app.js"></script>'
   );
+});
+
+test('counts real H1s outside shell examples, including after a closing fence', () => {
+  for (const fence of ['````', '~~~']) {
+    const sample = [fence + 'bash', '# start', 'npm start', '```', '# wait', fence].join('\n');
+    assert.equal(countTopHeadings(sample), 0);
+    assert.equal(countTopHeadings('# GP-1\n' + sample), 1);
+    assert.equal(countTopHeadings('# GP-1\n' + sample + '\n# Duplicate'), 2);
+  }
 });
