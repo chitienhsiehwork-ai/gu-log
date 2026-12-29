@@ -11,7 +11,7 @@ const MIGRATION_MANIFEST = JSON.parse(
 
 const SMOKE_EXPECTATIONS = Object.freeze({
   'zh-tw': {
-    title: '技術文章看不完不是你笨：是寫的人腦內自帶旋律，忘了給你第一個音',
+    title: '我明明就寫得很清楚啊——談技術寫作與知識的詛咒',
     source: 'Vaswani et al. — Attention Is All You Need',
     sourceUrl: 'https://arxiv.org/abs/1706.03762',
     markdownSentinels: [
