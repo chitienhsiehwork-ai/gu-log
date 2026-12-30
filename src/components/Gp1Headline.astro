@@ -1,0 +1,22 @@
+---
+import style from '../styles/gp1-reader.css?inline';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const [headline, subtitle] = title.split(/——(.+)/);
+---
+
+<style is:inline set:html={style}></style>
+<h1 aria-label={title}>
+  {headline}{
+    subtitle && (
+      <span class="gp1-subtitle">
+        <span>——</span>
+        {subtitle}
+      </span>
+    )
+  }
+</h1>
