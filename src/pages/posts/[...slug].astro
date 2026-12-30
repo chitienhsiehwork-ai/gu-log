@@ -24,6 +24,8 @@ import {
 } from '../../utils/post-status';
 import { getLocalizedPostUrl } from '../../utils/post-urls';
 import { getTagPageNames } from '../../utils/tag-pages';
+import Gp1Headline from '../../components/Gp1Headline.astro';
+import Gp1Reader from '../../components/Gp1Reader.astro';
 import { getTombstonePageTitle } from '../../lib/tombstone-copy.mjs';
 
 export async function getStaticPaths() {
@@ -80,6 +82,8 @@ const postStatus = resolvePostStatus(post, allPosts);
 // 下架文章（openspec: post-takedown）只渲染墓碑：保留網址與 article marker，
 // 不輸出正文與任何文章周邊元件，並以 noindex 讓搜尋引擎除名。
 const isTakenDown = postStatus.status === 'taken-down';
+// This typesetting belongs to this edition only, not to the GP series.
+const gp1Reader = !isTakenDown && post.id === 'gp-1-20260128-technical-writing';
 const pageTitle = isTakenDown
   ? getTombstonePageTitle({ title: post.data.title, lang: 'zh-tw' })
   : `${post.data.title} - gu-log`;
@@ -106,7 +110,7 @@ const ticketLabel = ticketLabels[ticketPrefix] || '';
   alternateHref={translationPair && getLocalizedPostUrl(translationPair)}
 >
   <article
-    class={isTakenDown ? 'post-tombstone' : 'post'}
+    class={isTakenDown ? 'post-tombstone' : gp1Reader ? 'post gp1-reader' : 'post'}
     data-post-representation
     data-post-slug={post.id}
     data-post-lang={post.data.lang}
@@ -120,7 +124,7 @@ const ticketLabel = ticketLabels[ticketPrefix] || '';
       ) : (
         <Fragment>
           <header class="post-header">
-            <h1>{post.data.title}</h1>
+            {gp1Reader ? <Gp1Headline title={post.data.title} /> : <h1>{post.data.title}</h1>}
             <div class="post-meta-row">
               <span class="post-meta-left">
                 {ticketId && <TicketBadge ticketId={ticketId} />}
@@ -192,6 +196,7 @@ const ticketLabel = ticketLabels[ticketPrefix] || '';
           <div class="post-content">
             <Content />
           </div>
+          {gp1Reader && <Gp1Reader />}
 
           {post.data.tags && post.data.tags.length > 0 && (
             <div class="post-tags-section">

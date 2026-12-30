@@ -1,0 +1,201 @@
+---
+/**
+ * Presentation only. Keep the rendered MDX, its Markdown export and the no-JS
+ * reading order intact. Run before the deferred note and code-copy initializers.
+ */
+---
+
+<template id="gp1-math">
+  <math display="block" aria-label="Attention(Q, K, V) = softmax(QKᵀ / √dₖ)V">
+    <mi mathvariant="normal">Attention</mi>
+    <mo stretchy="false">(</mo><mi>Q</mi><mo>,</mo><mi>K</mi><mo>,</mo><mi>V</mi><mo
+      stretchy="false">)</mo
+    >
+    <mo>=</mo>
+    <mi mathvariant="normal">softmax</mi>
+    <mrow>
+      <mo>(</mo>
+      <mfrac>
+        <mrow><mi>Q</mi><msup><mi>K</mi><mi mathvariant="normal">T</mi></msup></mrow>
+        <msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt>
+      </mfrac>
+      <mo>)</mo>
+    </mrow>
+    <mi>V</mi>
+  </math>
+</template>
+
+<dialog id="gp1-zoom" aria-label="放大圖片">
+  <button type="button" aria-label="關閉放大圖片" autofocus>✕</button>
+  <img alt="" />
+</dialog>
+
+<script is:inline>
+  (() => {
+    const article = document.querySelector('.gp1-reader');
+    const body = article.querySelector('.post-content');
+    const formula = body.querySelector('pre[data-language="text"]');
+    const math = document.getElementById('gp1-math').content.querySelector('math');
+    // If the equation is ever edited, prefer the author's new source over stale notation.
+    if (formula?.textContent.trim() === math.getAttribute('aria-label')) formula.replaceWith(math);
+
+    let speaker;
+    for (const note of body.querySelectorAll('[data-mogu-note], [data-shroomdog-note]')) {
+      const dog = note.hasAttribute('data-shroomdog-note');
+      if (dog) note.dataset.autoFold = 'false';
+      const name = dog ? '菇大' : '蘑菇';
+      const prefix = note.querySelector('strong');
+      if (name === speaker) {
+        prefix.hidden = true;
+      } else {
+        const label = prefix.querySelector('a') || prefix;
+        const portrait = prefix.querySelector('img');
+        portrait.alt = '';
+        label.replaceChildren(portrait, name);
+        if (label !== prefix) prefix.replaceChildren(label);
+        speaker = name;
+      }
+    }
+
+    const ending = body
+      .querySelector('img[src$="/shroomdog-clown.webp"]')
+      ?.closest('.shroomdog-note');
+    if (ending) ending.id = 'gp1-shroomdog';
+
+    function phrase(...parts) {
+      const span = document.createElement('span');
+      span.className = 'phrase';
+      span.append(...parts);
+      return span;
+    }
+
+    // Keep the paper's title together with its lead-in on a narrow screen.
+    const paper = body.querySelector('a[href="https://arxiv.org/abs/1706.03762"]');
+    const lead = paper?.previousSibling;
+    if (lead instanceof Text && lead.data.endsWith('叫做')) {
+      const words = lead.splitText(lead.length - 2);
+      const title = phrase(words, paper);
+      lead.after(title);
+      if (title.nextSibling?.textContent === '。') title.append(title.nextSibling);
+    }
+
+    // Typeset the original figures, never supply them from the template.
+    function comparisonRow([, label, number, punctuation]) {
+      const row = document.createElement('span');
+      const description = document.createElement('span');
+      const value = document.createElement('b');
+      const stop = document.createElement('small');
+      const split = label.search(/聽的人|只猜中/);
+      if (split > 0) description.append(label.slice(0, split), phrase(label.slice(split)));
+      else description.append(label);
+      stop.textContent = punctuation;
+      value.append(number, stop);
+      row.append(description, value);
+      return row;
+    }
+
+    // Match editorial cues, not paragraph numbers. If a passage is rewritten
+    // the new copy still reads normally, without shifting later passages.
+    const cues = {
+      knock: /^叩、叩、叩。$/,
+      speech: /^「.+」$/,
+      aside: /^（.+）$/,
+      questions: /^哪[個條].*？$/s,
+      recommend: /^「.+一定要看。」$/,
+      punch:
+        /^(反正我|粗略來說|還是無損|半年前的自己|「靠，怎麼|所以一個字|可惜 |半年後的自己|那個連 Google)/,
+    };
+    for (const p of body.querySelectorAll('p')) {
+      const text = p.textContent;
+      for (const [key, pattern] of Object.entries(cues)) {
+        if (pattern.test(text)) p.classList.add(key);
+      }
+      // Leave links, inline code, and any other rich markup untouched.
+      if (p.childNodes.length !== 1 || !(p.firstChild instanceof Text)) continue;
+      const rows = [...text.matchAll(/([^。]+?)(\d+(?:\.\d+)?%)(。)/g)];
+      if (rows.length === 2 && rows.map((row) => row[0]).join('') === text) {
+        p.classList.add('comparison');
+        p.replaceChildren(...rows.map(comparisonRow));
+      } else if (text.startsWith('……') || (text.match(/？/g) || []).length === 3) {
+        const sentences = text.match(/[^。]*。|[^。]+$/g);
+        if (sentences?.join('') === text) {
+          p.classList.add('sentences');
+          p.replaceChildren(...sentences.map((sentence) => phrase(sentence)));
+        }
+      } else {
+        const close = text.match(/(?:[，。]|(?=可以大放|一篇我看|連食譜))([^，。\n]{6,14}。)$/);
+        if (close) p.append(phrase(p.firstChild.splitText(text.length - close[1].length)));
+      }
+    }
+
+    // Use the site's existing heading links, current-section tracking and keyboard behavior.
+    const header = document.querySelector('.site-header');
+    const toc = article.querySelector('.toc-container');
+    if (toc) {
+      header.append(toc);
+      const trigger = toc.querySelector('.toc-toggle-header');
+      const links = toc.querySelector('.toc-mobile .toc-content');
+      if (ending && links.lastElementChild) {
+        const link = links.lastElementChild.cloneNode(false);
+        link.href = '#' + ending.id;
+        link.dataset.headingId = ending.id;
+        link.textContent = '菇大的話';
+        links.lastElementChild.before(link);
+      }
+      const close = () => {
+        if (trigger.getAttribute('aria-expanded') === 'true') trigger.click();
+      };
+      document.addEventListener(
+        'click',
+        (event) => {
+          if (!toc.contains(event.target)) close();
+        },
+        true
+      );
+      document.addEventListener('focusin', (event) => {
+        if (!toc.contains(event.target)) close();
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') close();
+      });
+      links.addEventListener('click', close);
+    }
+
+    let lastY = 0;
+    window.addEventListener(
+      'scroll',
+      () => {
+        const y = Math.max(0, window.scrollY);
+        if (Math.abs(y - lastY) > 8 || y < 80) {
+          header.classList.toggle('reading', y > lastY && y > 150);
+          lastY = y;
+        }
+      },
+      { passive: true }
+    );
+
+    const viewer = document.getElementById('gp1-zoom');
+    if (!viewer.showModal) return;
+    for (const image of body.querySelectorAll('p > img[src^="/images/gp-1/"]')) {
+      const zoom = document.createElement('button');
+      zoom.type = 'button';
+      zoom.className = 'gp1-zoom';
+      zoom.setAttribute('aria-label', '放大圖片：' + image.alt);
+      zoom.setAttribute('aria-haspopup', 'dialog');
+      image.replaceWith(zoom);
+      zoom.append(image);
+      zoom.addEventListener('click', () => {
+        const expanded = viewer.querySelector('img');
+        expanded.src = image.src;
+        expanded.alt = image.alt;
+        // Safari does not focus a clicked button. Set the dialog's return
+        // target explicitly so Escape also restores the reader's place.
+        zoom.focus({ preventScroll: true });
+        viewer.showModal();
+      });
+    }
+    viewer.addEventListener('click', (event) => {
+      if (event.target === viewer || event.target.closest('button')) viewer.close();
+    });
+  })();
+</script>
